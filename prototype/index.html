@@ -565,7 +565,7 @@ function manualTable(){const d=S.draft,hs=d.holdings;
   return `<div class="row sp" style="margin-bottom:10px">${stepHead(2,'Set weights',false)}<span class="mu mono" style="font-size:12px">${hs.length} names · mostly ${THEMES[d.theme].name}</span></div>
    <div class="card scroll"><table class="t wtbl"><thead><tr><th>TICKER</th><th>COMPANY</th><th class="r">WEIGHT</th></tr></thead><tbody>
    ${hs.map(h=>`<tr><td class="mono" style="white-space:nowrap"><b>${h.t}</b>${h.mk!=='US'?` <span class="chip" style="font-size:10px;padding:1px 6px">${h.mk}</span>`:''}</td><td class="co"><div>${esc(h.name)}</div><div class="dim" style="font-size:11.5px">${esc(h.seg)} · ${h.rev}% theme revenue</div></td>
-     <td class="r"><label class="pct"><button type="button" class="spin" data-act="wstep" data-d="-0.5" tabindex="-1">−</button><input type="number" min="0" max="100" step="0.5" value="${h.w||''}" placeholder="0" data-input="rowW" data-i="${h.ri}"><span>%</span><button type="button" class="spin" data-act="wstep" data-d="0.5" tabindex="-1">+</button></label></td></tr>`).join('')||'<tr><td colspan="3" class="dim">No stocks picked yet.</td></tr>'}
+     <td class="r"><label class="pct"><button type="button" class="spin" data-act="wstep" data-d="-0.1" tabindex="-1">−</button><input type="number" min="0" max="100" step="0.1" value="${h.w||''}" placeholder="0" data-input="rowW" data-i="${h.ri}"><span>%</span><button type="button" class="spin" data-act="wstep" data-d="0.1" tabindex="-1">+</button></label></td></tr>`).join('')||'<tr><td colspan="3" class="dim">No stocks picked yet.</td></tr>'}
    </tbody></table></div>
    ${weightBar()}`}
 const openStep=()=>S.draft.open||S.draft.stage||1;
@@ -1059,7 +1059,7 @@ const ACT={
 };
 const INP={
   thesis(el){S.draft.thesis=el.value;save()},
-  rowW(el){S.draft.rows[+el.dataset.i].w=Math.max(0,parseFloat(el.value)||0);onWeight()},paste(el){S.draft.paste=el.value;save()},
+  rowW(el){S.draft.rows[+el.dataset.i].w=Math.max(0,Math.round((parseFloat(el.value)||0)*10)/10);onWeight()},paste(el){S.draft.paste=el.value;save()},
   tname(el){S.terms.name=el.value;updTerms()},tsym(el){S.terms.symbol=el.value.replace(/[^A-Za-z]/g,'');el.value=S.terms.symbol;updTerms()},tdesc(el){S.terms.desc=el.value;save()},
   mgmt(el){S.terms.mgmt=+el.value;$('#lm').textContent=fmt(+el.value,2);updTerms()},perf(el){S.terms.perf=+el.value;$('#lp').textContent=el.value;updTerms()},
   aumT(el){S.terms.aumT=+el.value;$('#calc').innerHTML=calcPanel();const r=$('#calc input[data-input=aumT]');r&&r.focus()},
@@ -1077,7 +1077,7 @@ const CHG={
   rowMk(el){const r=S.draft.rows[+el.dataset.i];r.mk=el.value;r.t='';$('#src').innerHTML=srcPanel();refreshWB()},
   rowT(el){S.draft.rows[+el.dataset.i].t=el.value;$('#src').innerHTML=srcPanel();refreshWB()},
   param(el){const k=el.dataset.k;S.draft[k]=k==='n'?+el.value:el.value;runBuild();save();vPortfolio()},
-  weight(el){const h=S.draft.holdings.find(x=>x.t===el.dataset.t);if(h){h.w=Math.max(0,Math.round((parseFloat(el.value)||0)*10)/10);S.draft.holdings.sort((a,b)=>b.w-a.w);refreshWB()}},
+  weight(el){const h=S.draft.holdings.find(x=>x.t===el.dataset.t);if(h){h.w=Math.max(0,Math.round((parseFloat(el.value)||0)*10)/10);$('#rowTot').innerHTML=totalHtml();const b=$('#readyBtn');if(b)b.disabled=!stepOK();$('#foot').innerHTML=footPanel();save()}},
   seed(el){S.terms.seed=parseFloat(el.value)||0;updTerms()},fixed(el){S.terms.fixed=parseFloat(el.value)||0;updTerms()},disc(el){S.terms.disc=el.value;save()},
   auto(el){S.auto=+el.value;S.lastSettle=Date.now();save()},
   sort(el){S.ui.sort=el.value;save();$('#extbl').innerHTML=exTable()},
