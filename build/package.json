@@ -1,0 +1,19 @@
+{
+  "name": "thesisvault-privy-bundle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --format=esm --platform=browser --target=es2020 --minify --define:process.env.NODE_ENV='\"production\"' --define:global=globalThis --outfile=../prototype/privy.bundle.js",
+    "docs": "node build-docs.mjs"
+  },
+  "dependencies": {
+    "@privy-io/react-auth": "3.52.1",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "viem": "^2.38.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "marked": "^18.3.0"
+  }
+}

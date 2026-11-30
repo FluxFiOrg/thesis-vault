@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThesisVault — prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--main:#0A0A0A;--card:#111111;--card2:#1A1A1A;--in:#ffffff0d;--in2:#ffffff17;--st:#ffffff14;--st2:#ffffff24;--tx:#fff;--mu:#A0A0A0;--dim:#ffffff60;
+  --pri:#2973FF;--bri:#4DA8FF;--acc:#F1FF52;--ok:#00C805;--er:#FF4A4A;--wa:#FFB547;--grn:#4DA8FF;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:"Inter",-apple-system,sans-serif;--code:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13.5px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+code{font-family:var(--code);font-size:11px;background:var(--in);padding:1px 5px;border-radius:4px}
+.mono{font-variant-numeric:tabular-nums}.code{font-family:var(--code)}.mu{color:var(--mu)}.dim{color:var(--dim)}.ok{color:var(--ok)}.er{color:var(--er)}.wa{color:var(--wa)}.bri{color:var(--bri)}.acc{color:var(--acc)}
+[hidden]{display:none!important}
+
+/* layout */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:14px;padding:16px 12px;overflow:auto}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;padding:2px 6px;letter-spacing:-.2px}
+.mark{width:22px;height:22px;border-radius:6px;background:var(--pri);box-shadow:inset -6px -6px 0 var(--acc);display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.search{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--st2);border-radius:10px;padding:0 10px;height:36px;color:var(--mu)}
+.search input{border:0!important;background:none!important;padding:0!important;height:100%;outline:none;flex:1;min-width:0}
+.kbd{font-size:10px;border:1px solid var(--st2);border-radius:5px;padding:1px 5px;color:var(--dim)}
+.balcard{background:var(--card);border:1px solid var(--st);border-radius:14px;padding:14px}
+.balcard .l{color:var(--mu);font-size:12px}.balcard .v{font-size:24px;font-weight:600;margin:4px 0 12px;letter-spacing:-.5px}
+.balcard .row{gap:6px}.balcard .btn{flex:1;height:34px;padding:0 8px;font-size:12.5px}
+.nav{display:flex;flex-direction:column;gap:2px}.nav a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:9px;color:#d6d6d6}
+.nav a:hover{background:var(--in)}.nav a.on{background:var(--in2);color:#fff;font-weight:500}.nav a span{color:var(--dim);font-size:12px}
+.sep{height:1px;background:var(--st);margin:4px 6px}
+.side .grow-sp{flex:1}
+.newsy{background:var(--card);border:1px solid var(--st);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.45}.newsy b{display:block;color:#fff;font-weight:500;margin-top:2px}
+.acctcard{background:var(--card);border:1px solid var(--st);border-radius:12px;padding:10px}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:14px;flex:none;font-weight:600}
+.acctcard .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acctcard .ad{font-size:11.5px;color:var(--dim)}
+.main{margin:8px 8px 8px 0;background:var(--main);border:1px solid var(--st);border-radius:16px;min-height:calc(100vh - 16px);min-width:0;position:relative}
+#view{padding:24px 32px 32px}
+.strip{font-size:11.5px;color:var(--dim);padding:10px 32px 0}
+
+/* controls */
+select,input[type=text],input[type=number],input[type=email],textarea{background:var(--in);border:1px solid var(--st);border-radius:9px;padding:8px 10px;outline:none;width:100%}
+select{width:auto}input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+textarea{font-family:var(--code);font-size:12px;resize:vertical;min-height:150px}
+.btn{height:40px;border-radius:10px;border:0;padding:0 16px;font-weight:500;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;background:var(--card2);color:#fff}
+.btn.pri{background:var(--pri);color:#fff}.btn.acc{background:var(--acc);color:#000}.btn.ghost{background:var(--card2);border:0}.btn.sm{height:32px;padding:0 12px;font-size:12.5px;border-radius:8px}.btn.blk{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.pri:disabled{background:#1f2a40;color:#7d8aa3;opacity:1}.btn:not(:disabled):hover{filter:brightness(1.1)}
+.iconbtn{width:34px;height:34px;border-radius:50%;background:var(--card2);border:0;display:inline-grid;place-items:center;color:#ddd}
+.panel,.card{background:var(--card);border:1px solid var(--st);border-radius:14px}.panel{padding:16px}
+h1,h2,h3{font-weight:500;margin:0;letter-spacing:-.3px}h1{font-size:24px}h2{font-size:18px}h3{font-size:14px;font-weight:500}
+.eyebrow{font-size:11px;letter-spacing:.6px;color:var(--mu);text-transform:uppercase}
+.row{display:flex;gap:12px;align-items:center}.col{display:flex;flex-direction:column;gap:12px}.sp{justify-content:space-between}.grow{flex:1;min-width:0}.wrapf{flex-wrap:wrap}
+.chip{font-size:11.5px;border-radius:999px;padding:3px 9px;background:var(--in2);color:var(--mu);white-space:nowrap}.chip.ok{background:#00c80522;color:var(--ok)}.chip.er{background:#ff636322;color:var(--er)}.chip.wa{background:#f5b54422;color:var(--wa)}.chip.pri{background:#2973ff2e;color:var(--bri)}
+.stepper{display:flex;gap:8px;align-items:center;margin-bottom:18px;font-size:13px}.stepper a{display:flex;gap:8px;align-items:center;color:var(--dim)}.stepper .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--st2);display:grid;place-items:center;font-size:11px}
+.stepper .on{color:#fff}.stepper .on .n{background:var(--pri);color:#fff;border-color:var(--pri)}.stepper .done .n{border-color:var(--pri);color:var(--bri)}.stepper i{width:28px;height:1px;background:var(--st2)}
+.wb{display:grid;grid-template-columns:290px minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media(max-width:1350px){.wb{grid-template-columns:270px minmax(0,1fr)}.wb .ana{grid-column:1/-1}}
+.wb.manual{grid-template-columns:330px minmax(0,1fr) 340px}
+@media(max-width:1350px){.wb.manual{grid-template-columns:330px minmax(0,1fr)}}
+.prow{display:grid;grid-template-columns:62px minmax(0,1fr) 76px 26px;gap:6px;align-items:center}.prow select{width:100%;height:34px;padding:4px 6px;font-size:12.5px}
+.prow.pk{grid-template-columns:72px minmax(0,1fr) 26px}.wb.manual .pct{width:92px;margin-left:auto}
+.lock{border:1px dashed var(--st2);border-radius:14px;padding:28px 18px;text-align:center;color:var(--dim);font-size:13px;line-height:1.6}.lock .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--st2);margin-bottom:8px;color:var(--mu)}
+.sth{display:flex;align-items:center;gap:8px;margin-bottom:2px}.sth .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;flex:none}.sth .n.done{background:transparent;border:1px solid var(--pri);color:var(--bri)}
+.prow.hd{font-size:11.5px;color:var(--dim);margin-bottom:-4px}.pct{display:flex;align-items:center;gap:2px;background:var(--in);border:1px solid var(--st);border-radius:9px;padding:0 8px;height:34px}.pct:focus-within{border-color:var(--pri)}
+.pct input{border:0!important;background:none!important;padding:0!important;text-align:right;width:100%;outline:none;font-variant-numeric:tabular-nums}.pct span{color:var(--mu);font-size:12px}
+.xbtn{width:26px;height:26px;border-radius:7px;border:0;background:transparent;color:var(--dim)}.xbtn:hover{background:var(--in2);color:#fff}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--st);padding-top:10px}.total b{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.seg{display:flex;background:var(--in);border-radius:10px;padding:3px;gap:2px}.seg button{flex:1;border:0;background:transparent;color:var(--mu);padding:7px 10px;border-radius:8px}.seg button.on{background:var(--pri);color:#fff}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--st);border-radius:11px;background:transparent;text-align:left;width:100%}.opt.on{border-color:var(--pri);background:#2973ff14}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:var(--mu)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{text-align:left;font-size:12px;color:var(--mu);font-weight:400;padding:12px 14px;white-space:nowrap}
+table.t td{padding:12px 14px;border-top:1px solid var(--st);white-space:nowrap}table.t td.r,table.t th.r{text-align:right}table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:#ffffff06}
+table.t input[type=number]{width:72px;padding:4px 6px;text-align:right}
+.scroll{overflow:auto;max-height:560px}
+.rule{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--st);font-size:13px}.rule:first-child{border-top:0}.rule em{margin-left:auto;font-style:normal;font-size:12px;color:var(--dim)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{padding:14px 16px}.kpi .v{font-size:20px;margin-top:4px;font-weight:500;font-variant-numeric:tabular-nums}.kpi .l{color:var(--mu);font-size:12px}
+.bar{height:6px;border-radius:3px;background:var(--in2);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--pri)}
+.foot{position:sticky;bottom:0;background:#0a0a0aee;backdrop-filter:blur(8px);border-top:1px solid var(--st);padding:12px 32px;margin:18px -32px -32px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:0 0 16px 16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;align-items:start}
+.disc{background:#f5b54414;color:var(--wa);border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.45}
+.note{background:var(--in);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--mu);line-height:1.5}
+.earn{background:var(--card);border:1px solid var(--st);border-radius:14px;padding:18px}
+input[type=range]{width:100%;accent-color:var(--pri);padding:0;background:none;border:0}input[type=range]:disabled{opacity:.35}
+.state{display:flex;gap:10px;font-size:11px;color:var(--dim)}.state span{display:flex;align-items:center;gap:5px}.state i{width:7px;height:7px;border-radius:50%;background:var(--in2);display:block}.state .on{color:var(--wa)}.state .on i{background:var(--wa)}.state.fin .on{color:var(--ok)}.state.fin .on i{background:var(--ok)}
+.dot{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;background:var(--in2);flex:none}.dot.ok{background:var(--pri);color:#fff}.dot.run{background:#2973ff33;color:var(--bri);border:1px solid var(--pri)}
+.list .r{display:flex;gap:12px;align-items:center;padding:13px 14px;border-top:1px solid var(--st)}.list .r:first-child{border-top:0}
+.drawer{position:fixed;right:0;bottom:0;top:0;width:460px;max-width:100%;background:#0b0b0b;border-left:1px solid var(--st);z-index:30;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column}.drawer.on{transform:none}
+.drawer .hd{padding:14px 16px;border-bottom:1px solid var(--st);display:flex;justify-content:space-between;align-items:center}.drawer .bd{overflow:auto;padding:8px 16px 20px;font-family:var(--code);font-size:11.5px;line-height:1.55}
+.ev{padding:8px 0;border-bottom:1px solid var(--st)}.ev b{color:var(--bri);font-weight:500}.ev .dim{display:block}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:60;align-items:center}
+.toast{background:#2a2a2a;border:1px solid var(--st2);border-radius:10px;padding:10px 16px;font-size:13px;box-shadow:0 8px 30px #000a}
+.quick{display:flex;gap:6px}.quick button{flex:1;height:30px;border-radius:8px;border:0;background:var(--in2);color:var(--mu);font-size:12px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0}.kv>span:last-child{text-align:right}
+.theme{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summary{margin-bottom:8px}
+
+/* explore + vault (Near-style) */
+.holdbox{border:1px dashed var(--st2);border-radius:14px;padding:16px 18px;margin:10px 0 28px;line-height:1.5}
+.filters{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.filters .search{width:220px;height:34px}.fchip{height:32px;padding:0 12px;border-radius:9px;border:0;background:transparent;color:var(--mu)}.fchip.on{background:#2973ff2e;color:var(--bri)}
+.vname{display:flex;align-items:center;gap:12px}.vname b{font-weight:500}.vname small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 360px;margin:-24px -32px -32px;min-height:calc(100vh - 18px)}
+.split>.lf{padding:24px 32px 40px;min-width:0}.split>.rt{border-left:1px solid var(--st);padding:22px 20px}
+.big{font-size:30px;font-weight:500;letter-spacing:-.6px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:22px 0 30px}.stats3 .l{color:var(--mu);font-size:12px}.stats3 .v{font-weight:500;font-size:15px;margin-top:4px}
+.terms2{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:28px}.terms2 .kv{font-size:12.5px}.terms2 .kv span:first-child{color:var(--mu)}
+.amtbox{background:var(--card);border:1px solid var(--st);border-radius:14px;padding:22px 14px 12px;text-align:center}
+.amtbox input{border:0!important;background:none!important;text-align:center;font-size:34px;font-weight:500;padding:0!important;width:100%;outline:none}
+.amtbox .usd{color:var(--mu);font-size:12.5px;margin-top:2px}
+.amtbox .avl{display:flex;align-items:center;gap:10px;text-align:left;margin-top:18px}.amtbox .avl small{display:block;color:var(--mu);font-size:11.5px}
+.tabs2{display:flex;background:var(--in);border-radius:10px;padding:3px;margin:12px 0}.tabs2 button{flex:1;height:34px;border:0;border-radius:8px;background:transparent;color:var(--mu)}.tabs2 button.on{background:var(--pri);color:#fff}
+
+@media(max-width:1100px){.split{grid-template-columns:1fr}.split>.rt{border-left:0;border-top:1px solid var(--st)}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto}.main{margin:0 8px 8px}.wb,.two,.terms2{grid-template-columns:1fr!important}.kpis{grid-template-columns:1fr 1fr!important}#view{padding:18px}.split{margin:-18px}.foot{margin:18px -18px -18px;padding:12px 18px}}
+
+/* gate */
+.gate{position:fixed;inset:0;z-index:40;background:radial-gradient(900px 500px at 50% -10%,#2973ff2a,transparent 60%),var(--bg);display:grid;place-items:center;padding:24px}
+.gbox{width:400px;max-width:100%;background:var(--card);border:1px solid var(--st);border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center}
+.gbox h1{font-size:26px}.gbox p{font-size:13.5px;line-height:1.55;margin:0}.gbox .btn{width:100%}#gateMsg{font-size:12px;min-height:16px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <a class="brand" href="#/explore"><span class="mark">T</span>ThesisVault</a>
+  <label class="search"><span>⌕</span><input id="sq" type="text" placeholder="Search vaults" data-input="sq"><span class="kbd">/</span></label>
+  <div class="balcard"><div class="l">Total balance</div><div class="v mono" id="bal"></div>
+    <div class="row"><a class="btn pri" href="#/explore">Invest</a><a class="btn" href="#/create/portfolio">Create</a><button class="btn" data-act="toggleLog">Activity</button></div></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sep"></div>
+  <nav class="nav" id="nav2"></nav>
+  <div class="grow-sp"></div>
+  <div class="newsy"><span class="mu">Prototype</span><b>Synthetic data · simulated chain · <span id="authmode"></span></b></div>
+  <div class="acctcard" id="acctcard"></div>
+</aside>
+<main class="main"><div id="view"></div></main>
+</div>
+<div class="gate" id="gate" hidden><div class="gbox"><span class="mark" style="width:44px;height:44px;border-radius:12px;font-size:22px">T</span><h1>ThesisVault</h1>
+  <p class="mu">Launch a thematic vault in five minutes, or invest in one. Every new account gets 1,000 test pUSD.</p>
+  <button class="btn pri" data-act="login" id="gateBtn">Log in</button>
+  <button class="btn sm" data-act="guest" id="guestBtn" hidden>Continue in demo mode</button>
+  <div class="mu" id="gateMsg"></div></div></div>
+<div id="privy-root"></div>
+<aside class="drawer" id="drawer"><div class="hd"><b>Activity · chain events</b><button class="btn sm" data-act="toggleLog">Close</button></div><div class="bd" id="logbody"></div></aside>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+/* ================= utils ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(n,d=1)=>(n>=0?'+':'')+fmt(n,d)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const hash=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return (h^=h>>>16)>>>0};
+const rnd=k=>{let a=hash(k)+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const zn=k=>Math.sqrt(-2*Math.log(Math.max(rnd(k+'a'),1e-9)))*Math.cos(2*Math.PI*rnd(k+'b'));
+const hex=(s,len=64)=>{let o='',i=0;while(o.length<len)o+=hash(s+'#'+i++).toString(16).padStart(8,'0');return '0x'+o.slice(0,len)};
+const short=h=>h.slice(0,8)+'…'+h.slice(-4);
+
+/* ================= sample dataset (illustrative, NOT real data) ================= */
+// row: [ticker, name, segment, themeRevenue%, marketCap $B, ADV $M]
+const THEMES={
+ sec:{id:'sec',sym:'qSEC',name:'AI Security',icon:'⛨',desc:'Identity, data security, endpoint and network layers that AI agents run on.',rows:[
+  ['CRWD','CrowdStrike','Endpoint & SecOps',100,90,1100],['PANW','Palo Alto Networks','Network & infra',90,120,900],['ZS','Zscaler','Network & infra',100,35,300],['NET','Cloudflare','Network & infra',45,45,450],
+  ['OKTA','Okta','Identity',100,16,200],['CYBR','CyberArk','Identity',100,20,150],['SAIL','SailPoint','Identity',100,12,80],['FTNT','Fortinet','Network & infra',95,75,600],
+  ['S','SentinelOne','Endpoint & SecOps',100,6,120],['TENB','Tenable','Endpoint & SecOps',100,4,40],['RPD','Rapid7','Endpoint & SecOps',100,1.5,30],['QLYS','Qualys','Endpoint & SecOps',100,5,30],
+  ['VRNS','Varonis','Data security',100,5,60],['RBRK','Rubrik','Data security',90,12,100],['CVLT','Commvault','Data security',60,7,40],['CHKP','Check Point','Network & infra',100,22,120],
+  ['AKAM','Akamai','Network & infra',35,12,150],['NTAP','NetApp','Data security',25,22,180],['MSFT','Microsoft','Identity',8,3000,6000],['GEN','Gen Digital','Endpoint & SecOps',80,17,90],
+  ['FFIV','F5','Network & infra',40,15,100],['DDOG','Datadog','Endpoint & SecOps',20,40,500]]},
+ qnt:{id:'qnt',sym:'qQNT',name:'Quantum Supply Chain',icon:'⬡',desc:'Quantum hardware, enabling photonics and test equipment, cloud access, post-quantum security.',rows:[
+  ['IONQ','IonQ','Quantum hardware',100,12,400],['RGTI','Rigetti','Quantum hardware',100,4,250],['QBTS','D-Wave Quantum','Quantum hardware',100,5,300],['QUBT','Quantum Computing Inc','Quantum hardware',100,2,80],
+  ['HON','Honeywell','Quantum hardware',8,130,600],['IBM','IBM','Cloud & software',10,230,1100],['GOOGL','Alphabet','Cloud & software',2,2000,8000],['MSFT','Microsoft','Cloud & software',2,3000,6000],
+  ['AMZN','Amazon','Cloud & software',2,2200,7000],['NVDA','NVIDIA','Cloud & software',5,4000,30000],['COHR','Coherent','Enabling tech',25,15,400],['LITE','Lumentum','Enabling tech',25,6,300],
+  ['MKSI','MKS Instruments','Enabling tech',20,7,100],['KEYS','Keysight','Enabling tech',30,28,200],['TER','Teradyne','Enabling tech',15,18,300],['FORM','FormFactor','Enabling tech',20,3,50],
+  ['AMAT','Applied Materials','Enabling tech',5,150,1000],['CSCO','Cisco','Post-quantum security',3,230,1500],['ARQQ','Arqit Quantum','Post-quantum security',100,0.2,8],['LAES','SEALSQ','Post-quantum security',70,0.4,30]]},
+ rob:{id:'rob',sym:'qRBT',name:'Robotics & AI Silicon',icon:'▣',desc:'Chip design, foundry and packaging, equipment and EDA, robotics and automation.',rows:[
+  ['NVDA','NVIDIA','Chip design',85,4000,30000],['AMD','AMD','Chip design',60,250,4000],['AVGO','Broadcom','Chip design',45,1500,7000],['MRVL','Marvell','Chip design',55,70,900],
+  ['ARM','Arm Holdings','Chip design',60,130,800],['TSM','TSMC','Foundry & packaging',70,1000,2500],['MU','Micron','Foundry & packaging',45,120,2000],['AMKR','Amkor','Foundry & packaging',40,6,100],
+  ['ASML','ASML','Equipment & EDA',70,350,1500],['AMAT','Applied Materials','Equipment & EDA',60,150,1000],['LRCX','Lam Research','Equipment & EDA',60,130,1200],['KLAC','KLA','Equipment & EDA',60,110,700],
+  ['SNPS','Synopsys','Equipment & EDA',60,80,500],['CDNS','Cadence','Equipment & EDA',60,80,500],['ONTO','Onto Innovation','Equipment & EDA',55,5,80],['TER','Teradyne','Equipment & EDA',35,18,300],
+  ['ISRG','Intuitive Surgical','Robotics & automation',90,180,900],['ROK','Rockwell Automation','Robotics & automation',25,38,250],['SYM','Symbotic','Robotics & automation',100,25,400],['TSLA','Tesla','Robotics & automation',5,1300,30000]]},
+ drg:{id:'drg',sym:'qDRG',name:'AI Drug Discovery',icon:'⚗',desc:'AI-native biotech, compute and software platforms, CRO and tools, pharma adopters.',rows:[
+  ['RXRX','Recursion','AI-native biotech',100,2.5,100],['ABCL','AbCellera','AI-native biotech',70,1,15],['SDGR','Schrödinger','Compute & software',100,1.5,30],['TEM','Tempus AI','Compute & software',80,10,150],
+  ['CERT','Certara','Compute & software',80,2,30],['NVDA','NVIDIA','Compute & software',5,4000,30000],['ILMN','Illumina','CRO & tools',25,15,200],['TXG','10x Genomics','CRO & tools',30,1.5,40],
+  ['TMO','Thermo Fisher','CRO & tools',10,200,800],['DHR','Danaher','CRO & tools',10,150,600],['A','Agilent','CRO & tools',8,35,200],['IQV','IQVIA','CRO & tools',25,35,250],
+  ['CRL','Charles River','CRO & tools',20,9,120],['MEDP','Medpace','CRO & tools',10,11,100],['LLY','Eli Lilly','Pharma adopters',8,700,3000],['NVS','Novartis','Pharma adopters',5,220,300],
+  ['VRTX','Vertex','Pharma adopters',5,120,600],['MRNA','Moderna','Pharma adopters',12,12,600],['AMGN','Amgen','Pharma adopters',5,150,600],['SNY','Sanofi','Pharma adopters',5,120,200]]}
+};
+const tierOf=r=>r>=50?'Pure-play':r>=20?'Enabler':'Adopter';
+const TK={};
+Object.values(THEMES).forEach(th=>th.rows.forEach(([t,name,seg,rev,mcap,adv])=>{(TK[t]=TK[t]||{all:[]}).all.push({t,name,seg,rev,mcap,adv,tier:tierOf(rev),theme:th.id,mk:'US'})}));
+// Korea (KRX codes), illustrative only. Not used by the AI template universe.
+const KR_ROWS=[
+ ['053800','AhnLab','Endpoint & SecOps',100,0.6,8,'sec'],['018260','Samsung SDS','Network & infra',20,8,20,'sec'],['263860','Penta Security','Data security',100,0.1,2,'sec'],
+ ['017670','SK Telecom','Network & infra',6,9,25,'sec'],['035420','NAVER','Network & infra',5,20,80,'sec'],
+ ['030200','KT','Post-quantum security',5,9,20,'qnt'],['032640','LG Uplus','Post-quantum security',3,4,10,'qnt'],
+ ['005930','Samsung Electronics','Chip design',60,350,900,'rob'],['000660','SK hynix','Foundry & packaging',90,120,700,'rob'],['042700','Hanmi Semiconductor','Equipment & EDA',100,8,150,'rob'],
+ ['009150','Samsung Electro-Mechanics','Foundry & packaging',40,8,60,'rob'],['058470','LEENO Industrial','Equipment & EDA',90,2.5,15,'rob'],['095340','ISC','Equipment & EDA',90,1,15,'rob'],
+ ['000990','DB HiTek','Foundry & packaging',80,1.5,20,'rob'],['454910','Doosan Robotics','Robotics & automation',100,3,40,'rob'],['277810','Rainbow Robotics','Robotics & automation',100,3,60,'rob'],
+ ['066570','LG Electronics','Robotics & automation',10,10,50,'rob'],
+ ['207940','Samsung Biologics','CRO & tools',30,50,60,'drg'],['068270','Celltrion','Pharma adopters',8,30,80,'drg'],['000100','Yuhan','Pharma adopters',8,6,40,'drg'],
+ ['328130','Lunit','Compute & software',100,1.2,30,'drg'],['338220','VUNO','Compute & software',100,0.3,8,'drg'],['326030','SK Biopharm','Pharma adopters',8,5,20,'drg'],['128940','Hanmi Pharm','Pharma adopters',6,3,15,'drg']];
+KR_ROWS.forEach(([t,name,seg,rev,mcap,adv,th])=>{(TK[t]=TK[t]||{all:[]}).all.push({t,name,seg,rev,mcap,adv,tier:tierOf(rev),theme:th,mk:'KR'})});
+// Hong Kong (HKEX codes), illustrative only.
+const HK_ROWS=[
+ ['0700','Tencent','Network & infra',8,500,1500,'sec'],['9988','Alibaba','Network & infra',10,250,1800,'sec'],['3888','Kingsoft','Data security',15,4,30,'sec'],
+ ['0941','China Mobile','Post-quantum security',3,220,250,'qnt'],['0728','China Telecom','Post-quantum security',4,80,90,'qnt'],['0762','China Unicom','Post-quantum security',3,35,60,'qnt'],
+ ['0981','SMIC','Foundry & packaging',90,60,600,'rob'],['1347','Hua Hong Semiconductor','Foundry & packaging',95,8,150,'rob'],['0020','SenseTime','Chip design',60,8,150,'rob'],
+ ['2382','Sunny Optical','Equipment & EDA',30,9,80,'rob'],['1810','Xiaomi','Robotics & automation',8,150,1500,'rob'],['9880','UBTech Robotics','Robotics & automation',100,6,60,'rob'],
+ ['2269','WuXi Biologics','CRO & tools',30,10,150,'drg'],['2359','WuXi AppTec','CRO & tools',40,25,200,'drg'],['1801','Innovent Biologics','Pharma adopters',8,10,100,'drg'],
+ ['6160','BeiGene','Pharma adopters',8,25,80,'drg'],['1177','Sino Biopharm','Pharma adopters',5,10,40,'drg'],['2252','MicroPort MedBot','Compute & software',30,2,15,'drg'],['6618','JD Health','Compute & software',10,15,60,'drg']];
+HK_ROWS.forEach(([t,name,seg,rev,mcap,adv,th])=>{(TK[t]=TK[t]||{all:[]}).all.push({t,name,seg,rev,mcap,adv,tier:tierOf(rev),theme:th,mk:'HK'})});
+const MARKETS={US:'US',KR:'Korea',HK:'Hong Kong'};
+Object.values(TK).forEach(o=>o.p=o.all.slice().sort((a,b)=>b.rev-a.rev)[0]);
+const info=(t,th)=>{const o=TK[t];if(!o)return null;return (o.all.find(d=>d.theme===th)||o.p)};
+const MIXES={bal:[45,35,20],pure:[70,20,10],enab:[25,60,15]};
+const MIXNAME={bal:'Balanced 45/35/20',pure:'Pure-play heavy 70/20/10',enab:'Enablers heavy 25/60/15'};
+
+/* ================= portfolio engine (deterministic) ================= */
+const score=d=>0.6*d.rev/100+0.25*Math.min(d.adv/500,1)+0.15*Math.min(d.mcap/100,1);
+function constrain(items){ // single cap 10%, segment cap 40%
+  const cap=10,segCap=39.6,n=items.length;
+  let w=items.map(i=>i.raw),s=w.reduce((a,b)=>a+b,0);w=w.map(x=>x/s*100);
+  for(let it=0;it<300;it++){
+    let ex=0;
+    w=w.map(x=>{if(x>cap){ex+=x-cap;return cap}return x});
+    const seg={};items.forEach((i,k)=>seg[i.seg]=(seg[i.seg]||0)+w[k]);
+    Object.keys(seg).forEach(sg=>{if(seg[sg]>segCap){const f=segCap/seg[sg];items.forEach((i,k)=>{if(i.seg===sg){ex+=w[k]*(1-f);w[k]*=f}})}});
+    if(ex<1e-7)break;
+    const seg2={};items.forEach((i,k)=>seg2[i.seg]=(seg2[i.seg]||0)+w[k]);
+    const rec=items.map((i,k)=>(w[k]<cap-1e-9&&seg2[i.seg]<segCap-1e-9)?k:-1).filter(k=>k>=0);
+    if(!rec.length)break;
+    const rs=rec.reduce((a,k)=>a+items[k].raw,0);rec.forEach(k=>w[k]+=ex*items[k].raw/rs);
+  }
+  let r=w.map(x=>Math.round(x*10)/10),diff=Math.round((100-r.reduce((a,b)=>a+b,0))*10)/10;
+  if(Math.abs(diff)>0){let k=r.indexOf(Math.min(...r));r[k]=Math.round((r[k]+diff)*10)/10}
+  return r;
+}
+function buildPortfolio(p){
+  const th=THEMES[p.themeId],out=[];
+  const uni=th.rows.map(r=>({...info(r[0],th.id)}));
+  const liquid=[];
+  uni.forEach(d=>{if(d.mcap<0.5)out.push({t:d.t,why:`Market cap $${d.mcap}B is below $0.5B`});else if(d.adv<5)out.push({t:d.t,why:`ADV $${d.adv}M is below $5M`});else liquid.push(d)});
+  const mapped=liquid.filter(d=>{if(d.rev<5){out.push({t:d.t,why:`Theme revenue ${d.rev}% is below 5%`});return false}return true});
+  mapped.forEach(d=>d.score=score(d));
+  const names=['Pure-play','Enabler','Adopter'],tiers={};names.forEach(n=>tiers[n]=mapped.filter(d=>d.tier===n).sort((a,b)=>b.score-a.score));
+  const N=Math.min(p.n,mapped.length);
+  const slots=p.mix.map(m=>Math.round(N*m/100));slots[0]+=N-slots.reduce((a,b)=>a+b,0);
+  let picked=[];names.forEach((nm,i)=>picked.push(...tiers[nm].slice(0,slots[i])));
+  if(picked.length<N)picked.push(...mapped.filter(d=>!picked.includes(d)).sort((a,b)=>b.score-a.score).slice(0,N-picked.length));
+  picked=picked.slice(0,N);
+  mapped.filter(d=>!picked.includes(d)).forEach(d=>out.push({t:d.t,why:`${d.tier} slots full (rank ${tiers[d.tier].indexOf(d)+1}, ${slots[names.indexOf(d.tier)]} slots)`}));
+  const raw=p.weighting==='equal'?()=>1:p.weighting==='conv'?d=>d.score*d.score:d=>d.score*(d.rev/100)*Math.pow(d.mcap,0.25);
+  const ws=constrain(picked.map(d=>({seg:d.seg,raw:raw(d)})));
+  const holdings=picked.map((d,i)=>({...d,w:ws[i]})).sort((a,b)=>b.w-a.w);
+  return {holdings,out,notice:N<p.n?`Only ${N} names pass the filters, fewer than the ${p.n} requested.`:'',
+    steps:[['Sample universe',uni.length],['Liquid & listed (cap ≥ $0.5B, ADV ≥ $5M)',liquid.length],['Theme-mapped (revenue ≥ 5%)',mapped.length],[`Selected by tier slots ${slots.join('/')}`,picked.length]]};
+}
+function parsePaste(text){
+  const rows=text.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/[\s,;\t]+/);return {t:p[0].replace(/\.(HK|KS|KQ)$/i,'').replace(/[^A-Za-z0-9.]/g,'').toUpperCase(),w:p[1]!==undefined?parseFloat(String(p[1]).replace('%','')):NaN}}).filter(r=>r.t);
+  const seen=new Set(),uniq=rows.filter(r=>!seen.has(r.t)&&seen.add(r.t));
+  const given=uniq.filter(r=>!isNaN(r.w)),avg=given.length?given.reduce((a,r)=>a+r.w,0)/given.length:1;
+  const raw=uniq.map(r=>isNaN(r.w)?avg:r.w),sum=raw.reduce((a,b)=>a+b,0)||1;
+  return uniq.map((r,i)=>{const d=info(r.t),w=Math.round(raw[i]/sum*1000)/10;return d?{...d,w}:{t:r.t,name:'Not in sample dataset',seg:'—',tier:'—',rev:0,mcap:0,adv:0,w,unknown:true}}).sort((a,b)=>b.w-a.w);
+}
+function rules(hs){
+  const kn=hs.filter(x=>!x.unknown),sum=hs.reduce((a,x)=>a+x.w,0),seg={};
+  kn.forEach(x=>seg[x.seg]=(seg[x.seg]||0)+x.w);
+  const maxSeg=Math.max(0,...Object.values(seg)),maxW=Math.max(0,...hs.map(x=>x.w)),big=hs.filter(x=>x.w>5).reduce((a,x)=>a+x.w,0);
+  const minAdv=kn.length?Math.min(...kn.map(x=>x.adv)):0,minCap=kn.length?Math.min(...kn.map(x=>x.mcap)):0,unk=hs.length-kn.length;
+  return [
+   {k:'Weights sum to 100%',ok:Math.abs(sum-100)<0.06,v:fmt(sum,1)+'%'},
+   {k:'Single holding ≤ 10%',ok:maxW<=10.0001,v:'max '+fmt(maxW,1)+'%'},
+   {k:'At least 10 holdings',ok:hs.length>=10,v:String(hs.length)},
+   {k:'Every holding ADV ≥ $5M',ok:minAdv>=5&&kn.length>0,v:'min $'+fmt(minAdv,0)+'M'},
+   {k:'Market cap ≥ $0.5B',ok:minCap>=0.5&&kn.length>0,v:'min $'+fmt(minCap,1)+'B'},
+   {k:'Segment cap ≤ 40%',ok:maxSeg<=40.0001,v:'max '+fmt(maxSeg,1)+'%'},
+   {k:'All tickers in sample dataset',ok:unk===0,v:unk+' unknown'},
+   {k:'UCITS-style 5/10/40 (advisory)',soft:true,ok:big<=40.0001,v:'>5% names '+fmt(big,1)+'%'}
+  ];
+}
+/* synthetic price model (deterministic) */
+const wret=(t,w)=>{const th=TK[t]?TK[t].p.theme:'x';return 0.0035+0.012*zn('mkt|'+w)+0.014*zn('th|'+th+'|'+w)+(0.035+0.03*rnd('vol'+t))*zn('id|'+t+'|'+w)};
+const bret=w=>0.0025+0.011*zn('mkt|'+w)+0.003*zn('q|'+w);
+const WEEKS=156;
+function analyze(hs){
+  const kn=hs.filter(x=>!x.unknown&&x.w>0),tot=kn.reduce((a,x)=>a+x.w,0)||1;
+  const pr=[],br=[];for(let w=0;w<WEEKS;w++){pr.push(kn.reduce((a,x)=>a+x.w/tot*wret(x.t,w),0));br.push(bret(w))}
+  const seg={};kn.forEach(x=>seg[x.seg]=(seg[x.seg]||0)+x.w/tot*100);
+  const sorted=kn.slice().sort((a,b)=>b.w-a.w),sw=sorted.map(x=>x.w/tot);
+  return {pr,br,seg,top5:sw.slice(0,5).reduce((a,b)=>a+b,0)*100,top10:sw.slice(0,10).reduce((a,b)=>a+b,0)*100,effN:sw.length?1/sw.reduce((a,b)=>a+b*b,0):0,
+    cap:kn.length?Math.min(...kn.map(x=>0.2*x.adv/(x.w/tot))):0};
+}
+const cum=r=>{const a=[10000];r.forEach(x=>a.push(a[a.length-1]*(1+x)));return a};
+function metrics(r){
+  const c=cum(r),n=r.length,g=c[n]/c[0],ann=Math.pow(g,52/n)-1,m=r.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)*(b-m),0)/n)*Math.sqrt(52);
+  let pk=c[0],dd=0;c.forEach(v=>{pk=Math.max(pk,v);dd=Math.min(dd,v/pk-1)});
+  return {ann:ann*100,vol:sd*100,dd:dd*100,sh:sd?(ann-0.04)/sd:0,end:c[n]};
+}
+const dret=(t,e,mode)=>{const th=TK[t]?TK[t].p.theme:'x';let r=0.0028+0.006*zn('mkt|d|'+e)+0.006*zn('th|'+th+'|d|'+e)+(0.012+0.012*rnd('vol'+t))*zn('id|'+t+'|d|'+e);
+  if(mode==='quantum'&&th==='qnt')r+=0.15;if(mode==='chips'){if(th==='rob')r-=0.10;if(th==='sec')r+=0.02}if(mode==='riskoff')r-=0.05;return r};
+
+/* ================= state ================= */
+const KEY='thesisvault_proto_v4';let S=null;
+
+/* ================= auth =================
+   Privy when an app ID is set (PRIVY_APP_ID_DEFAULT, or ?privy=<id> once; ?privy=off clears). Otherwise a one-click demo login.
+   Privy needs http(s): add this site's origin under Allowed origins in the Privy dashboard. */
+const PRIVY_APP_ID_DEFAULT='';
+const PRIVY_APP_ID=(()=>{const q=new URLSearchParams(location.search).get('privy');
+  if(q==='off'){localStorage.removeItem('tv_privy_app_id');return ''}if(q){localStorage.setItem('tv_privy_app_id',q.trim());return q.trim()}
+  return localStorage.getItem('tv_privy_app_id')||PRIVY_APP_ID_DEFAULT})();
+window.TV_PRIVY_APP_ID=PRIVY_APP_ID;
+const AUTH={on:!!PRIVY_APP_ID&&location.protocol!=='file:',ready:false,authed:false,uid:null,addr:null,api:null};
+const DEMO_SESSION='tv_demo_session';
+const signedIn=()=>AUTH.on?AUTH.authed:localStorage.getItem(DEMO_SESSION)==='in';
+function gate(show,msg,btn){$('#gate').hidden=!show;if(msg!==undefined)$('#gateMsg').textContent=msg;
+  if(btn){$('#gateBtn').disabled=!btn.enabled;$('#gateBtn').textContent=btn.label}}
+function demoGate(){gate(!signedIn(),PRIVY_APP_ID&&location.protocol==='file:'?'Privy needs http(s), so this local file uses demo login.':'Demo login: no account needed.',{enabled:true,label:'Log in'})}
+function gateFail(msg){gate(true,msg,{enabled:false,label:'Privy unavailable'});$('#guestBtn').hidden=false}
+window.onPrivyFail=e=>{console.error(e);gateFail('Could not load Privy ('+(e&&e.message||e)+'). Check the network and app ID.')};
+window.onPrivyState=st=>{
+  if(!AUTH.on)return;
+  AUTH.api=st;AUTH.ready=st.ready;AUTH.authed=st.ready&&st.authenticated;
+  if(!st.ready)return gate(true,'',{enabled:false,label:'Loading Privy…'});
+  $('#guestBtn').hidden=true;
+  if(!AUTH.authed){AUTH.uid=null;AUTH.addr=null;render();return gate(true,'Email, Google or wallet. A testnet wallet is created for you.',{enabled:true,label:'Log in'})}
+  const u=st.user,uid='p:'+u.id,name=(u.email&&u.email.address)||(u.google&&u.google.email)||(st.address?short(st.address):'Privy user');
+  const fresh=!S.users[uid];
+  if(fresh)S.users[uid]={name,usd:0,addr:st.address||null,privy:true};
+  const me=S.users[uid];me.name=name;if(st.address)me.addr=st.address;
+  if(fresh){chain.faucetClaim(uid);
+    const y=S.users.you;if(y&&y.usd===1000&&!S.reqs.some(r=>r.uid==='you')&&!S.vaults.some(v=>v.manager==='you'))delete S.users.you}
+  if(AUTH.uid!==uid||!S.users[S.uid])S.uid=uid;
+  AUTH.uid=uid;AUTH.addr=me.addr;save();gate(false);render();if(fresh)toast('Logged in · 1,000 pUSD added to your wallet');
+};
+function doLogin(){if(AUTH.on){AUTH.api&&AUTH.api.login();return}
+  localStorage.setItem(DEMO_SESSION,'in');gate(false);render();toast('Logged in as '+uname(S.uid))}
+function doLogout(){$('#drawer').classList.remove('on');if(AUTH.on){AUTH.api&&AUTH.api.logout();return}
+  localStorage.setItem(DEMO_SESSION,'out');demoGate()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const MODES={live:['Live delayed prices','Normal daily moves'],quantum:['Quantum breakthrough','Quantum names +15% at next settle'],chips:['Chip export curbs','Robotics & silicon −10%, security +2%'],riskoff:['Risk-off day','Everything −5%']};
+function log(ev,args,uid){S.log.unshift({n:S.seq++,ev,args,tx:hex(ev+S.seq,64),uid:uid||''});if(S.log.length>250)S.log.pop()}
+const navOf=v=>v.units>1e-9?(v.securities+v.cash)/v.units:1;
+const aum=v=>v.securities+v.cash;
+const lps=v=>Object.keys(v.holders).filter(k=>k!==v.manager&&v.holders[k]>1e-6).length;
+const uname=uid=>S.users[uid]?S.users[uid].name:uid;
+function newVault(o){const id='v'+(S.vid=(S.vid||0)+1);
+  return {id,symbol:o.symbol,name:o.name,manager:o.manager,mgrName:o.mgrName,theme:o.theme,desc:o.desc||'',holdings:o.holdings.map(h=>({t:h.t,name:h.name,seg:h.seg,tier:h.tier,w:h.w,unknown:h.unknown})),
+    mgmtBps:o.mgmtBps,perfBps:o.perfBps||0,product:o.product||'etf',state:'Seeding',units:0,securities:0,cash:0,hwm:1,holders:{},fees:{mgr:0,plat:0},hist:[],createdEpoch:S.epoch,
+    cell:'TESTNET-CELL-'+String(100+S.vid).padStart(4,'0'),compHash:hex(JSON.stringify(o.holdings.map(h=>[h.t,h.w])),64),disclosure:o.disclosure||'lp'};}
+function settleVault(v,e,mode,reqs){
+  if(v.state!=='Live'||v.units<1e-9)return;
+  v.securities*=1+v.holdings.reduce((a,h)=>a+h.w/100*dret(h.t,e,mode),0);
+  const rm=v.mgmtBps/1e4/252,fu=v.units*rm/(1-rm);v.units+=fu;v.fees.mgr+=fu*0.75;v.fees.plat+=fu*0.25;
+  let nav=navOf(v);
+  if(nav>v.hwm){const fa=(nav-v.hwm)*v.units*v.perfBps/1e4;if(fa>0){const f2=fa*v.units/(aum(v)-fa);v.units+=f2;v.fees.mgr+=f2*0.8;v.fees.plat+=f2*0.2}v.hwm=navOf(v)}
+  nav=navOf(v);
+  reqs.filter(r=>r.type==='deposit').forEach(r=>{const u=r.amount/nav;v.units+=u;v.holders[r.uid]=(v.holders[r.uid]||0)+u;v.securities+=r.amount*0.95;v.cash+=r.amount*0.05;r.status='Settled';r.fillNav=nav;r.result=u;
+    if(S.users[r.uid])log('Vault.DepositClaimed',{vault:v.symbol,controller:r.uid,epoch:e,shares:fmt(u,4),nav:fmt(nav,4)})});
+  reqs.filter(r=>r.type==='redeem').forEach(r=>{const pay=r.amount*nav,fromCash=Math.min(v.cash,pay);v.cash-=fromCash;v.securities=Math.max(0,v.securities-(pay-fromCash));v.units-=r.amount;v.holders[r.uid]=Math.max(0,(v.holders[r.uid]||0)-r.amount);
+    r.status='Settled';r.fillNav=nav;r.result=pay;if(S.users[r.uid]){S.users[r.uid].usd+=pay;log('Vault.RedeemClaimed',{vault:v.symbol,controller:r.uid,epoch:e,assets:fmt(pay,2),nav:fmt(nav,4)})}});
+  v.hist.push({e,nav:navOf(v)});
+}
+
+/* ===== chain adapter: replace each body with viem writeContract/readContract calls (see CONTRACT_SPEC.md).
+   Signed-in wallet: AUTH.addr, EIP-1193 provider: await AUTH.api.getProvider() → viem createWalletClient({transport:custom(provider)}) ===== */
+const chain={
+  faucetClaim(uid){const u=S.users[uid];u.usd+=1000;log('Faucet.Claimed',{recipient:u.addr?short(u.addr):uid,amount:'1000.00 pUSD'},uid)},
+  createVault(uid,p,comp){const v=newVault({...p,manager:uid,mgrName:uname(uid),holdings:comp});S.vaults.push(v);
+    log('VaultFactory.VaultCreated',{vault:v.symbol,manager:uid,cellId:v.cell,compositionHash:short(v.compHash)},uid);return v},
+  approve(uid,amt){log('PlatformUSD.Approval',{owner:uid,amount:fmt(amt)+' pUSD'},uid)},
+  seed(uid,v,assets){S.users[uid].usd-=assets;v.units=assets;v.securities=assets*0.95;v.cash=assets*0.05;v.holders[uid]=assets;v.state='Live';v.hist=[{e:S.epoch-1,nav:1}];
+    log('Vault.Seeded',{vault:v.symbol,manager:uid,assets:fmt(assets),shares:fmt(assets,4)},uid);log('Vault.StateChanged',{vault:v.symbol,from:'Seeding',to:'Live'},uid)},
+  requestDeposit(uid,v,amt){S.users[uid].usd-=amt;const r={id:'r'+(S.seq),uid,vid:v.id,type:'deposit',amount:amt,epoch:S.epoch,status:'Requested',ts:Date.now()};S.reqs.push(r);
+    log('Vault.DepositRequested',{vault:v.symbol,controller:uid,epoch:S.epoch,assets:fmt(amt)},uid);return r},
+  cancelDeposit(uid,r){S.users[uid].usd+=r.amount;r.status='Cancelled';log('Vault.DepositCancelled',{controller:uid,epoch:r.epoch,assets:fmt(r.amount)},uid)},
+  requestRedeem(uid,v,units){const r={id:'r'+(S.seq),uid,vid:v.id,type:'redeem',amount:units,epoch:S.epoch,status:'Requested',ts:Date.now()};S.reqs.push(r);
+    log('Vault.RedeemRequested',{vault:v.symbol,controller:uid,epoch:S.epoch,shares:fmt(units,4)},uid);return r},
+  claimFees(uid,v){const nav=navOf(v),u=v.fees.mgr,pay=u*nav,fc=Math.min(v.cash,pay);v.cash-=fc;v.securities=Math.max(0,v.securities-(pay-fc));v.units-=u;v.fees.mgr=0;S.users[uid].usd+=pay;
+    log('Vault.FeesClaimed',{vault:v.symbol,to:uid,assets:fmt(pay)},uid);return pay}
+};
+async function settleAll(){
+  if(S.settling)return;S.settling=true;
+  const pend=S.reqs.filter(r=>r.status==='Requested');pend.forEach(r=>r.status='Processing');
+  log('Vault.EpochClosed',{epoch:S.epoch,deposits:pend.filter(r=>r.type==='deposit').length,redeems:pend.filter(r=>r.type==='redeem').length});
+  save();render();await sleep(1000);
+  S.vaults.forEach(v=>{const rq=S.reqs.filter(r=>r.vid===v.id&&r.status==='Processing');settleVault(v,S.epoch,S.mode,rq);
+    if(v.state==='Live')log('Vault.EpochSettled',{vault:v.symbol,epoch:S.epoch,nav:fmt(navOf(v),4),requests:rq.length})});
+  S.epoch++;S.lastSettle=Date.now();S.settling=false;save();render();toast(`Epoch #${S.epoch-1} settled`);
+}
+function fastForward(k){for(let i=0;i<k;i++){S.vaults.forEach(v=>settleVault(v,S.epoch,S.mode,[]));S.epoch++}S.lastSettle=Date.now();save();render();toast(`Fast-forwarded ${k} epochs`)}
+
+/* ================= init ================= */
+const SEEDS=[
+ {sym:'QNTM',name:'Quantum Picks & Shovels',mgr:'Layla H.',theme:'qnt',aum:2000,mgmt:75,perf:0,desc:'Hardware, enabling photonics and the cloud layer that exposes quantum compute.'},
+ {sym:'RBTX',name:'Humanoid Supply Chain',mgr:'Omar S.',theme:'rob',aum:1500,mgmt:60,perf:0,desc:'Silicon, equipment and automation names behind robotics.'},
+ {sym:'AIRX',name:'AI-First Drug Discovery',mgr:'Priya N.',theme:'drg',aum:1200,mgmt:85,perf:0,desc:'AI-native biotech plus the tools and CROs that serve it.'},
+ {sym:'SHLD',name:'Agentic Security Shield',mgr:'Daniel W.',theme:'sec',aum:900,mgmt:50,perf:0,desc:'Identity and data security for AI agents.'}];
+function seedDemo(){
+  SEEDS.forEach((d,i)=>{
+    const b=buildPortfolio({themeId:d.theme,n:15,mix:MIXES.bal,weighting:'cap'});
+    const v=newVault({symbol:d.sym,name:d.name,manager:'ext'+i,mgrName:d.mgr,theme:d.theme,desc:d.desc,holdings:b.holdings,mgmtBps:d.mgmt,perfBps:d.perf});
+    v.createdEpoch=1;v.state='Live';v.units=d.aum;v.securities=d.aum*0.95;v.cash=d.aum*0.05;v.holders['ext'+i]=d.aum;v.hist=[{e:0,nav:1}];
+    const names=['lpA','lpB','lpC','lpD','lpE'];
+    for(let e=1;e<=30;e++){const rq=[];if([5,12,19,26].includes(e))rq.push({type:'deposit',uid:names[(e+i)%5],amount:100+Math.round(rnd('dep'+i+e)*400),status:'Processing'});settleVault(v,e,'live',rq)}
+    S.vaults.push(v);
+  });
+}
+const SAMPLE_ROWS=[['US','CRWD'],['KR','053800'],['US','S'],['US','OKTA'],['US','CYBR'],['US','PANW'],['US','ZS'],['KR','018260'],['US','VRNS'],['US','RBRK']].map(([mk,t])=>({mk,t,w:0}));
+const blankRow=mk=>({mk:mk||'US',t:'',w:0});
+function rowsToHoldings(rows){return rows.map((r,ri)=>({r,ri})).filter(({r})=>r.t&&TK[r.t]).map(({r,ri})=>({...info(r.t,TK[r.t].p.theme),w:+r.w||0,ri}))}
+function syncManual(){const d=S.draft;d.holdings=rowsToHoldings(d.rows);d.steps=[];d.notice='';
+  const by={};d.holdings.forEach(h=>by[h.theme]=(by[h.theme]||0)+h.w);const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];if(top)d.theme=top[0]}
+const rowsTotal=()=>Math.round(S.draft.rows.filter(r=>r.t).reduce((a,r)=>a+(+r.w||0),0)*10)/10;
+function defaultDraft(){return {src:'manual',stage:1,rows:SAMPLE_ROWS.map(r=>({...r})),theme:'sec',n:15,mixKey:'bal',weighting:'cap',thesis:'',holdings:[],out:[],steps:[],notice:'',
+  paste:'CRWD 10\nPANW 10\n005930 10\n000660 10'}}
+function runBuild(){const d=S.draft,b=buildPortfolio({themeId:d.theme,n:d.n,mix:MIXES[d.mixKey],weighting:d.weighting});d.holdings=b.holdings;d.out=b.out;d.steps=b.steps;d.notice=b.notice;d.src='template'}
+function initState(){
+  S={uid:'you',users:{you:{name:'Ahmed (you)',usd:0},sara:{name:'Sara (friend)',usd:0}},epoch:1,mode:'live',auto:0,lastSettle:Date.now(),vaults:[],reqs:[],log:[],seq:1,vid:0,draft:null,terms:null,deploy:null,ui:{tab:'invest',period:3}};
+  chain.faucetClaim('you');chain.faucetClaim('sara');seedDemo();S.epoch=31;S.draft=defaultDraft();syncManual();return S;
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.vaults?s:null}catch(e){return null}}
+S=load()||initState();
+
+/* ================= helpers: UI ================= */
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),2800)}
+let svgN=0;
+function lineSvg(series,colors,h=190,fill=true,axis=false){
+  const w=600,all=series.flat(),mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1,Y=v=>h-4-((v-mn)/rg)*(h-12),id='g'+(++svgN);let g='',p='';
+  [.25,.5,.75].forEach(f=>g+=`<line x1="0" x2="${w}" y1="${h*f}" y2="${h*f}" stroke="#ffffff0c"/>`);
+  series.forEach((s,k)=>{const d=s.map((v,i)=>`${i?'L':'M'}${(s.length<2?0:i/(s.length-1)*w).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+    if(k===0&&fill)p+=`<path d="${d} L${w} ${h} L0 ${h} Z" fill="url(#${id})"/>`;p+=`<path d="${d}" fill="none" stroke="${colors[k]}" stroke-width="${k?1.4:2}" vector-effect="non-scaling-stroke"/>`});
+  const svg=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px;display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colors[0]}" stop-opacity=".32"/><stop offset="1" stop-color="${colors[0]}" stop-opacity="0"/></linearGradient></defs>${g}${p}</svg>`;
+  if(!axis)return svg;
+  return `<div style="display:grid;grid-template-columns:1fr 54px;gap:8px">${svg}<div class="mono dim" style="display:flex;flex-direction:column;justify-content:space-between;font-size:11px;height:${h}px"><span>${fmt(mx,4)}</span><span>${fmt((mx+mn)/2,4)}</span><span>${fmt(mn,4)}</span></div></div>`;
+}
+const bars=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row" style="gap:8px;margin-top:7px;font-size:12px"><span style="width:130px" class="mu">${esc(k)}</span><div class="bar"><i style="width:${Math.min(100,v*2)}%"></i></div><span class="mono" style="width:44px;text-align:right">${fmt(v,1)}%</span></div>`).join('');
+const stateDots=(r)=>{const i=r.status==='Requested'?0:r.status==='Processing'?1:r.status==='Settled'?2:-1;if(i<0)return `<span class="chip">${r.status}</span>`;
+  return `<div class="state ${i===2?'fin':''}">${['Requested','Processing','Settled'].map((s,k)=>`<span class="${k===i?'on':''}"><i></i>${s}</span>`).join('')}</div>`};
+const vaultById=id=>S.vaults.find(v=>v.id===id);
+const userValue=uid=>S.users[uid].usd+S.vaults.reduce((a,v)=>a+(v.holders[uid]||0)*navOf(v),0)+S.reqs.filter(r=>r.uid===uid&&r.type==='deposit'&&(r.status==='Requested'||r.status==='Processing')).reduce((a,r)=>a+r.amount,0);
+
+/* ================= routing & shell ================= */
+const route=()=>{const h=location.hash.replace(/^#\/?/,'')||'explore';const p=h.split('/');return {name:p[0],a:p[1]}};
+const TCOL={sec:'#A78BFA',qnt:'#22D3EE',rob:'#F5B544',drg:'#F472B6'};
+const avatar=(th,sz=36)=>`<span class="av" style="width:${sz}px;height:${sz}px;background:${TCOL[th]}22;color:${TCOL[th]};font-size:${Math.round(sz*.45)}px">${THEMES[th].icon}</span>`;
+const initials=n=>esc(String(n).replace(/\(.*?\)/g,'').replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'?');
+function shell(){
+  const r=route(),uid=S.uid,me=S.users[uid],inv=S.vaults.reduce((a,v)=>a+(v.holders[uid]||0)*navOf(v),0),mine=S.vaults.filter(v=>v.manager===uid).length;
+  const L=(k,href,label,extra)=>`<a href="${href}" class="${r.name===k||(k==='explore'&&r.name==='vault')?'on':''}">${label}<span>${extra||''}</span></a>`;
+  $('#nav').innerHTML=L('explore','#/explore','Explore vaults','')+L('create','#/create/portfolio','Create vault','')+L('me','#/me','My portfolio','$'+fmt(inv,0))+L('manager','#/manager','Manager',mine||'');
+  $('#nav2').innerHTML=L('staff','#/staff','Staff ops','')+`<a href="#" data-act="toggleLog">Activity<span>${S.log.length}</span></a><a href="backend.html" target="_blank">Developer notes<span>↗</span></a>`;
+  $('#bal').textContent='$'+fmt(userValue(uid))+' ';
+  $('#authmode').textContent=AUTH.on?'Privy login':'demo login';
+  $('#acctcard').innerHTML=signedIn()?`<div class="row" style="gap:10px"><span class="av" style="background:#2973ff2e;color:var(--bri)">${initials(me.name)}</span><div class="grow"><div class="nm">${esc(me.name)}</div><div class="ad mono">${me.addr?short(me.addr):AUTH.on?'Privy wallet':'Demo account'}</div></div></div>
+    <div class="row" style="gap:6px;margin-top:10px"><select data-change="acct" title="Act as another demo account" style="flex:1;height:32px;padding:4px 8px;font-size:12px">${Object.entries(S.users).map(([k,u])=>`<option value="${k}" ${k===uid?'selected':''}>${esc(u.name)}</option>`).join('')}</select><button class="btn sm" data-act="logout">Log out</button></div>`
+   :`<div class="row sp"><span class="mu">Not logged in</span><button class="btn pri sm" data-act="login">Log in</button></div>`;
+  $('#logbody').innerHTML=S.log.map(l=>`<div class="ev"><b>#${l.n} ${l.ev}</b><span class="dim">${Object.entries(l.args).map(([k,v])=>k+'='+v).join('  ')}</span><span class="dim">tx ${short(l.tx)}</span></div>`).join('')||'<div class="dim">No events yet</div>';
+}
+function render(){shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,0)}
+function rerenderKeepScroll(){const y=window.scrollY;shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,y)}
+
+/* ================= views ================= */
+const VIEW={};
+function stepper(a){const st=['portfolio','terms','launch'],names=['Portfolio','Terms','Launch'],i=st.indexOf(a);
+  return `<div class="stepper">${st.map((s,k)=>`${k?'<i></i>':''}<a href="#/create/${s}" class="${k===i?'on':k<i?'done':''}"><span class="n">${k+1}</span>${names[k]}</a>`).join('')}</div>`}
+VIEW.create=r=>{const a=r.a||'portfolio';({portfolio:vPortfolio,terms:vTerms,launch:vLaunch}[a]||vPortfolio)()};
+
+/* ---- 1. portfolio workbench ---- */
+function tickerOpts(r,i){const used=new Set(S.draft.rows.filter((x,k)=>k!==i&&x.t).map(x=>x.t));
+  return Object.values(THEMES).map(th=>{const ts=Object.keys(TK).filter(t=>TK[t].p.mk===r.mk&&TK[t].p.theme===th.id).sort((a,b)=>TK[a].p.name.localeCompare(TK[b].p.name));
+    return ts.length?`<optgroup label="${th.name}">${ts.map(t=>`<option value="${t}" ${t===r.t?'selected':''} ${used.has(t)?'disabled':''}>${mkLabel(t)}</option>`).join('')}</optgroup>`:''}).join('')}
+const wOK=()=>Math.abs(rowsTotal()-100)<0.06;
+function totalHtml(){const t=rowsTotal(),ok=wOK();
+  return `<span class="mu">Total weight</span><span><b class="${ok?'ok':'wa'}">${fmt(t,1)}%</b> <span class="mu" style="font-size:12px">${ok?'':t<100?fmt(100-t,1)+'% left':fmt(t-100,1)+'% over'}</span></span>`}
+const stepHead=(n,label,done)=>`<div class="sth"><span class="n ${done?'done':''}">${done?'✓':n}</span><h3 style="margin:0">${label}</h3></div>`;
+const lockPanel=(n,label,hint)=>`<div class="lock"><div class="n">${n}</div><div style="color:var(--mu);font-weight:500">${label}</div><div>${hint}</div></div>`;
+const mkLabel=t=>{const p=TK[t].p;return p.mk==='US'?t+' · '+esc(p.name):esc(p.name)+' · '+t};
+function manualPanel(){const d=S.draft,n=d.rows.filter(r=>r.t).length,cnt=k=>Object.keys(TK).filter(t=>TK[t].p.mk===k).length;
+  return `${stepHead(1,'Pick your stocks',d.stage>1)}
+   <div class="mu" style="font-size:12px;line-height:1.5">Choose a market, then a stock. Start with 10; add more if you need them.</div>
+   <div class="col" style="gap:8px"><div class="prow pk hd"><span>Market</span><span>Stock</span><span></span></div>
+   ${d.rows.map((r,i)=>`<div class="prow pk"><select data-change="rowMk" data-i="${i}" title="Market">${Object.keys(MARKETS).map(k=>`<option value="${k}" ${r.mk===k?'selected':''}>${k}</option>`).join('')}</select>
+     <select data-change="rowT" data-i="${i}"><option value="">Select a stock…</option>${tickerOpts(r,i)}</select>
+     <button class="xbtn" data-act="rowRm" data-i="${i}" title="Remove">✕</button></div>`).join('')}</div>
+   <div class="row" style="gap:6px"><button class="btn ghost sm grow" data-act="rowAdd">+ Add stock</button><button class="btn ghost sm" data-act="rowsClear">Clear</button></div>
+   ${d.stage===1?`<button class="btn pri blk" data-act="wbPick" ${n?'':'disabled'}>OK, set weights for ${n} stock${n===1?'':'s'} →</button>`:`<div class="dim" style="font-size:12px">Changes here update Holdings automatically.</div>`}
+   <div class="field"><label>Your thesis (optional, used as vault description)</label><textarea style="min-height:60px;font-family:var(--font);font-size:13px" data-input="thesis" placeholder="Why now? What is the catalyst?">${esc(d.thesis)}</textarea></div>
+   <details><summary>Paste a list instead</summary><textarea data-input="paste" spellcheck="false" style="min-height:110px" placeholder="CRWD 10&#10;005930 8&#10;0700 6">${esc(d.paste)}</textarea>
+    <button class="btn ghost sm blk" style="margin-top:8px" data-act="importPaste">Import list</button></details>
+   <div class="note">Sample dataset: ${cnt('US')} US, ${cnt('KR')} Korean and ${cnt('HK')} Hong Kong stocks across four themes. Illustrative figures, not live data.</div>`}
+function manualTable(){const d=S.draft,hs=d.holdings;
+  return `<div class="row sp" style="margin-bottom:10px">${stepHead(2,'Set weights',d.stage>2&&wOK())}<span class="mu mono" style="font-size:12px">${hs.length} names · mostly ${THEMES[d.theme].name}</span></div>
+   <div class="card scroll"><table class="t"><thead><tr><th>TICKER</th><th>NAME</th><th>SEGMENT</th><th class="r">THEME REV</th><th class="r">ADV $M</th><th class="r">WEIGHT</th></tr></thead><tbody>
+   ${hs.map(h=>`<tr><td class="mono"><b>${h.t}</b>${h.mk!=='US'?` <span class="chip" style="font-size:10px;padding:1px 6px">${h.mk}</span>`:''}</td><td class="mu">${esc(h.name)}</td><td class="mu">${esc(h.seg)}</td><td class="r mono">${h.rev}%</td><td class="r mono">${fmt(h.adv,0)}</td>
+     <td class="r"><label class="pct"><input type="number" min="0" max="100" step="0.5" value="${h.w||''}" placeholder="0" data-input="rowW" data-i="${h.ri}"><span>%</span></label></td></tr>`).join('')||'<tr><td colspan="6" class="dim">No stocks picked yet.</td></tr>'}
+   </tbody></table></div>
+   <div class="total" id="rowTot" style="margin-top:12px">${totalHtml()}</div>
+   <div class="row" style="gap:6px;margin-top:10px"><button class="btn ghost sm" data-act="rowsEq">Equal weight</button><button class="btn ghost sm" data-act="rowsNorm">Scale to 100%</button><span class="grow"></span>
+   ${d.stage===2?`<button class="btn pri" id="readyBtn" data-act="wbReady" ${wOK()?'':'disabled'}>Ready, check rules →</button>`:''}</div>`}
+const midPanel=()=>S.draft.src!=='manual'?tablePanel():S.draft.stage<2?lockPanel(2,'Set weights','Pick your stocks, then press OK.'):manualTable();
+const rightPanel=()=>S.draft.src!=='manual'||S.draft.stage>2?anaPanel():lockPanel(3,'Rule check and backtest',S.draft.stage<2?'Appears after you set weights.':'Weights must total 100%, then press Ready.');
+function srcPanel(){const d=S.draft;
+  return `<div class="seg"><button data-act="src" data-v="manual" class="${d.src==='manual'?'on':''}">Bring your portfolio</button><button data-act="src" data-v="template" class="${d.src==='template'?'on':''}">AI template</button></div>
+  ${d.src==='manual'?manualPanel():`
+   <div class="col" style="gap:8px">${Object.values(THEMES).map(t=>`<button class="opt ${d.theme===t.id?'on':''}" data-act="theme" data-v="${t.id}"><span style="font-size:18px">${t.icon}</span><span><b>${t.name}</b><div class="mu" style="font-size:12px;margin-top:2px">${t.desc}</div></span></button>`).join('')}</div>
+   <div class="field"><label>Your thesis (optional, used as vault description)</label><textarea style="min-height:70px;font-family:var(--font);font-size:13px" data-input="thesis" placeholder="Why now? What is the catalyst?">${esc(d.thesis)}</textarea></div>
+   <div class="row"><div class="field grow"><label>Holdings</label><select data-change="param" data-k="n">${[10,15,20].map(n=>`<option ${d.n===n?'selected':''}>${n}</option>`).join('')}</select></div>
+   <div class="field grow"><label>Weighting</label><select data-change="param" data-k="weighting">${[['cap','Modified cap'],['equal','Equal'],['conv','Conviction']].map(([k,l])=>`<option value="${k}" ${d.weighting===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
+   <div class="field"><label>Value-chain mix (pure-play / enabler / adopter)</label><select data-change="param" data-k="mixKey">${Object.keys(MIXES).map(k=>`<option value="${k}" ${d.mixKey===k?'selected':''}>${MIXNAME[k]}</option>`).join('')}</select></div>
+   <button class="btn pri blk" data-act="build">Rebuild with rulebook</button>
+   <div class="note">Selection, scoring and weights are deterministic rules on the US sample dataset. AI only explains; every number comes from a data field.</div>`}`}
+function tablePanel(){const d=S.draft,hs=d.holdings,cands=Object.keys(TK).filter(t=>!hs.some(h=>h.t===t)).sort();
+  const man=d.src==='manual';
+  return `<div class="row sp" style="margin-bottom:10px"><div><h2>Holdings</h2><div class="mu mono" style="font-size:12px">${hs.length} names · ${man?'your portfolio · mostly '+THEMES[d.theme].name:THEMES[d.theme].name+' · '+MIXNAME[d.mixKey]}</div></div>
+   ${man?'':`<div class="row"><button class="btn ghost sm" data-act="normalize">Normalize to 100%</button></div>`}</div>
+   ${d.notice?`<div class="disc" style="margin-bottom:10px">${esc(d.notice)}</div>`:''}
+   <div class="card scroll"><table class="t"><thead><tr><th>TICKER</th><th>NAME</th><th>SEGMENT</th><th>TIER</th><th class="r">THEME REV</th><th class="r">ADV $M</th><th class="r">WEIGHT %</th>${man?'':'<th></th>'}</tr></thead><tbody>
+   ${hs.map(h=>`<tr style="${h.unknown?'background:#ff4a4a10':''}"><td class="mono"><b>${h.t}</b>${h.mk==='KR'?' <span class="chip" style="font-size:10px;padding:1px 6px">KR</span>':''}</td><td class="${h.unknown?'er':'mu'}">${esc(h.name)}</td><td class="mu">${esc(h.seg)}</td><td>${h.tier==='—'?'—':`<span class="chip ${h.tier==='Pure-play'?'pri':''}">${h.tier}</span>`}</td><td class="r mono">${h.unknown?'—':h.rev+'%'}</td><td class="r mono">${h.unknown?'—':fmt(h.adv,0)}</td>
+   ${man?`<td class="r mono">${fmt(h.w,1)}</td>`:`<td class="r"><input type="number" step="0.1" min="0" value="${h.w}" data-change="weight" data-t="${h.t}"></td><td class="r"><button class="btn ghost sm" data-act="rm" data-t="${h.t}" title="Remove">✕</button></td>`}</tr>`).join('')}
+   </tbody></table></div>
+   ${man?(hs.length?'':'<div class="dim" style="padding:14px 0">Pick stocks on the left to see the analysis.</div>'):`<div class="row" style="margin-top:10px"><select id="addSel" style="flex:1"><option value="">Add a ticker…</option>${cands.map(t=>`<option value="${t}">${t} · ${esc(TK[t].p.name)}</option>`).join('')}</select><button class="btn ghost sm" data-act="add">Add at 2%</button></div>`}
+   ${d.src==='template'&&d.steps.length?`<details style="margin-top:14px"><summary>Build log: how the rulebook got here</summary>
+     ${d.steps.map(([k,n])=>`<div class="kv"><span class="mu">${k}</span><span class="mono">${n}</span></div>`).join('')}
+     <div class="mu" style="font-size:12px;margin:8px 0 4px">Excluded and why</div>${d.out.map(o=>`<div class="kv" style="font-size:12px"><span class="mono">${o.t}</span><span class="mu">${esc(o.why)}</span></div>`).join('')||'<div class="dim">None</div>'}
+     <div class="mu" style="font-size:12px;margin-top:8px">Score = 0.6 × theme revenue + 0.25 × liquidity + 0.15 × size. Tiers: pure-play ≥ 50%, enabler 20–50%, adopter &lt; 20%.</div></details>`:''}`}
+function anaPanel(){const d=S.draft,A=analyze(d.holdings),y=S.ui.period,sl=A.pr.slice(-52*y),sb=A.br.slice(-52*y),m=metrics(sl),mb=metrics(sb),R=rules(d.holdings);
+  return `<h3>Rule check</h3><div style="margin:6px 0 14px">${R.map(x=>`<div class="rule"><span class="${x.ok?'ok':x.soft?'wa':'er'}">${x.ok?'✓':x.soft?'⚠':'✕'}</span><span>${x.k}</span><em>${x.v}</em></div>`).join('')}
+   ${R.find(x=>x.soft&&!x.ok)?`<div class="note" style="margin-top:6px">5/10/40 can only be met with ≥ 16 holdings (at most 4 names at 10% leaves 60% for names ≤ 5%). Advisory here; does not block launch.</div>`:''}</div>
+   <div class="row sp"><h3>Hypothetical backtest</h3><div class="seg" style="width:120px">${[1,3].map(p=>`<button data-act="period" data-v="${p}" class="${y===p?'on':''}">${p}Y</button>`).join('')}</div></div>
+   <div style="margin:10px 0 4px">${lineSvg([cum(sl),cum(sb)],['#4DA8FF','#ffffff60'],150)}</div>
+   <div class="row mu mono" style="font-size:11px;gap:14px"><span class="bri">— Portfolio $${fmt(m.end,0)}</span><span>— Benchmark $${fmt(mb.end,0)}</span></div>
+   <div class="row wrapf" style="margin-top:10px;gap:8px">${[['Return p.a.',pct(m.ann)],['Volatility',fmt(m.vol,1)+'%'],['Max drawdown',fmt(m.dd,1)+'%'],['Sharpe',fmt(m.sh,2)]].map(([k,v])=>`<div class="card" style="padding:8px 10px;flex:1;min-width:80px"><div class="mu" style="font-size:11px">${k}</div><div class="mono" style="font-size:15px">${v}</div></div>`).join('')}</div>
+   <h3 style="margin-top:16px">Exposure and liquidity</h3>${bars(A.seg)}
+   <div class="kv" style="margin-top:8px"><span class="mu">Top 5 / Top 10 weight</span><span class="mono">${fmt(A.top5,0)}% / ${fmt(A.top10,0)}%</span></div>
+   <div class="kv"><span class="mu">Effective number of names</span><span class="mono">${fmt(A.effN,1)}</span></div>
+   <div class="kv"><span class="mu">Capacity (no position &gt; 20% of ADV)</span><span class="mono">$${fmt(A.cap,0)}M</span></div>
+   <div class="disc" style="margin-top:12px">Synthetic data. Today's constituents projected backwards: survivorship and look-ahead bias apply. Not indicative of future results.</div>`}
+function footPanel(){const d=S.draft;if(d.src==='manual'&&d.stage<3)return `<span class="mu">Step ${d.stage} of 3: ${d.stage===1?'pick your stocks':'set weights'}</span><div class="row"><a class="btn ghost" href="#/explore">Cancel</a><button class="btn pri" disabled>Continue to terms →</button></div>`;
+  const R=rules(d.holdings),fails=R.filter(x=>!x.ok&&!x.soft).length;
+  return `<span class="${fails?'er':'ok'}">${fails?`${fails} rule${fails>1?'s':''} failing. Fix to continue.`:'All hard rules passing'}</span><div class="row"><a class="btn ghost" href="#/explore">Cancel</a><button class="btn pri" data-act="toTerms" ${fails?'disabled':''}>Continue to terms →</button></div>`}
+function vPortfolio(){if(S.deploy&&S.deploy.done)S.terms=null;S.deploy=null;
+  $('#view').innerHTML=`${stepper('portfolio')}<div class="wb ${S.draft.src==='manual'?'manual':''}"><section class="panel col" id="src">${srcPanel()}</section><section class="panel" id="tbl">${midPanel()}</section><section class="panel ana" id="ana">${rightPanel()}</section></div><div class="foot" id="foot">${footPanel()}</div>`}
+function refreshWB(){if(!$('#tbl'))return;if(S.draft.src==='manual')syncManual();$('#tbl').innerHTML=midPanel();$('#ana').innerHTML=rightPanel();$('#foot').innerHTML=footPanel();save()}
+function onWeight(){syncManual();$('#rowTot').innerHTML=totalHtml();const b=$('#readyBtn');if(b)b.disabled=!wOK();if(S.draft.stage>2){$('#ana').innerHTML=rightPanel();$('#foot').innerHTML=footPanel()}save()}
+
+/* ---- 2. terms ---- */
+function symFor(){const base=THEMES[S.draft.theme].sym;let s=base,i=2;while(S.vaults.some(v=>v.symbol.toLowerCase()===s.toLowerCase()))s=base+(i++);return s}
+function initTerms(){if(S.terms&&S.terms.theme===S.draft.theme&&!S.deploy)return;S.terms={theme:S.draft.theme,name:S.draft.src==='template'?THEMES[S.draft.theme].name+' Leaders':'My '+THEMES[S.draft.theme].name+' Vault',symbol:symFor(),desc:S.draft.thesis||(S.draft.src==='template'?THEMES[S.draft.theme].desc:''),product:'etf',mgmt:0.75,perf:0,seed:100,aumT:40,ret:10,fixed:100000,disc:'lp'}}
+function termsErr(){const T=S.terms,u=S.users[S.uid];
+  if(!T.name.trim())return 'Enter a vault name';if(!/^[A-Za-z]{3,6}$/.test(T.symbol))return 'Ticker must be 3–6 letters';
+  if(S.vaults.some(v=>v.symbol.toLowerCase()===T.symbol.toLowerCase()))return 'Ticker is already taken';
+  if(!(T.seed>=100))return 'Minimum seed is 100 pUSD';if(T.seed>u.usd)return `Seed exceeds your balance (${fmt(u.usd)} pUSD)`;return ''}
+function calcPanel(){const T=S.terms,aumv=Math.pow(10,6+T.aumT/100*2.7),m=aumv*T.mgmt/100,pf=Math.max(0,aumv*T.ret/100-m)*T.perf/100;
+  const mgr=m*0.75+pf*0.8,plat=m*0.25+pf*0.2,be=T.fixed/(T.mgmt/100*0.75||1e-9),M=x=>x>=1e6?'$'+fmt(x/1e6,2)+'M':'$'+fmt(x,0);
+  return `<div class="row sp"><span class="eyebrow acc">BUSINESS CASE</span><span class="dim mono" style="font-size:12px">assumes ${T.ret}% gross return</span></div>
+   <div style="font-size:42px;font-weight:500;letter-spacing:-1px;margin-top:8px">${M(mgr)}</div><div class="mu">your revenue per year at ${M(aumv)} AUM, before your own costs</div>
+   <input type="range" min="0" max="100" value="${T.aumT}" data-input="aumT" style="margin-top:12px"><div class="row sp mono dim" style="font-size:11px"><span>$1M</span><span>$10M</span><span>$100M</span><span>$500M</span></div>
+   <div class="row" style="gap:10px;margin-top:12px">${[['Management fee',m*0.75],[T.perf?'Performance fee':'Performance fee (n/a)',pf*0.8],['Platform share',plat]].map(([k,v])=>`<div class="grow" style="border-top:1px solid var(--st);padding-top:8px"><div class="mu" style="font-size:12px">${k}</div><div class="mono">${M(v)}</div></div>`).join('')}</div>
+   <div class="field" style="margin-top:14px"><label>Return assumption: ${T.ret}%</label><input type="range" min="0" max="30" value="${T.ret}" data-input="ret"></div>
+   <div class="field" style="margin-top:8px"><label>Your fixed costs per year (USD)</label><input type="number" value="${T.fixed}" data-change="fixed" step="10000"></div>
+   <div class="kv" style="margin-top:8px"><span class="mu">Break-even AUM on management fee alone</span><span class="mono">${M(be)}</span></div>
+   <div class="mu" style="font-size:11px;margin-top:6px">Split from spec: management fee 75/25 (manager/platform). ETF-style vaults have no performance fee; hedge fund / PE products will add one later (80/20 split).</div>`}
+function vTerms(){if(!S.draft.holdings.length){location.hash='#/create/portfolio';return}initTerms();const T=S.terms,err=termsErr();
+  $('#view').innerHTML=`${stepper('terms')}<div class="two"><div class="col">
+   <section class="panel col"><h2>Vault terms</h2>
+    <div class="row"><div class="field grow"><label>Vault name</label><input type="text" value="${esc(T.name)}" data-input="tname"></div><div class="field" style="width:130px"><label>Ticker</label><input type="text" class="mono" value="${esc(T.symbol)}" data-input="tsym" maxlength="6"></div></div>
+    <div class="field"><label>Product type</label><select data-change="ptype" style="width:100%"><option value="etf" selected>ETF-style vault · management fee only</option><option value="hf" disabled>Hedge fund / PE style · performance fee (coming later)</option></select></div>
+    <div class="field"><label>Description</label><textarea style="min-height:70px;font-family:var(--font);font-size:13px" data-input="tdesc">${esc(T.desc)}</textarea></div>
+    <div class="row"><div class="field grow"><label>Management fee: <span id="lm">${fmt(T.mgmt,2)}</span>% per year</label><input type="range" min="0" max="2.5" step="0.25" value="${T.mgmt}" data-input="mgmt"></div>
+    <div class="field grow"><label>Performance fee: <span id="lp">${T.perf}</span>% over high-water mark</label><input type="range" min="0" max="25" step="1" value="${T.perf}" data-input="perf" ${T.product==='etf'?'disabled':''}>
+     <span class="dim" style="font-size:11.5px">${T.product==='etf'?'ETF-style vaults do not charge a performance fee.':'Charged on gains above the high-water mark.'}</span></div></div>
+    <div class="row"><div class="field grow"><label>Seed amount (pUSD, min 100). Balance ${fmt(S.users[S.uid].usd)}</label><input type="number" value="${T.seed}" data-change="seed" min="100"></div>
+    <div class="field grow"><label>Holdings disclosure (preview, not enforced)</label><select data-change="disc"><option value="lp" ${T.disc==='lp'?'selected':''}>LP-only</option><option value="delay" ${T.disc==='delay'?'selected':''}>Delayed 30 days</option><option value="public" ${T.disc==='public'?'selected':''}>Public</option></select></div></div>
+    <div class="note">Portfolio of ${S.draft.holdings.length} names will be hashed on-chain. In this prototype the holdings JSON stays in your browser, and the vault page shows it to everyone.</div></section>
+   <section class="panel"><h3>Launch checklist (production path, mocked)</h3>
+    ${[['Cell in umbrella SPV opened','TESTNET-CELL-xxxx'],['Broker sub-account','Mock broker'],['Subscription terms and factsheet','Draft generated at launch'],['Platform listing','Instant on testnet']].map(([k,v])=>`<div class="rule"><span class="dim">○</span><span>${k}</span><em>${v}</em></div>`).join('')}</section></div>
+   <div class="col"><section class="earn" id="calc">${calcPanel()}</section>
+   <div class="panel row sp"><span class="mu" id="terr">${err?'':'Ready to deploy'}</span></div></div></div>
+   <div class="foot"><a class="btn ghost" href="#/create/portfolio">← Back</a><div class="row"><span class="er" id="terr2">${err}</span><button class="btn acc" id="deployBtn" data-act="toLaunch" ${err?'disabled':''}>Deploy to testnet &amp; seed</button></div></div>`;
+  if(err)$('#terr').textContent=''}
+function updTerms(){const err=termsErr();const b=$('#deployBtn');if(b)b.disabled=!!err;const e=$('#terr2');if(e)e.textContent=err;const c=$('#calc');if(c)c.innerHTML=calcPanel();const t=$('#terr');if(t)t.textContent=err?'':'Ready to deploy';save()}
+
+/* ---- 3. launch ---- */
+const DSTEPS=['Rule check recorded (report hash)','VaultFactory.createVault','PlatformUSD.approve','Vault.seed','Listed & live'];
+async function startDeploy(){
+  const T=S.terms,uid=S.uid,tok=Date.now();S.deploy={tok,i:0,done:false,vid:null};save();
+  const step=async i=>{if(!S.deploy||S.deploy.tok!==tok)return false;S.deploy.i=i;save();if(route().a==='launch')vLaunch();await sleep(750);return true};
+  let v;
+  if(!await step(0))return;log('Compliance.ReportRecorded',{reportHash:short(hex('rules'+JSON.stringify(S.draft.holdings),64)),status:'all hard rules passed'},uid);
+  if(!await step(1))return;v=chain.createVault(uid,{symbol:T.symbol,name:T.name,theme:T.theme,desc:T.desc,mgmtBps:Math.round(T.mgmt*100),perfBps:T.product==='etf'?0:Math.round(T.perf*100),product:T.product,disclosure:T.disc},S.draft.holdings);S.deploy.vid=v.id;
+  if(!await step(2))return;chain.approve(uid,T.seed);
+  if(!await step(3))return;chain.seed(uid,v,T.seed);
+  if(!await step(4))return;S.deploy.i=5;S.deploy.done=true;save();if(route().a==='launch')vLaunch();toast(`${T.symbol} is live`);
+}
+function vLaunch(){
+  if(!S.terms||termsErr()&&!S.deploy){location.hash='#/create/terms';return}
+  if(!S.deploy){startDeploy();return}
+  const T=S.terms,D=S.deploy,v=D.vid?vaultById(D.vid):null;
+  $('#view').innerHTML=`${stepper('launch')}<div class="row" style="align-items:flex-start;gap:24px;flex-wrap:wrap">
+   <section class="panel col" style="width:340px"><div class="row">${avatar(T.theme,40)}<div><b class="mono" style="font-size:18px">${esc(T.symbol)}</b><div class="mu">${esc(T.name)}</div></div></div>
+    ${[['Holdings',S.draft.holdings.length],['Management fee',fmt(T.mgmt,2)+'%'],['Product type','ETF-style'],['Performance fee',T.product==='etf'||!T.perf?'None':T.perf+'% over HWM'],['Seed',fmt(T.seed)+' pUSD'],['Holding entity',v?v.cell:'—'],['Network','Arbitrum Sepolia (simulated)']].map(([k,x])=>`<div class="kv"><span class="mu">${k}</span><span class="mono">${x}</span></div>`).join('')}</section>
+   <section style="flex:1;min-width:320px;max-width:560px">${D.done?`<span class="chip ok">● Live on testnet</span><h1 style="font-size:44px;margin:12px 0">${esc(T.symbol)} is live.</h1>
+    <p class="mu" style="line-height:1.5">You seeded ${fmt(T.seed)} pUSD at NAV 1.0000. Switch to the friend account to subscribe as the first investor, or open the vault page.</p>
+    <div class="row wrapf" style="margin-top:16px"><button class="btn pri" data-act="friend" data-id="${D.vid}">Switch to Sara &amp; open vault</button><a class="btn ghost" href="#/vault/${D.vid}">Open vault page</a><button class="btn ghost" data-act="copy" data-id="${D.vid}">Copy link</button><a class="btn ghost" href="#/create/portfolio" data-act="newvault">New vault</a></div>`
+    :`<h1>Deploying ${esc(T.symbol)}</h1><p class="mu">Five on-chain steps. Gas is sponsored.</p>
+     <div class="card list" style="margin-top:14px">${DSTEPS.map((s,i)=>`<div class="r"><span class="dot ${i<D.i?'ok':i===D.i?'run':''}">${i<D.i?'✓':i===D.i?'…':''}</span><span class="grow" style="color:${i<=D.i?'#fff':'var(--dim)'}">${s}</span></div>`).join('')}</div>`}</section></div>`}
+
+/* ---- explore ---- */
+const feeLabel=v=>`${fmt(v.mgmtBps/100,2)}% / yr`+(v.perfBps?` + ${v.perfBps/100}% perf`:'');
+const PTYPE={etf:'ETF-style vault'};
+function exRows(){const q=(S.ui.q||'').trim().toLowerCase(),f=S.ui.f||'all',sort=S.ui.sort||'aum';
+  let vs=S.vaults.filter(v=>v.state==='Live');
+  if(f==='mine')vs=vs.filter(v=>(v.holders[S.uid]||0)>1e-6||v.manager===S.uid);else if(f!=='all')vs=vs.filter(v=>v.theme===f);
+  if(q)vs=vs.filter(v=>[v.symbol,v.name,v.mgrName,THEMES[v.theme].name,...v.holdings.map(h=>h.t)].join(' ').toLowerCase().includes(q));
+  const key={aum:v=>-aum(v),ret:v=>-navOf(v),fee:v=>v.mgmtBps,new:v=>-v.createdEpoch}[sort];
+  return vs.sort((x,y)=>key(x)-key(y));}
+function exTable(){const vs=exRows();
+  return vs.length?`<table class="t"><thead><tr><th>Vault</th><th class="r">Since launch</th><th class="r">AUM</th><th class="r">Investors</th><th class="r">Redemptions</th><th class="r">Fee</th><th class="r">Min. deposit</th></tr></thead><tbody>
+   ${vs.map(v=>{const ch=(navOf(v)-1)*100;return `<tr class="click" data-act="open" data-id="${v.id}"><td><div class="vname">${avatar(v.theme)}<div><b>${esc(v.name)}</b><small>${esc(v.symbol)} · ${esc(v.mgrName)}</small></div></div></td>
+    <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span></td><td class="r mono">$${fmt(aum(v),0)}</td><td class="r mono">${lps(v)}</td><td class="r">Daily · T+1</td><td class="r mono">${feeLabel(v)}</td><td class="r mono">$10</td></tr>`}).join('')}</tbody></table>`
+   :`<div class="dim" style="padding:40px;text-align:center">No vaults match. <a href="#" data-act="clearf" class="bri">Clear filters</a></div>`}
+VIEW.explore=()=>{const uid=S.uid,u=S.users[uid],inv=S.vaults.reduce((a,v)=>a+(v.holders[uid]||0)*navOf(v),0),f=S.ui.f||'all';
+  const chips=[['all','All'],['sec','AI Security'],['qnt','Quantum'],['rob','Robotics & Chips'],['drg','Drug Discovery'],['mine','Mine']];
+  $('#view').innerHTML=`<div style="max-width:1040px;margin:0 auto">
+   <div class="row" style="gap:8px"><h2>Your holdings</h2><span class="mu mono" style="font-size:16px">$${fmt(inv)}</span></div>
+   <div class="holdbox">${inv>0?`<b>${fmt(inv)} pUSD invested</b> across ${S.vaults.filter(v=>(v.holders[uid]||0)>1e-6).length} vaults · <span class="mu">${fmt(u.usd)} pUSD cash</span><div class="mu" style="font-size:12.5px">Orders fill at the next closing NAV. <a class="bri" href="#/me">View portfolio</a></div>`
+     :`<b>Your ${fmt(u.usd,0)} pUSD isn't invested yet.</b><div class="mu" style="font-size:12.5px">Pick a thematic vault below, or <a class="bri" href="#/create/portfolio">launch your own</a> in five minutes.</div>`}</div>
+   <div class="row sp"><h2>Explore vaults</h2><span class="mu" style="font-size:12px">Epoch #${S.epoch} open · settles at next closing NAV</span></div>
+   <div class="filters"><label class="search"><span>⌕</span><input type="text" placeholder="Search name, manager or ticker" value="${esc(S.ui.q||'')}" data-input="exq" id="exq"></label>
+     ${chips.map(([k,l])=>`<button class="fchip ${f===k?'on':''}" data-act="ftheme" data-v="${k}">${l}</button>`).join('')}
+     <select data-change="sort" style="margin-left:auto;height:32px;padding:4px 8px;font-size:12.5px">${[['aum','Sort: AUM'],['ret','Sort: Return'],['fee','Sort: Lowest fee'],['new','Sort: Newest']].map(([k,l])=>`<option value="${k}" ${(S.ui.sort||'aum')===k?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div class="card scroll" style="max-height:none" id="extbl">${exTable()}</div>
+   <div class="dim" style="font-size:11.5px;margin-top:10px">ETF-style vaults charge a management fee only. Returns are synthetic and since launch, not annualised.</div></div>`};
+
+/* ---- vault page ---- */
+const pendRedeem=(v,uid)=>S.reqs.filter(r=>r.vid===v.id&&r.uid===uid&&r.type==='redeem'&&(r.status==='Requested'||r.status==='Processing')).reduce((a,r)=>a+r.amount,0);
+function vaultSide(v){const uid=S.uid,u=S.users[uid],nav=navOf(v),pos=v.holders[uid]||0,free=Math.max(0,pos-pendRedeem(v,uid)),tab=S.ui.tab;
+  const mine=S.reqs.filter(r=>r.vid===v.id&&r.uid===uid).slice(-6).reverse(),inv=tab==='invest';
+  return `<div class="row sp"><h3>Trade</h3><span class="mu" style="font-size:12px">Epoch #${S.epoch} <span id="cd"></span></span></div>
+   <div class="tabs2"><button data-act="tab" data-v="invest" class="${inv?'on':''}">Invest</button><button data-act="tab" data-v="redeem" class="${!inv?'on':''}">Redeem</button></div>
+   ${v.state!=='Live'?`<div class="note">Vault is ${v.state}.</div>`:`
+   <div class="amtbox"><div class="row" style="justify-content:center;gap:6px"><input type="number" id="amt" placeholder="0" min="0" data-input="${inv?'est':'estR'}" style="max-width:190px"><span class="mu" style="font-size:20px">${inv?'pUSD':'units'}</span></div>
+    <div class="usd mono" id="est">${inv?'≈ 0.00 units':'≈ $0.00'}</div>
+    <div class="avl">${inv?'<span class="mark" style="width:28px;height:28px;border-radius:50%">$</span>':avatar(v.theme,28)}<div class="grow"><small>Available</small><b class="mono">${inv?fmt(u.usd)+' pUSD':fmt(free,4)+' units'}</b></div><button class="btn sm" data-act="${inv?'q':'qr'}" data-v="${inv?'max':'100'}">Use max</button></div></div>
+   <button class="btn pri blk" style="margin-top:12px;height:44px" id="tradeBtn" data-act="${inv?'invest':'redeem'}" data-id="${v.id}" disabled>Enter an amount</button>
+   <div class="kv" style="margin-top:10px"><span class="mu">NAV per unit</span><span class="mono">${fmt(nav,4)}</span></div>
+   <div class="kv"><span class="mu">${inv?'Entry fee':'Exit fee'}</span><span class="mono">None</span></div>
+   <div class="kv"><span class="mu">Fills at</span><span>Next closing NAV (T+1)</span></div>
+   <div class="note" style="margin-top:8px">Stocks trade in market hours, so ${inv?'your pUSD is held as pending':'units stay locked'} until the next settlement. On testnet, staff trigger settlement.</div>`}
+   <div style="margin-top:22px"><h3>Your position</h3>
+    <div class="kv" style="margin-top:6px"><span class="mu">Units</span><span class="mono">${fmt(pos,4)}</span></div><div class="kv"><span class="mu">Value</span><span class="mono">${fmt(pos*nav,2)} pUSD</span></div>
+    ${mine.length?mine.map(r=>`<div style="padding:10px 0;border-top:1px solid var(--st)"><div class="row sp"><span>${r.type==='deposit'?'Invest':'Redeem'} <span class="mono mu">${r.type==='deposit'?fmt(r.amount)+' pUSD':fmt(r.amount,2)+' units'}</span></span>${r.status==='Requested'&&r.type==='deposit'?`<button class="btn sm" data-act="cancel" data-id="${r.id}">Cancel</button>`:''}</div><div style="margin-top:6px">${stateDots(r)}</div>${r.status==='Settled'?`<div class="mu mono" style="font-size:11px;margin-top:4px">filled at NAV ${fmt(r.fillNav,4)} → ${r.type==='deposit'?fmt(r.result,2)+' units':fmt(r.result,2)+' pUSD'}</div>`:''}</div>`).join(''):'<div class="dim" style="margin-top:6px;font-size:12.5px">No orders yet</div>'}</div>
+   ${v.manager===uid?`<div style="margin-top:22px;padding-top:14px;border-top:1px solid var(--st)"><h3>Manager</h3><div class="kv"><span class="mu">Fees claimable</span><span class="mono">${fmt(v.fees.mgr*nav,2)} pUSD</span></div><div class="kv"><span class="mu">Platform share accrued</span><span class="mono">${fmt(v.fees.plat*nav,2)} pUSD</span></div>
+    <button class="btn blk" style="margin-top:8px" data-act="claimFees" data-id="${v.id}" ${v.fees.mgr*nav<0.01?'disabled':''}>Claim fees</button></div>`:''}`}
+VIEW.vault=r=>{const v=vaultById(r.a);if(!v){$('#view').innerHTML='<div class="panel">Vault not found. <a class="bri" href="#/explore">Back to explore</a></div>';return}
+  const nav=navOf(v),ch=(nav-1)*100,per=S.ui.vper||'all',hist=per==='all'?v.hist:v.hist.slice(-(per==='1w'?6:22)),
+    disc={lp:'LP-only (preview)',delay:'30-day delay (preview)',public:'Public'}[v.disclosure]||'LP-only (preview)';
+  $('#view').innerHTML=`<div class="split"><div class="lf">
+   <div class="row"><a class="iconbtn" href="#/explore">‹</a>${avatar(v.theme,40)}<div><div class="row" style="gap:8px"><h2>${esc(v.name)}</h2><span class="chip ${v.state==='Live'?'ok':'wa'}">● ${v.state}</span></div><div class="mu" style="font-size:12.5px">${esc(v.symbol)} · ${esc(v.mgrName)}</div></div>
+    <button class="btn sm" style="margin-left:auto" data-act="copy" data-id="${v.id}">Share</button></div>
+   <div style="margin:26px 0 14px"><div class="big mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span></div><div class="mu" style="margin-top:2px">Since launch · NAV ${fmt(nav,4)} pUSD</div></div>
+   ${hist.length>1?lineSvg([hist.map(h=>h.nav)],['#4DA8FF'],230,true,true):'<div class="dim" style="padding:70px 0;text-align:center">NAV history appears after the first settlement</div>'}
+   <div class="row" style="gap:4px;margin-top:10px">${[['1w','1W'],['1m','1M'],['all','All']].map(([k,l])=>`<button class="fchip ${per===k?'on':''}" data-act="vper" data-v="${k}">${l}</button>`).join('')}<span class="dim" style="margin-left:auto;font-size:11.5px">One point per settlement epoch</span></div>
+   <div class="stats3"><div><div class="l">AUM</div><div class="v mono">$${fmt(aum(v),0)}</div></div><div><div class="l">Investors</div><div class="v mono">${lps(v)}</div></div><div><div class="l">Holdings</div><div class="v mono">${v.holdings.length}</div></div></div>
+   <div class="terms2"><div><h3 style="margin-bottom:8px">Terms</h3>
+     ${[['Product type',PTYPE[v.product]||'ETF-style vault'],['NAV per unit',fmt(nav,4)+' pUSD'],['AUM','$'+fmt(aum(v),0)],['Minimum deposit','$10'],['Management fee',fmt(v.mgmtBps/100,2)+'% per year'],['Performance fee',v.perfBps?v.perfBps/100+'% over high-water mark':'None'],['Entry / exit fee','None'],['Settlement','Daily epoch, T+1'],['Network','Arbitrum Sepolia (simulated)'],['Holding entity',v.cell]].map(([k,x])=>`<div class="kv"><span>${k}</span><span class="mono">${x}</span></div>`).join('')}</div>
+    <div><h3 style="margin-bottom:8px">How it works</h3><p class="mu" style="line-height:1.6;font-size:12.5px;margin:0">${esc(v.desc)||'—'}</p>
+     <p class="mu" style="line-height:1.6;font-size:12.5px">This vault is managed by <b style="color:#fff">${esc(v.mgrName)}</b> and holds listed equities through a segregated cell of the platform SPV. Invest and redeem in pUSD. Orders queue in the current epoch and fill at the next closing NAV. Your units track the basket after a ${fmt(v.mgmtBps/100,2)}% annual management fee${v.perfBps?' and a performance fee':''}.</p>
+     <div class="dim code" style="font-size:10.5px">compositionHash ${short(v.compHash)} · disclosure ${disc}</div></div></div>
+   <h3 style="margin-bottom:10px">Holdings</h3><div class="card"><table class="t"><thead><tr><th>Company</th><th>Segment</th><th>Tier</th><th class="r">Weight</th></tr></thead><tbody>${v.holdings.map(h=>`<tr><td><b style="font-weight:500">${h.t}</b> <span class="mu">${esc(h.name)}</span></td><td class="mu">${esc(h.seg)}</td><td class="mu">${h.tier}</td><td class="r mono">${fmt(h.w,1)}%</td></tr>`).join('')}</tbody></table></div>
+  </div><div class="rt">${vaultSide(v)}</div></div>`;};
+
+/* ---- my portfolio ---- */
+VIEW.me=()=>{const uid=S.uid,u=S.users[uid],val=userValue(uid),pend=S.reqs.filter(r=>r.uid===uid&&r.type==='deposit'&&(r.status==='Requested'||r.status==='Processing')).reduce((a,r)=>a+r.amount,0);
+  const pos=S.vaults.filter(v=>(v.holders[uid]||0)>1e-6),reqs=S.reqs.filter(r=>r.uid===uid).slice().reverse().slice(0,12);
+  $('#view').innerHTML=`<h1 style="margin-bottom:14px">Portfolio · ${esc(u.name)}</h1><div class="kpis" style="margin-bottom:14px">${[['Total value',fmt(val)+' pUSD'],['Cash',fmt(u.usd)],['Invested',fmt(val-u.usd-pend)],['Pending',`<span class="wa">${fmt(pend)}</span>`]].map(([k,x])=>`<div class="card kpi"><div class="l">${k}</div><div class="v">${x}</div></div>`).join('')}</div>
+   <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><section class="panel"><h3 style="margin-bottom:8px">Positions</h3>${pos.length?`<table class="t"><thead><tr><th>VAULT</th><th class="r">UNITS</th><th class="r">VALUE</th><th class="r">NAV</th></tr></thead><tbody>${pos.map(v=>`<tr class="click" data-act="open" data-id="${v.id}"><td><b class="mono">${esc(v.symbol)}</b></td><td class="r mono">${fmt(v.holders[uid],2)}</td><td class="r mono">${fmt(v.holders[uid]*navOf(v),2)}</td><td class="r mono">${fmt(navOf(v),4)}</td></tr>`).join('')}</tbody></table>`:'<div class="dim">No positions yet. <a class="bri" href="#/explore">Explore vaults</a></div>'}</section>
+   <section class="panel"><h3 style="margin-bottom:8px">Requests</h3>${reqs.length?reqs.map(r=>{const v=vaultById(r.vid);return `<div style="padding:10px 0;border-top:1px solid var(--st)"><div class="row sp"><span><b class="mono">${v?esc(v.symbol):''}</b> ${r.type==='deposit'?'deposit':'redeem'} <span class="mono">${r.type==='deposit'?fmt(r.amount)+' pUSD':fmt(r.amount,2)+' units'}</span></span>${r.status==='Requested'&&r.type==='deposit'?`<button class="btn ghost sm" data-act="cancel" data-id="${r.id}">Cancel</button>`:''}</div><div style="margin-top:6px">${stateDots(r)}</div></div>`}).join(''):'<div class="dim">None</div>'}</section></div>`};
+
+/* ---- manager ---- */
+VIEW.manager=()=>{const uid=S.uid,mine=S.vaults.filter(v=>v.manager===uid);
+  $('#view').innerHTML=`<div class="row sp" style="margin-bottom:14px"><h1>Manager · ${esc(uname(uid))}</h1><a class="btn pri" href="#/create/portfolio">Create a vault</a></div>
+   ${mine.length?`<div class="col">${mine.map(v=>{const nav=navOf(v),run=aum(v)*v.mgmtBps/1e4*0.75;return `<section class="panel"><div class="row sp wrapf"><div><b class="mono" style="font-size:18px">${esc(v.symbol)}</b> <span class="mu">${esc(v.name)}</span></div><div class="row"><a class="btn ghost sm" href="#/vault/${v.id}">Open</a><button class="btn pri sm" data-act="claimFees" data-id="${v.id}" ${v.fees.mgr*nav<0.01?'disabled':''}>Claim ${fmt(v.fees.mgr*nav,2)} pUSD</button></div></div>
+    <div class="kpis" style="margin-top:12px">${[['AUM',fmt(aum(v),0)+' pUSD'],['NAV',fmt(nav,4)],['Investors',lps(v)],['Mgmt-fee run-rate / yr',fmt(run,2)+' pUSD']].map(([k,x])=>`<div><div class="mu" style="font-size:12px">${k}</div><div class="mono" style="font-size:18px">${x}</div></div>`).join('')}</div></section>`}).join('')}</div>`
+   :`<div class="panel"><div class="dim">You have not launched a vault with this account.</div></div>`}`};
+
+/* ---- staff ---- */
+VIEW.staff=()=>{const pd=S.reqs.filter(r=>r.status==='Requested'&&r.type==='deposit'),pr=S.reqs.filter(r=>r.status==='Requested'&&r.type==='redeem'),live=S.vaults.filter(v=>v.state==='Live');
+  $('#view').innerHTML=`<div class="row" style="margin-bottom:14px"><h1>Booth ops</h1><span class="chip wa">STAFF ONLY</span></div>
+   <div class="two" style="grid-template-columns:minmax(0,1fr) 420px"><div class="col">
+    <section class="panel"><div class="row sp"><h2>Epoch #${S.epoch} · open</h2><span class="mu mono" style="font-size:12px">${S.settling?'settling…':'accepting requests'}</span></div>
+     <div class="kpis" style="margin:14px 0">${[['Deposit requests',pd.length],['Deposit volume',fmt(pd.reduce((a,r)=>a+r.amount,0))+' pUSD'],['Redeem requests',pr.length],['Live vaults',live.length]].map(([k,x])=>`<div class="card kpi" style="background:#ffffff08"><div class="l">${k}</div><div class="v">${x}</div></div>`).join('')}</div>
+     <button class="btn pri blk" style="height:52px;font-size:16px" data-act="settle" ${S.settling?'disabled':''}>⏩ Settle epoch now</button>
+     <div class="mu" style="font-size:12px;margin-top:8px">Closes the epoch → mock broker fills at the latest price → NAV pushed → requests settle at NAV (fees accrue first).</div>
+     <div class="row wrapf" style="margin-top:12px"><button class="btn ghost sm" data-act="ff">Fast-forward 5 epochs</button><span class="mu">Auto-settle</span><select data-change="auto">${[[0,'Off'],[30,'Every 30 s'],[120,'Every 2 min']].map(([k,l])=>`<option value="${k}" ${S.auto===k?'selected':''}>${l}</option>`).join('')}</select></div></section>
+    <section class="panel"><h3 style="margin-bottom:10px">Market mode (applies at next settle)</h3><div class="theme">${Object.entries(MODES).map(([k,[l,d]])=>`<button class="opt ${S.mode===k?'on':''}" data-act="mode" data-v="${k}"><span><b>${l}</b><div class="mu" style="font-size:12px">${d}</div></span></button>`).join('')}</div></section>
+    <section class="panel"><h3 style="margin-bottom:10px">Simulate other investors</h3><div class="row wrapf"><select id="simV">${live.map(v=>`<option value="${v.id}">${v.symbol}</option>`).join('')}</select><button class="btn ghost sm" data-act="simLP">Sara invests 250 pUSD</button></div><div class="mu" style="font-size:12px;margin-top:8px">Or switch to Sara in the account card, bottom left.</div></section></div>
+   <div class="col"><section class="panel"><h3 style="margin-bottom:8px">Vaults</h3><table class="t"><thead><tr><th>VAULT</th><th class="r">AUM</th><th class="r">NAV</th><th class="r">PENDING</th></tr></thead><tbody>${S.vaults.map(v=>`<tr class="click" data-act="open" data-id="${v.id}"><td class="mono"><b>${esc(v.symbol)}</b></td><td class="r mono">${fmt(aum(v),0)}</td><td class="r mono">${fmt(navOf(v),4)}</td><td class="r mono">${S.reqs.filter(r=>r.vid===v.id&&r.status==='Requested').length}</td></tr>`).join('')}</tbody></table></section>
+    <section class="panel"><h3 style="margin-bottom:8px">Demo data</h3><button class="btn ghost sm" data-act="reset">Reset demo</button><div class="mu" style="font-size:12px;margin-top:8px">Clears everything stored in this browser and reseeds four demo vaults.</div></section></div></div>`};
+
+/* ================= events ================= */
+const ACT={
+  toggleLog(){$('#drawer').classList.toggle('on')},
+  login(){doLogin()},
+  logout(){doLogout()},
+  guest(){AUTH.on=false;$('#guestBtn').hidden=true;doLogin()},
+  ftheme(el){S.ui.f=el.dataset.v;save();VIEW.explore()},
+  clearf(){S.ui.f='all';S.ui.q='';$('#sq').value='';save();VIEW.explore()},
+  vper(el){S.ui.vper=el.dataset.v;rerenderKeepScroll()},
+  src(el){S.draft.src=el.dataset.v;if(el.dataset.v==='manual'){S.draft.rows=S.draft.rows||SAMPLE_ROWS.map(r=>({...r}));syncManual()}else runBuild();save();vPortfolio()},
+  wbPick(){S.draft.stage=2;syncManual();save();vPortfolio();const f=$('[data-input=rowW]');f&&f.focus()},
+  wbReady(){if(!wOK())return toast('Weights must total 100%');S.draft.stage=3;save();vPortfolio()},
+  rowAdd(){const r=S.draft.rows;r.push(blankRow(r.length?r[r.length-1].mk:'US'));save();$('#src').innerHTML=srcPanel();const sel=$(`[data-change=rowT][data-i="${r.length-1}"]`);sel&&sel.focus()},
+  rowRm(el){const r=S.draft.rows,i=+el.dataset.i;if(r.length>1)r.splice(i,1);else r[0]=blankRow(r[0].mk);$('#src').innerHTML=srcPanel();refreshWB()},
+  rowsNorm(){const rs=S.draft.rows.filter(r=>r.t),t=rs.reduce((a,r)=>a+(+r.w||0),0);if(!t)return toast('Enter some weights first');
+    rs.forEach(r=>r.w=Math.round((+r.w||0)/t*1000)/10);const d=Math.round((100-rs.reduce((a,r)=>a+r.w,0))*10)/10;if(d)rs[0].w=Math.round((rs[0].w+d)*10)/10;refreshWB()},
+  rowsEq(){const rs=S.draft.rows.filter(r=>r.t);if(!rs.length)return toast('Pick some stocks first');const e=Math.floor(1000/rs.length)/10;rs.forEach(r=>r.w=e);
+    rs[0].w=Math.round((100-e*(rs.length-1))*10)/10;refreshWB()},
+  rowsClear(){S.draft.rows=Array.from({length:10},()=>blankRow('US'));S.draft.stage=1;$('#src').innerHTML=srcPanel();refreshWB()},
+  theme(el){S.draft.theme=el.dataset.v;runBuild();save();vPortfolio()},
+  build(){runBuild();save();vPortfolio();toast('Portfolio rebuilt')},
+  importPaste(){const p=parsePaste(S.draft.paste),ok=p.filter(h=>!h.unknown),bad=p.filter(h=>h.unknown).map(h=>h.t);if(!ok.length)return toast('No known tickers found');
+    const sw=ok.reduce((a,h)=>a+h.w,0);S.draft.rows=ok.map(h=>({mk:TK[h.t].p.mk,t:h.t,w:Math.round(h.w/sw*1000)/10}));const fix=Math.round((100-S.draft.rows.reduce((a,r)=>a+r.w,0))*10)/10;if(fix)S.draft.rows[0].w=Math.round((S.draft.rows[0].w+fix)*10)/10;while(S.draft.rows.length<10)S.draft.rows.push(blankRow('US'));S.draft.src='manual';S.draft.stage=2;syncManual();save();vPortfolio();toast(bad.length?`Imported ${ok.length}. Not in dataset: ${bad.join(', ')}`:`Imported ${ok.length} stocks`)},
+  normalize(){const h=S.draft.holdings,s=h.reduce((a,x)=>a+x.w,0)||1;h.forEach(x=>x.w=Math.round(x.w/s*1000)/10);const d=Math.round((100-h.reduce((a,x)=>a+x.w,0))*10)/10;if(h.length&&d)h[0].w=Math.round((h[0].w+d)*10)/10;refreshWB()},
+  rm(el){S.draft.holdings=S.draft.holdings.filter(h=>h.t!==el.dataset.t);refreshWB()},
+  add(){const t=$('#addSel').value;if(!t)return;const d=info(t,S.draft.theme);S.draft.holdings.push({...d,w:2});refreshWB()},
+  period(el){S.ui.period=+el.dataset.v;refreshWB()},
+  toTerms(){location.hash='#/create/terms'},
+  toLaunch(){if(termsErr())return;S.deploy=null;location.hash='#/create/launch';if(route().a==='launch')render()},
+  newvault(){S.terms=null;S.deploy=null},
+  friend(el){S.uid='sara';save();location.hash='#/vault/'+el.dataset.id;render()},
+  copy(el){const u=location.href.split('#')[0]+'#/vault/'+el.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>toast(u))},
+  open(el){location.hash='#/vault/'+el.dataset.id},
+  tab(el){S.ui.tab=el.dataset.v;save();rerenderKeepScroll()},
+  q(el){const v=el.dataset.v;$('#amt').value=v==='max'?Math.floor(S.users[S.uid].usd*100)/100:v;INP.est($('#amt'))},
+  qr(el){const v=vaultById(route().a),free=Math.max(0,(v.holders[S.uid]||0)-pendRedeem(v,S.uid));
+    $('#amt').value=Math.floor(free*el.dataset.v/100*1e4)/1e4;INP.estR($('#amt'))},
+  invest(el){const v=vaultById(el.dataset.id),a=parseFloat($('#amt').value),u=S.users[S.uid];
+    if(!(a>=10))return toast('Minimum investment is 10 pUSD');if(a>u.usd)return toast('Amount exceeds your balance');
+    chain.requestDeposit(S.uid,v,a);save();rerenderKeepScroll();toast(`Requested ${fmt(a)} pUSD · waiting for next settlement`)},
+  redeem(el){const v=vaultById(el.dataset.id),a=parseFloat($('#amt').value),pos=v.holders[S.uid]||0,pr=S.reqs.filter(r=>r.vid===v.id&&r.uid===S.uid&&r.type==='redeem'&&(r.status==='Requested'||r.status==='Processing')).reduce((x,r)=>x+r.amount,0);
+    if(!(a>0))return toast('Enter units to redeem');if(a>pos-pr+1e-9)return toast('More than your available units');
+    chain.requestRedeem(S.uid,v,a);save();rerenderKeepScroll();toast('Redemption requested')},
+  cancel(el){const r=S.reqs.find(x=>x.id===el.dataset.id);if(r&&r.status==='Requested'){chain.cancelDeposit(S.uid,r);save();rerenderKeepScroll();toast('Deposit cancelled, pUSD returned')}},
+  claimFees(el){const v=vaultById(el.dataset.id),p=chain.claimFees(S.uid,v);save();rerenderKeepScroll();toast(`Claimed ${fmt(p)} pUSD in fees`)},
+  settle(){settleAll()},ff(){fastForward(5)},
+  mode(el){S.mode=el.dataset.v;save();VIEW.staff()},
+  simLP(){const v=vaultById($('#simV').value);if(S.users.sara.usd<250)return toast('Sara has under 250 pUSD');chain.requestDeposit('sara',v,250);save();VIEW.staff();toast(`Sara requested 250 pUSD into ${v.symbol}`)},
+  reset(){if(confirm('Reset all demo data in this browser?')){localStorage.removeItem(KEY);S=initState();save();location.hash='#/create/portfolio';render()}}
+};
+const INP={
+  thesis(el){S.draft.thesis=el.value;save()},
+  rowW(el){S.draft.rows[+el.dataset.i].w=Math.max(0,parseFloat(el.value)||0);onWeight()},paste(el){S.draft.paste=el.value;save()},
+  tname(el){S.terms.name=el.value;updTerms()},tsym(el){S.terms.symbol=el.value.replace(/[^A-Za-z]/g,'');el.value=S.terms.symbol;updTerms()},tdesc(el){S.terms.desc=el.value;save()},
+  mgmt(el){S.terms.mgmt=+el.value;$('#lm').textContent=fmt(+el.value,2);updTerms()},perf(el){S.terms.perf=+el.value;$('#lp').textContent=el.value;updTerms()},
+  aumT(el){S.terms.aumT=+el.value;$('#calc').innerHTML=calcPanel();const r=$('#calc input[data-input=aumT]');r&&r.focus()},
+  ret(el){S.terms.ret=+el.value;$('#calc').innerHTML=calcPanel();const r=$('#calc input[data-input=ret]');r&&r.focus()},
+  est(el){const v=vaultById(route().a);if(!v)return;const a=parseFloat(el.value)||0,b=$('#tradeBtn'),u=S.users[S.uid].usd;$('#est').textContent='≈ '+fmt(a/navOf(v),2)+' units';
+    const msg=!a?'Enter an amount':a<10?'Minimum is 10 pUSD':a>u+1e-9?'Not enough pUSD':'Invest '+fmt(a)+' pUSD';b.textContent=msg;b.disabled=!(a>=10&&a<=u+1e-9)},
+  estR(el){const v=vaultById(route().a);if(!v)return;const a=parseFloat(el.value)||0,b=$('#tradeBtn'),free=Math.max(0,(v.holders[S.uid]||0)-pendRedeem(v,S.uid));$('#est').textContent='≈ $'+fmt(a*navOf(v),2);
+    const msg=!a?'Enter an amount':a>free+1e-9?'More than your units':'Redeem '+fmt(a,4)+' units';b.textContent=msg;b.disabled=!(a>0&&a<=free+1e-9)},
+  sq(el){S.ui.q=el.value;if(route().name!=='explore'){location.hash='#/explore'}else{const x=$('#exq');if(x)x.value=el.value;$('#extbl').innerHTML=exTable()}},
+  exq(el){S.ui.q=el.value;$('#sq').value=el.value;$('#extbl').innerHTML=exTable()}
+};
+const CHG={
+  rowMk(el){const r=S.draft.rows[+el.dataset.i];r.mk=el.value;r.t='';$('#src').innerHTML=srcPanel();refreshWB()},
+  rowT(el){S.draft.rows[+el.dataset.i].t=el.value;$('#src').innerHTML=srcPanel();refreshWB()},
+  param(el){const k=el.dataset.k;S.draft[k]=k==='n'?+el.value:el.value;runBuild();save();vPortfolio()},
+  weight(el){const h=S.draft.holdings.find(x=>x.t===el.dataset.t);if(h){h.w=Math.max(0,Math.round((parseFloat(el.value)||0)*10)/10);S.draft.holdings.sort((a,b)=>b.w-a.w);refreshWB()}},
+  seed(el){S.terms.seed=parseFloat(el.value)||0;updTerms()},fixed(el){S.terms.fixed=parseFloat(el.value)||0;updTerms()},disc(el){S.terms.disc=el.value;save()},
+  auto(el){S.auto=+el.value;S.lastSettle=Date.now();save()},
+  sort(el){S.ui.sort=el.value;save();$('#extbl').innerHTML=exTable()},
+  acct(el){S.uid=el.value;save();render()},
+  ptype(el){S.terms.product=el.value;if(el.value==='etf')S.terms.perf=0;save();vTerms()}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){if(el.tagName==='A'&&el.dataset.act!=='newvault')e.preventDefault();f(el,e)}});
+document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.input&&INP[e.target.dataset.input];if(f)f(e.target)});
+document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.change&&CHG[e.target.dataset.change];if(f)f(e.target)});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#sq').focus()}});
+window.addEventListener('hashchange',render);
+setInterval(()=>{ // auto-settle + countdown
+  if(S.auto>0&&!S.settling&&Date.now()-S.lastSettle>=S.auto*1000)settleAll();
+  const cd=$('#cd');if(cd)cd.textContent=S.auto>0?`· auto-settle in ${Math.max(0,Math.round(S.auto-(Date.now()-S.lastSettle)/1000))}s`:''
+},1000);
+if(S.ui.q)$('#sq').value=S.ui.q;
+render();
+if(AUTH.on){gate(true,'',{enabled:false,label:'Loading Privy…'});
+  setTimeout(()=>{if(!AUTH.ready)gateFail(`Privy did not respond. Check the app ID and that ${location.origin} is in Allowed origins in the Privy dashboard.`)},15000)}
+else demoGate();
+</script>
+<script type="module">
+const appId=window.TV_PRIVY_APP_ID;
+if(appId&&location.protocol!=='file:'){
+  try{
+    const {mountPrivy}=await import('./privy.bundle.js');
+    mountPrivy(document.getElementById('privy-root'),appId,window.onPrivyState,window.onPrivyFail);
+  }catch(e){window.onPrivyFail(e)}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThesisVault — backend notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121212;color:#e8e8e8;font:14px/1.7 Inter,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:24px auto;background:#1a1a1a;border:1px solid #ffffff10;border-radius:16px;padding:32px 40px}
+a{color:#00EC97}h1{font-size:24px;font-weight:600;margin:0 0 8px}h2{font-size:17px;font-weight:600;margin:32px 0 8px;padding-top:20px;border-top:1px solid #ffffff10}
+code{font-family:"JetBrains Mono",monospace;font-size:12px;background:#ffffff10;padding:1px 5px;border-radius:4px}
+pre{background:#212121;border:1px solid #ffffff10;border-radius:10px;padding:12px 14px;overflow:auto}pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}th{text-align:left;color:#9b9b9b;font-weight:400}th,td{padding:8px 10px;border-top:1px solid #ffffff10;vertical-align:top}
+li{margin:3px 0}strong{color:#fff;font-weight:600}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:12.5px;color:#9b9b9b}
+</style>
+</head>
+<body><main><div class="top"><span>Generated from docs/BACKEND.md</span><a href="index.html">← Back to prototype</a></div>
+<h1>ThesisVault — backend 一頁說明</h1>
+<p>Booth demo。鏈是 <strong>Arbitrum Sepolia（chainId 421614）</strong>。測試幣 <strong>pUSD，6 位小數</strong>。完整介面在 <code>docs/CONTRACT_SPEC.md</code>；這頁只講接上原型的最小範圍。</p>
+<h2>先看什麼</h2>
+<ol>
+<li>打開 Netlify 上的原型，點 <strong>Log in</strong>，走一遍：Create vault → Deploy → 左下角切到 Sara → Invest → Staff ops 按 <strong>Settle epoch</strong> → Redeem。</li>
+<li>左側 <strong>Activity</strong> 會列出每一步對應的合約事件，名稱和參數跟 <code>CONTRACT_SPEC.md</code> 一致。</li>
+<li>程式碼在 <code>prototype/index.html</code>。所有鏈上動作都經過 <code>const chain = { ... }</code>（搜尋 <code>chain adapter</code>）。把每個函數的函式體換成 <code>viem</code> 的 <code>writeContract</code> / <code>readContract</code>，UI 不用改。</li>
+</ol>
+<p>狀態目前存在瀏覽器 <code>localStorage</code>（key <code>thesisvault_proto_v2</code>），每個人看到的是自己的資料。接上合約後，餘額、份額、請求狀態改從鏈上讀。</p>
+<h2>前端會呼叫的函數</h2>
+<table>
+<thead>
+<tr>
+<th><code>chain.*</code></th>
+<th>合約</th>
+<th>行為</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>faucetClaim</code></td>
+<td><code>Faucet.claim</code></td>
+<td>每用戶一次，1000 pUSD</td>
+</tr>
+<tr>
+<td><code>createVault</code></td>
+<td><code>VaultFactory.createVault</code></td>
+<td>部署 vault，狀態 <code>Seeding</code></td>
+</tr>
+<tr>
+<td><code>approve</code></td>
+<td><code>PlatformUSD.approve</code></td>
+<td>seed / 申購前授權</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>ThemeVault.seed</code></td>
+<td>經理人入金，NAV 固定 1.00，<code>Seeding → Live</code>，立即 mint shares</td>
+</tr>
+<tr>
+<td><code>requestDeposit</code></td>
+<td><code>ThemeVault.requestDeposit</code></td>
+<td>pUSD 進入 vault，<strong>不計入 NAV</strong>，進當前 epoch</td>
+</tr>
+<tr>
+<td><code>cancelDeposit</code></td>
+<td><code>ThemeVault.cancelDeposit</code></td>
+<td>只允許尚未 <code>closeEpoch</code> 的請求</td>
+</tr>
+<tr>
+<td><code>requestRedeem</code></td>
+<td><code>ThemeVault.requestRedeem</code></td>
+<td>鎖定 shares，進當前 epoch</td>
+</tr>
+<tr>
+<td><code>claimFees</code></td>
+<td><code>ThemeVault.claimFees</code></td>
+<td>經理人領自己那份費用 shares</td>
+</tr>
+</tbody></table>
+<p>申購 / 贖回在 UI 上是三態：<strong>Requested → Processing → Settled</strong>。</p>
+<ul>
+<li>Requested = 已上鏈、epoch 尚未關閉（可取消申購）</li>
+<li>Processing = <code>closeEpoch</code> 之後、<code>settleEpoch</code> 之前</li>
+<li>Settled = <code>settleEpoch</code> 完成。合約請另留 <code>claimDeposit</code> / <code>claimRedeem</code>；原型把 claim 折進結算，正式前端會在用戶下次互動時自動代 claim</li>
+</ul>
+<h2>結算不在前端</h2>
+<p>Staff ops 的 <strong>Settle epoch</strong> 對應一條後端操作（<code>OPERATOR</code>），順序固定：</p>
+<ol>
+<li>每個 Live vault：<code>closeEpoch()</code>（該 epoch 停收，新請求進下一 epoch）</li>
+<li><code>NavOracle.pushNav(vault, securitiesValue, holdingsHash, asOf)</code></li>
+<li><code>ThemeVault.settleEpoch(epoch)</code>（讀 oracle，按 NAV mint shares / 付出 pUSD）</li>
+</ol>
+<p>同一 epoch 的申購與贖回先內部對沖，只有淨額需要鏈下買賣。Demo 可以不接券商：<code>securitiesValue</code> 用腳本按持倉權重推一個價格即可，但 <strong>push 的是證券市值，NAV 由合約算</strong>。</p>
+<pre><code>totalAssets = securitiesValue + idleCash − accruedFees
+navPerShare = totalAssets / totalSupply
+</code></pre>
+<p><code>idleCash</code> 不含 pending 申購與待 claim 贖回款。</p>
+<h2>費用：ETF 類型只收管理費</h2>
+<p>目前所有 vault 都是 <strong>ETF-style</strong>，<code>perfFeeBps = 0</code>。表現費的欄位和計算保留，留給之後的 hedge fund / PE 類產品。</p>
+<ul>
+<li><code>VaultParams</code> 加 <code>uint8 productType</code>：<code>0 = ETF</code>（<code>perfFeeBps</code> 必須是 0，否則 <code>createVault</code> revert），<code>1 = HF/PE</code>（之後開放）</li>
+<li>管理費在 <code>settleEpoch</code> 裡先計提，用增發 shares 支付，不轉 pUSD：<code>feeShares = supply × r / (1 − r)</code>，<code>r = mgmtFeeBps/1e4 × Δt/365d</code>。分成 <strong>經理 75 / 平台 25</strong>。上限 250 bps</li>
+<li>表現費（之後才用）：NAV 超過 high-water mark 才收，分成 80 / 20，上限 2500 bps</li>
+</ul>
+<h2>登入：Privy</h2>
+<ul>
+<li>沒有 App ID：顯示 demo 登入，按 <strong>Log in</strong> 直接進入，左下角有 <strong>Log out</strong>。</li>
+<li>有 App ID：改 <code>index.html</code> 的 <code>PRIVY_APP_ID_DEFAULT</code> 後重新部署；或在網址後面加一次 <code>?privy=&lt;APP_ID&gt;</code>（此瀏覽器會記住，<code>?privy=off</code> 清除）。本地 <code>file://</code> 一律用 demo 登入。</li>
+</ul>
+<p>Privy dashboard 要設定：</p>
+<ul>
+<li><strong>Allowed origins</strong>：加 Netlify 網域（例如 <code>https://xxx.netlify.app</code>）和本地測試用的 <code>http://localhost:8766</code></li>
+<li>登入方式：Email、Google、Wallet</li>
+<li>嵌入式錢包：EVM，<code>createOnLogin: users-without-wallets</code>，鏈 Arbitrum Sepolia</li>
+</ul>
+<p>前端拿到的東西：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>來源</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AUTH.addr</code></td>
+<td>Privy 嵌入式錢包地址</td>
+<td>合約裡的 <code>manager</code> / <code>controller</code> / faucet <code>recipient</code></td>
+</tr>
+<tr>
+<td><code>await AUTH.api.getProvider()</code></td>
+<td>EIP-1193 provider</td>
+<td><code>createWalletClient({ chain: arbitrumSepolia, transport: custom(provider) })</code></td>
+</tr>
+<tr>
+<td><code>await AUTH.api.getAccessToken()</code></td>
+<td>Privy JWT</td>
+<td>呼叫 App API 時放 <code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td><code>user.id</code>（<code>did:privy:...</code>）</td>
+<td>Privy 用戶 ID</td>
+<td><code>FaucetVoucher.userIdHash = keccak256(user.id)</code>，同一人只能領一次</td>
+</tr>
+</tbody></table>
+<p>後端要做：</p>
+<ol>
+<li>用 <code>@privy-io/server-auth</code> 的 <code>verifyAuthToken</code> 驗證 JWT，取 <code>userId</code>。地址從 Privy 用戶資料讀，不要信前端傳來的。</li>
+<li><code>/faucet/voucher</code> 以 <code>userId</code> 去重後簽 <code>FaucetVoucher</code>。</li>
+<li>Gas：嵌入式錢包剛建立時沒有 Arbitrum Sepolia ETH。faucet 同時打一點測試 ETH 最簡單；或用 Privy smart wallet + paymaster。</li>
+</ol>
+<p>Privy SDK 已打包成 <code>prototype/privy.bundle.js</code>，<code>index.html</code> 不用 build。要改登入設定就改 <code>build/entry.js</code>，再在 <code>build/</code> 裡跑 <code>npm install &amp;&amp; npm run build</code>。這頁由 <code>docs/BACKEND.md</code> 產生，改完跑 <code>npm run docs</code>。</p>
+<h2>部署時前端要拿到的</h2>
+<p><code>PlatformUSD</code>、<code>Faucet</code>、<code>VaultFactory</code>、<code>ThemeVault</code> implementation、<code>NavOracle</code> 的地址與 ABI。<code>ThemeVault</code> 用 EIP-1167 clone。</p>
+<p><code>createVault</code> 的 <code>VaultParams</code> 至少帶：<code>name</code>、<code>symbol</code>（3–6 大寫、全局唯一）、<code>manager</code>、<code>productType</code>、<code>mgmtFeeBps</code>、<code>perfFeeBps</code>、<code>minSeedAssets</code>（≥ 100e6）、<code>cellId</code>、<code>termsUri</code>。成份只上鏈 <code>compositionHash = keccak256(規範化 JSON)</code>，JSON 本體放鏈下 URI。</p>
+<h2>Demo 可以先不做</h2>
+<ul>
+<li>Email 行銷名單同步（Privy 已拿到 email，之後再接）</li>
+<li><code>ApprovalVoucher</code>：用一把測試用 <code>COMPLIANCE_SIGNER</code> 對任何通過的組合簽名即可</li>
+<li><code>ComplianceRegistry</code>：<code>canHold</code> 全部回 true</li>
+<li>真行情、真券商、timelock（測試網 60 秒）、持倉披露分級</li>
+</ul>
+<h2>請對一下的數字</h2>
+<p>pUSD 與 <code>securitiesValue</code> 用 <strong>6 位小數</strong>；share 與 <code>navPerShare</code> 用 <strong>18 位</strong>。Seed 最低 100 pUSD，單筆申購最低 10 pUSD。NAV 過期（<code>NavStale</code>）或單次跳動超過 <code>maxDeviationBps</code> 時 <code>settleEpoch</code> 應 revert，不要靜默用舊值。</p>
+</main></body>
+</html>

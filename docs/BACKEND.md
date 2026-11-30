@@ -1,0 +1,100 @@
+# ThesisVault — backend 一頁說明
+
+Booth demo。鏈是 **Arbitrum Sepolia（chainId 421614）**。測試幣 **pUSD，6 位小數**。完整介面在 `docs/CONTRACT_SPEC.md`；這頁只講接上原型的最小範圍。
+
+## 先看什麼
+
+1. 打開 Netlify 上的原型，點 **Log in**，走一遍：Create vault → Deploy → 左下角切到 Sara → Invest → Staff ops 按 **Settle epoch** → Redeem。
+2. 左側 **Activity** 會列出每一步對應的合約事件，名稱和參數跟 `CONTRACT_SPEC.md` 一致。
+3. 程式碼在 `prototype/index.html`。所有鏈上動作都經過 `const chain = { ... }`（搜尋 `chain adapter`）。把每個函數的函式體換成 `viem` 的 `writeContract` / `readContract`，UI 不用改。
+
+狀態目前存在瀏覽器 `localStorage`（key `thesisvault_proto_v2`），每個人看到的是自己的資料。接上合約後，餘額、份額、請求狀態改從鏈上讀。
+
+## 前端會呼叫的函數
+
+| `chain.*` | 合約 | 行為 |
+|---|---|---|
+| `faucetClaim` | `Faucet.claim` | 每用戶一次，1000 pUSD |
+| `createVault` | `VaultFactory.createVault` | 部署 vault，狀態 `Seeding` |
+| `approve` | `PlatformUSD.approve` | seed / 申購前授權 |
+| `seed` | `ThemeVault.seed` | 經理人入金，NAV 固定 1.00，`Seeding → Live`，立即 mint shares |
+| `requestDeposit` | `ThemeVault.requestDeposit` | pUSD 進入 vault，**不計入 NAV**，進當前 epoch |
+| `cancelDeposit` | `ThemeVault.cancelDeposit` | 只允許尚未 `closeEpoch` 的請求 |
+| `requestRedeem` | `ThemeVault.requestRedeem` | 鎖定 shares，進當前 epoch |
+| `claimFees` | `ThemeVault.claimFees` | 經理人領自己那份費用 shares |
+
+申購 / 贖回在 UI 上是三態：**Requested → Processing → Settled**。
+
+- Requested = 已上鏈、epoch 尚未關閉（可取消申購）
+- Processing = `closeEpoch` 之後、`settleEpoch` 之前
+- Settled = `settleEpoch` 完成。合約請另留 `claimDeposit` / `claimRedeem`；原型把 claim 折進結算，正式前端會在用戶下次互動時自動代 claim
+
+## 結算不在前端
+
+Staff ops 的 **Settle epoch** 對應一條後端操作（`OPERATOR`），順序固定：
+
+1. 每個 Live vault：`closeEpoch()`（該 epoch 停收，新請求進下一 epoch）
+2. `NavOracle.pushNav(vault, securitiesValue, holdingsHash, asOf)`
+3. `ThemeVault.settleEpoch(epoch)`（讀 oracle，按 NAV mint shares / 付出 pUSD）
+
+同一 epoch 的申購與贖回先內部對沖，只有淨額需要鏈下買賣。Demo 可以不接券商：`securitiesValue` 用腳本按持倉權重推一個價格即可，但 **push 的是證券市值，NAV 由合約算**。
+
+```
+totalAssets = securitiesValue + idleCash − accruedFees
+navPerShare = totalAssets / totalSupply
+```
+
+`idleCash` 不含 pending 申購與待 claim 贖回款。
+
+## 費用：ETF 類型只收管理費
+
+目前所有 vault 都是 **ETF-style**，`perfFeeBps = 0`。表現費的欄位和計算保留，留給之後的 hedge fund / PE 類產品。
+
+- `VaultParams` 加 `uint8 productType`：`0 = ETF`（`perfFeeBps` 必須是 0，否則 `createVault` revert），`1 = HF/PE`（之後開放）
+- 管理費在 `settleEpoch` 裡先計提，用增發 shares 支付，不轉 pUSD：`feeShares = supply × r / (1 − r)`，`r = mgmtFeeBps/1e4 × Δt/365d`。分成 **經理 75 / 平台 25**。上限 250 bps
+- 表現費（之後才用）：NAV 超過 high-water mark 才收，分成 80 / 20，上限 2500 bps
+
+## 登入：Privy
+
+- 沒有 App ID：顯示 demo 登入，按 **Log in** 直接進入，左下角有 **Log out**。
+- 有 App ID：改 `index.html` 的 `PRIVY_APP_ID_DEFAULT` 後重新部署；或在網址後面加一次 `?privy=<APP_ID>`（此瀏覽器會記住，`?privy=off` 清除）。本地 `file://` 一律用 demo 登入。
+
+Privy dashboard 要設定：
+
+- **Allowed origins**：加 Netlify 網域（例如 `https://xxx.netlify.app`）和本地測試用的 `http://localhost:8766`
+- 登入方式：Email、Google、Wallet
+- 嵌入式錢包：EVM，`createOnLogin: users-without-wallets`，鏈 Arbitrum Sepolia
+
+前端拿到的東西：
+
+| 值 | 來源 | 用途 |
+|---|---|---|
+| `AUTH.addr` | Privy 嵌入式錢包地址 | 合約裡的 `manager` / `controller` / faucet `recipient` |
+| `await AUTH.api.getProvider()` | EIP-1193 provider | `createWalletClient({ chain: arbitrumSepolia, transport: custom(provider) })` |
+| `await AUTH.api.getAccessToken()` | Privy JWT | 呼叫 App API 時放 `Authorization: Bearer` |
+| `user.id`（`did:privy:...`） | Privy 用戶 ID | `FaucetVoucher.userIdHash = keccak256(user.id)`，同一人只能領一次 |
+
+後端要做：
+
+1. 用 `@privy-io/server-auth` 的 `verifyAuthToken` 驗證 JWT，取 `userId`。地址從 Privy 用戶資料讀，不要信前端傳來的。
+2. `/faucet/voucher` 以 `userId` 去重後簽 `FaucetVoucher`。
+3. Gas：嵌入式錢包剛建立時沒有 Arbitrum Sepolia ETH。faucet 同時打一點測試 ETH 最簡單；或用 Privy smart wallet + paymaster。
+
+Privy SDK 已打包成 `prototype/privy.bundle.js`，`index.html` 不用 build。要改登入設定就改 `build/entry.js`，再在 `build/` 裡跑 `npm install && npm run build`。這頁由 `docs/BACKEND.md` 產生，改完跑 `npm run docs`。
+
+## 部署時前端要拿到的
+
+`PlatformUSD`、`Faucet`、`VaultFactory`、`ThemeVault` implementation、`NavOracle` 的地址與 ABI。`ThemeVault` 用 EIP-1167 clone。
+
+`createVault` 的 `VaultParams` 至少帶：`name`、`symbol`（3–6 大寫、全局唯一）、`manager`、`productType`、`mgmtFeeBps`、`perfFeeBps`、`minSeedAssets`（≥ 100e6）、`cellId`、`termsUri`。成份只上鏈 `compositionHash = keccak256(規範化 JSON)`，JSON 本體放鏈下 URI。
+
+## Demo 可以先不做
+
+- Email 行銷名單同步（Privy 已拿到 email，之後再接）
+- `ApprovalVoucher`：用一把測試用 `COMPLIANCE_SIGNER` 對任何通過的組合簽名即可
+- `ComplianceRegistry`：`canHold` 全部回 true
+- 真行情、真券商、timelock（測試網 60 秒）、持倉披露分級
+
+## 請對一下的數字
+
+pUSD 與 `securitiesValue` 用 **6 位小數**；share 與 `navPerShare` 用 **18 位**。Seed 最低 100 pUSD，單筆申購最低 10 pUSD。NAV 過期（`NavStale`）或單次跳動超過 `maxDeviationBps` 時 `settleEpoch` 應 revert，不要靜默用舊值。
