@@ -133,7 +133,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
   <a class="brand" href="#/earn"><span class="mark">T</span>ThesisVault</a>
   <label class="search"><span>⌕</span><input id="sq" type="text" placeholder="Search vaults" data-input="sq"><span class="kbd">/</span></label>
   <div class="balcard"><div class="l">Total balance</div><div class="v mono" id="bal"></div>
-    <div class="subs"><a href="#/earn"><span>Earn</span><b class="mono" id="subEarn"></b></a><a href="#/manage"><span>Under management</span><b class="mono" id="subMgmt"></b></a></div></div>
+    <div class="subs"><a href="#/earn"><span>Earn</span><b class="mono" id="subEarn"></b></a><a href="#/manage"><span>Vaults under management</span><b class="mono" id="subMgmt"></b></a></div></div>
   <nav class="nav" id="nav"></nav>
   <div class="sep"></div>
   <nav class="nav" id="nav2"></nav>
@@ -462,7 +462,7 @@ const initials=n=>esc(String(n).replace(/\(.*?\)/g,'').replace(/[^A-Za-z ]/g,'')
 function shell(){
   const r=route(),uid=S.uid,me=S.users[uid],inv=S.vaults.reduce((a,v)=>a+(v.holders[uid]||0)*navOf(v),0),mine=S.vaults.filter(v=>v.manager===uid).length;
   const L=(k,href,label,extra)=>`<a href="${href}" class="${r.name===k||(k==='earn'&&['vault','explore','me'].includes(r.name))||(k==='create'&&['manage','manager'].includes(r.name))?'on':''}">${label}<span>${extra||''}</span></a>`;
-  $('#nav').innerHTML=L('earn','#/earn','Earn',inv>=0.01?'$'+fmt(inv,0):'')+L('create','#/manage','Create & manage',mine||'')+L('activity','#/activity','Activity',myTx(uid).length||'');
+  $('#nav').innerHTML=L('earn','#/earn','Earn',inv>=0.01?'$'+fmt(inv,0):'')+L('create','#/manage','Vaults under management',mine||'')+L('activity','#/activity','Activity',myTx(uid).length||'');
   $('#nav2').innerHTML=L('staff','#/staff','Staff ops','')+`<a href="backend.html" target="_blank">Developer notes<span>↗</span></a>`;
   const mgmt=S.vaults.filter(v=>v.manager===uid).reduce((a,v)=>a+aum(v),0);
   $('#bal').textContent='$'+fmt(userValue(uid))+' ';$('#subEarn').textContent='$'+fmt(inv,0);$('#subMgmt').textContent='$'+fmt(mgmt,0);
@@ -708,7 +708,7 @@ VIEW.vault=r=>{const v=vaultById(r.a);if(!v){$('#view').innerHTML='<div class="p
 
 /* ---- manager ---- */
 function myVaults(open){const uid=S.uid,mine=S.vaults.filter(v=>v.manager===uid);
-  return `<h1 class="h1e" style="margin-bottom:18px">Create &amp; manage</h1><div class="sec2"><h2>Your vaults</h2><span class="mu" style="font-size:13px">${mine.length}</span></div>
+  return `<h1 class="h1e" style="margin-bottom:18px">Vaults under management</h1><div class="sec2"><h2>Your vaults</h2><span class="mu" style="font-size:13px">${mine.length}</span></div>
    ${mine.length?`<div class="card" style="margin-bottom:22px"><table class="t"><thead><tr><th>Vault</th><th class="r">Return</th><th class="r">AUM</th><th class="r">Investors</th><th class="r">Fee run-rate / yr</th><th class="r">Fees claimable</th><th></th></tr></thead><tbody>
    ${mine.map(v=>{const nav=navOf(v),ch=(nav-1)*100,cl=v.fees.mgr*nav;return `<tr><td><a class="vname" href="#/vault/${v.id}">${avatar(v.theme)}<div><b>${esc(v.name)}</b><small>${esc(v.symbol)} · ${v.state}</small></div></a></td>
     <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span></td><td class="r mono">$${fmt(aum(v),0)}</td><td class="r mono">${lps(v)}</td><td class="r mono">${fmt(aum(v)*v.mgmtBps/1e4*0.75,2)} pUSD</td><td class="r mono">${fmt(cl,2)} pUSD</td>
@@ -741,10 +741,10 @@ VIEW.activity=()=>{const uid=S.uid,tab=S.ui.atab||'mine',rows=myTx(uid),earn=row
    <div class="filters" style="margin-top:0">${[['mine','Your transactions'],['all','All chain events']].map(([k,l])=>`<button class="fchip ${tab===k?'on':''}" data-act="atab" data-v="${k}">${l}</button>`).join('')}
     <span class="dim" style="margin-left:auto;font-size:12px">${tab==='mine'?rows.length+' transactions · '+esc(uname(uid)):S.log.length+' events · Arbitrum Sepolia (simulated)'}</span></div>
    ${tab==='mine'?`<div class="sec2"><h2>Earn</h2><span class="mu" style="font-size:13px">${earn.length}</span></div><div class="card" style="margin-bottom:26px">${txTable(earn,'No transactions yet. <a class="bri" href="#/earn">Invest in a vault</a>')}</div>
-    <div class="sec2"><h2>Create &amp; manage</h2><span class="mu" style="font-size:13px">${mine.length}</span></div><div class="card">${txTable(mine,'Nothing yet. <a class="bri" href="#/manage">Launch a vault</a>')}</div>`
+    <div class="sec2"><h2>Vaults under management</h2><span class="mu" style="font-size:13px">${mine.length}</span></div><div class="card">${txTable(mine,'Nothing yet. <a class="bri" href="#/manage">Launch a vault</a>')}</div>`
     :`<div class="card scroll" style="max-height:none"><table class="t"><thead><tr><th>#</th><th>Event</th><th>Details</th><th class="r">Tx</th></tr></thead><tbody>
     ${S.log.map(l=>`<tr><td class="mono dim">${l.n}</td><td class="code" style="font-size:12px;white-space:nowrap">${l.ev}</td><td class="mu code" style="font-size:11.5px">${Object.entries(l.args).map(([k,v])=>k+'='+esc(v)).join('  ')}</td><td class="r mono" style="font-size:12px">${txLink(l.tx,'mu')}</td></tr>`).join('')||'<tr><td colspan="4" class="dim">No events yet</td></tr>'}</tbody></table></div>`}
-   <div class="dim" style="font-size:11.5px;margin-top:10px">${tab==='mine'?'Earn lists vaults you invested in. Create &amp; manage lists vaults you launched.':'Raw contract events in the order they were emitted; names and fields match CONTRACT_SPEC.md.'}</div></div>`};
+   <div class="dim" style="font-size:11.5px;margin-top:10px">${tab==='mine'?'Earn lists vaults you invested in. Vaults under management lists the vaults you launched.':'Raw contract events in the order they were emitted; names and fields match CONTRACT_SPEC.md.'}</div></div>`};
 
 /* ---- staff ---- */
 VIEW.staff=()=>{const pd=S.reqs.filter(r=>r.status==='Requested'&&r.type==='deposit'),pr=S.reqs.filter(r=>r.status==='Requested'&&r.type==='redeem'),live=S.vaults.filter(v=>v.state==='Live');
