@@ -88,9 +88,10 @@ h1,h2,h3{font-weight:500;margin:0;letter-spacing:-.3px}h1{font-size:24px}h2{font
 .wb.manual{grid-template-columns:330px minmax(0,1fr) 340px}
 @media(max-width:1350px){.wb.manual{grid-template-columns:330px minmax(0,1fr)}}
 .prow{display:grid;grid-template-columns:62px minmax(0,1fr) 76px 26px;gap:6px;align-items:center}.prow select{width:100%;height:34px;padding:4px 6px;font-size:12.5px}
-.prow.pk{grid-template-columns:72px minmax(0,1fr) 26px}.wb.manual .pct,.wbm .pct{width:84px;margin-left:auto}
-.wbm{display:grid;gap:14px;align-items:start}.wbm.o1{grid-template-columns:400px minmax(0,1fr)}.wbm.o2{grid-template-columns:minmax(0,1fr) 300px}
-@media(max-width:1100px){.wbm.o1,.wbm.o2{grid-template-columns:1fr}}
+.prow.pk{grid-template-columns:72px minmax(0,1fr) 26px}.wb.manual .pct{width:84px;margin-left:auto}
+.wbv{display:flex;flex-direction:column;gap:10px}.wbv .sumbar{margin:0}.wbv .pct{width:84px;margin-left:auto}.wbv #src .seg{max-width:380px}
+.pkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column;gap:8px 28px}
+@media(max-width:1000px){.pkgrid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}.pkgrid .hd2{display:none}}
 .sumbar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--st);border-radius:14px;padding:12px 16px;margin-bottom:10px;font-size:13px}
 .sumbar .sumtk{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sumbar .btn{margin-left:auto;flex:none}
 .sumbar.lockbar{background:transparent;margin-bottom:0}
@@ -542,12 +543,11 @@ const mkLabel=t=>{const p=TK[t].p;return p.mk==='US'?t+' · '+esc(p.name):esc(p.
 function manualPanel(){const d=S.draft,n=d.rows.filter(r=>r.t).length,cnt=k=>Object.keys(TK).filter(t=>TK[t].p.mk===k).length;
   return `${stepHead(1,'Pick your stocks',false)}
    <div class="mu" style="font-size:12px;line-height:1.5">Choose a market, then a stock. Start with 10; add more if you need them.</div>
-   <div class="col" style="gap:8px"><div class="prow pk hd"><span>Market</span><span>Stock</span><span></span></div>
-   ${d.rows.map((r,i)=>`<div class="prow pk"><select data-change="rowMk" data-i="${i}" title="Market">${Object.keys(MARKETS).map(k=>`<option value="${k}" ${r.mk===k?'selected':''}>${k}</option>`).join('')}</select>
+   <div class="pkgrid" style="--r:${Math.ceil(d.rows.length/2)+1}">${d.rows.map((r,i)=>`${i===0?'<div class="prow pk hd"><span>Market</span><span>Stock</span><span></span></div>':''}${d.rows.length>1&&i===Math.ceil(d.rows.length/2)?'<div class="prow pk hd hd2"><span>Market</span><span>Stock</span><span></span></div>':''}<div class="prow pk"><select data-change="rowMk" data-i="${i}" title="Market">${Object.keys(MARKETS).map(k=>`<option value="${k}" ${r.mk===k?'selected':''}>${k}</option>`).join('')}</select>
      <select data-change="rowT" data-i="${i}"><option value="">Select a stock…</option>${tickerOpts(r,i)}</select>
      <button class="xbtn" data-act="rowRm" data-i="${i}" title="Remove">✕</button></div>`).join('')}</div>
-   <div class="row" style="gap:6px"><button class="btn ghost sm grow" data-act="rowAdd">+ Add stock</button><button class="btn ghost sm" data-act="rowsClear">Clear</button></div>
-   <button class="btn pri blk" data-act="wbPick" ${n?'':'disabled'}>OK, set weights for ${n} stock${n===1?'':'s'} →</button>
+   <div class="row" style="gap:6px"><button class="btn ghost sm" data-act="rowAdd">+ Add stock</button><button class="btn ghost sm" data-act="rowsClear">Clear</button><span class="grow"></span>
+    <button class="btn pri" data-act="wbPick" ${n?'':'disabled'}>OK, set weights for ${n} stock${n===1?'':'s'} →</button></div>
    <div class="field"><label>Your thesis (optional, used as vault description)</label><textarea style="min-height:60px;font-family:var(--font);font-size:13px" data-input="thesis" placeholder="Why now? What is the catalyst?">${esc(d.thesis)}</textarea></div>
    <details><summary>Paste a list instead</summary><textarea data-input="paste" spellcheck="false" style="min-height:110px" placeholder="CRWD 10&#10;005930 8&#10;0700 6">${esc(d.paste)}</textarea>
     <button class="btn ghost sm blk" style="margin-top:8px" data-act="importPaste">Import list</button></details>
@@ -569,9 +569,9 @@ function sumPick(){const rs=S.draft.rows.filter(r=>r.t&&TK[r.t]),by={};rs.forEac
 function sumWeights(){const hs=S.draft.holdings,mx=Math.max(0,...hs.map(h=>h.w)),top=[...hs].sort((a,b)=>b.w-a.w).slice(0,3).map(h=>`${h.mk==='US'?h.t:h.name} ${fmt(h.w,1)}%`).join(', ');
   return `<div class="sumbar"><span class="sn">✓</span><b style="font-weight:500">Weights</b><span class="mu">${fmt(rowsTotal(),1)}% total · max ${fmt(mx,1)}%</span><span class="dim sumtk">Top: ${esc(top)}</span><button class="btn sm" data-act="editStep" data-v="2">Edit</button></div>`}
 function manualWB(){const o=openStep();
-  if(o===1)return `<div class="wbm o1"><section class="panel col" id="src">${srcPanel()}</section><div class="col" style="gap:10px">${lockBar(2,'Set weights','Press OK when your stocks are picked.')}${lockBar(3,'Rule check and backtest','Appears after you set weights.')}</div></div>`;
-  if(o===2)return `${sumPick()}<div class="wbm o2"><section class="panel" id="tbl">${manualTable()}</section>${lockBar(3,'Rule check and backtest','Weights must total 100%, then press Ready.')}</div>`;
-  return `${sumPick()}${sumWeights()}<section class="panel anaW" id="ana">${anaPanel()}</section>`}
+  return `<div class="wbv">${o===1?`<section class="panel col" id="src">${srcPanel()}</section>`:sumPick()}
+   ${o===2?`<section class="panel" id="tbl">${manualTable()}</section>`:o===3?sumWeights():lockBar(2,'Set weights','Press OK when your stocks are picked.')}
+   ${o===3?`<section class="panel anaW" id="ana">${anaPanel()}</section>`:lockBar(3,'Rule check and backtest',o===2?'Weights must total 100%, then press Ready.':'Appears after you set weights.')}</div>`}
 const midPanel=()=>S.draft.src!=='manual'?tablePanel():S.draft.stage<2?lockPanel(2,'Set weights','Pick your stocks, then press OK.'):manualTable();
 const rightPanel=()=>S.draft.src!=='manual'||S.draft.stage>2?anaPanel():lockPanel(3,'Rule check and backtest',S.draft.stage<2?'Appears after you set weights.':'Weights must total 100%, then press Ready.');
 function srcPanel(){const d=S.draft;
