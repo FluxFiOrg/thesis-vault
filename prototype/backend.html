@@ -20,7 +20,7 @@ li{margin:3px 0}strong{color:#fff;font-weight:600}.top{display:flex;justify-cont
 <p>Booth demo。鏈是 <strong>Arbitrum Sepolia（chainId 421614）</strong>。測試幣 <strong>pUSD，6 位小數</strong>。完整介面在 <code>docs/CONTRACT_SPEC.md</code>；這頁只講接上原型的最小範圍。</p>
 <h2>先看什麼</h2>
 <ol>
-<li>打開 Netlify 上的原型，點 <strong>Log in</strong>。新用戶餘額是 0，先到 <strong>Deposit</strong> 按 <strong>Simulate deposit</strong> 入金，再走一遍：Vaults under management → Create a new vault（Portfolio → Terms → Launch）→ 左下角切到 Sara → 在 <strong>Earn</strong> 選 vault → Invest（簽名後立即成交）→ Redeem。Staff ops 的 <strong>Settle epoch</strong> 只用來推進 NAV。</li>
+<li>打開 Netlify 上的原型，點 <strong>Log in</strong>。新用戶餘額是 0，先到 <strong>Deposit</strong> 按 <strong>Simulate deposit</strong> 入金，再走一遍：Vaults under management → Launch a new vault（Portfolio → Terms → Launch）→ 左下角切到 Sara → 在 <strong>Earn</strong> 選 vault → Invest（簽名後立即成交）→ Redeem。Staff ops 的 <strong>Settle epoch</strong> 只用來推進 NAV。</li>
 <li>左側 <strong>Activity</strong> 頁：「Your transactions」是用戶看到的交易紀錄；「All chain events」列出每一步對應的合約事件，名稱和參數跟 <code>CONTRACT_SPEC.md</code> 一致。</li>
 <li>程式碼在 <code>prototype/index.html</code>。所有鏈上動作都經過 <code>const chain = { ... }</code>（搜尋 <code>chain adapter</code>）。把每個函數的函式體換成 <code>viem</code> 的 <code>writeContract</code> / <code>readContract</code>，UI 不用改。</li>
 </ol>

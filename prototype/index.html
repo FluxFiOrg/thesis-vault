@@ -731,7 +731,7 @@ VIEW.earn=()=>{const uid=S.uid,u=S.users[uid],f=S.ui.f||'all',pos=S.vaults.filte
   const chips=[['all','All products'],['sec','AI Security'],['qnt','Quantum'],['rob','Robotics & Chips'],['drg','Drug Discovery'],['mine','Mine']];
   $('#view').innerHTML=`<div style="max-width:1000px;margin:0 auto">
    <h1 class="h1e">Earn</h1>
-   <div class="sec2"><h2>Your holdings</h2><span class="mu mono" style="font-size:17px">$${fmt(inv)}</span><span class="dim" style="margin-left:auto;font-size:12.5px">${fmt(u.usd)} pUSD available · <a class="bri" href="#/deposit">Deposit</a> · <a class="bri" href="#/withdraw">Withdraw</a></span></div>
+   <div class="sec2"><h2>Your holdings</h2><span class="mu mono" style="font-size:17px">$${fmt(inv)}</span></div>
    ${pos.length?`<div class="card" style="margin-bottom:34px"><table class="t"><thead><tr><th>Position</th><th class="r">Return</th><th class="r">Balance</th></tr></thead><tbody>
     ${pos.map(v=>{const nav=navOf(v),val=v.holders[uid]*nav,ch=(nav-1)*100;return `<tr class="click" data-act="open" data-id="${v.id}"><td><div class="vname">${avatar(v.theme)}<div><b>${esc(v.name)}</b><small>Vault · ${esc(v.symbol)}${v.manager===uid?' · Manager':''}</small></div></div></td>
      <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span> <span class="mu">since launch</span></td><td class="r"><div class="mono">$${fmt(val)}</div><div class="mu mono" style="font-size:11.5px">${fmt(v.holders[uid],4)} units</div></td></tr>`}).join('')}</tbody></table></div>`
@@ -809,7 +809,7 @@ function myVaults(open){const uid=S.uid,mine=S.vaults.filter(v=>v.manager===uid)
     <td class="r"><button class="btn sm" data-act="claimFees" data-id="${v.id}" ${cl<0.01?'disabled':''}>Claim</button></td></tr>`}).join('')}</tbody></table></div>`
     :`<div class="dim" style="font-size:13px;margin-bottom:22px">You haven't launched a vault with this account yet.</div>`}
    ${open?`<div class="sec2" id="newvault" style="margin-top:6px"><h2>New vault</h2><a class="mu" href="#/manage" style="margin-left:auto;font-size:13px">Cancel</a></div>`
-    :`<a class="createrow" href="#/create/portfolio" data-act="newvault"><span class="plus">+</span><span><b style="font-weight:500">Create a new vault</b><div class="mu" style="font-size:12.5px;margin-top:2px">Portfolio → Terms → Launch · about five minutes on testnet</div></span><span class="mu" style="margin-left:auto">→</span></a>`}`}
+    :`<a class="createrow" href="#/create/portfolio" data-act="newvault"><span class="plus">+</span><span><b style="font-weight:500">Launch a new vault</b><div class="mu" style="font-size:12.5px;margin-top:2px">Portfolio → Terms → Launch · about five minutes on testnet</div></span><span class="mu" style="margin-left:auto">→</span></a>`}`}
 VIEW.manage=()=>{$('#view').innerHTML=myVaults(false)};
 VIEW.manager=()=>{location.replace('#/manage')};
 
@@ -835,7 +835,8 @@ VIEW.home=()=>{const uid=S.uid,u=S.users[uid],tot=userValue(uid),net=u.netIn||0,
   const fresh=tot<0.005&&!myTx(uid).length;
   $('#view').innerHTML=`<div style="max-width:1000px;margin:0 auto"><div class="row sp" style="margin:4px 0 26px;gap:12px;flex-wrap:wrap"><h1 class="h1e" style="margin:0">Home</h1><div class="row" style="gap:8px"><a class="btn pri" href="#/deposit" style="min-width:110px">Deposit</a><a class="btn" href="#/withdraw" style="min-width:110px">Withdraw</a></div></div>
    <section class="panel hero"><div class="row sp" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div><div class="mu">Total balance</div><div class="big mono">$${fmt(tot)}</div>
-     ${fresh?`<div class="mu">Deposit USDC on Arbitrum to get started.</div>`:`<div class="mono"><span class="${pnl>=0?'ok':'er'}">${pnl>=0?'+':'−'}$${fmt(Math.abs(pnl))} (${pct(net>0?pnl/net*100:0,2)})</span> <span class="mu">all-time profit · $${fmt(net)} net deposited</span></div>`}</div></div>
+     ${fresh?`<div class="mu">Deposit USDC on Arbitrum to get started.</div>`:`<div class="mono"><span class="${pnl>=0?'ok':'er'}">${pnl>=0?'+':'−'}$${fmt(Math.abs(pnl))} (${pct(net>0?pnl/net*100:0,2)})</span> <span class="mu">all-time profit · $${fmt(net)} net deposited</span></div>`}</div>
+     <div style="text-align:right"><div class="mono" style="font-size:17px">${fmt(u.usd)} pUSD</div><div class="mu" style="font-size:12.5px">available to invest</div></div></div>
     ${fresh?'':`<div class="row sp" style="margin:20px 0 10px"><div class="row mu" style="gap:16px;font-size:12px"><span class="bri">— Total value</span><span>— Net deposited</span></div>
      <div class="seg" style="width:170px">${Object.keys(HP).map(k=>`<button data-act="hp" data-v="${k}" class="${hp===k?'on':''}">${k}</button>`).join('')}</div></div><div id="homeChart">${homeChart(uid)}</div>`}</section>
    ${fresh?`<div class="steps3">${[['1','Deposit USDC','Send USDC on Arbitrum to your account address. It arrives as pUSD 1:1.','#/deposit','Deposit','pri'],
