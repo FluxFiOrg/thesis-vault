@@ -70,6 +70,7 @@ code{font-family:var(--code);font-size:11px;background:var(--in);padding:1px 5px
 
 /* controls */
 select,input[type=text],input[type=number],input[type=email],textarea{background:var(--in);border:1px solid var(--st);border-radius:9px;padding:8px 10px;outline:none;width:100%}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield;appearance:textfield}
 select{width:auto}input:focus,select:focus,textarea:focus{border-color:var(--pri)}
 textarea{font-family:var(--code);font-size:12px;resize:vertical;min-height:150px}
 .btn{height:40px;border-radius:10px;border:0;padding:0 16px;font-weight:500;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;background:var(--card2);color:#fff}
@@ -88,8 +89,8 @@ h1,h2,h3{font-weight:500;margin:0;letter-spacing:-.3px}h1{font-size:24px}h2{font
 .wb.manual{grid-template-columns:330px minmax(0,1fr) 340px}
 @media(max-width:1350px){.wb.manual{grid-template-columns:330px minmax(0,1fr)}}
 .prow{display:grid;grid-template-columns:62px minmax(0,1fr) 76px 26px;gap:6px;align-items:center}.prow select{width:100%;height:34px;padding:4px 6px;font-size:12.5px}
-.prow.pk{grid-template-columns:72px minmax(0,1fr) 26px}.wb.manual .pct{width:84px;margin-left:auto}
-.wbv{display:flex;flex-direction:column;gap:10px}.wbv .sumbar{margin:0}.wbv .pct{width:84px;margin-left:auto}.wbv #src .seg{max-width:380px}
+.prow.pk{grid-template-columns:72px minmax(0,1fr) 26px}.wb.manual .pct{width:128px;margin-left:auto}
+.wbv{display:flex;flex-direction:column;gap:10px}.wbv .sumbar{margin:0}.wbv .pct{width:128px;margin-left:auto}.wbv #src .seg{max-width:380px}
 .pkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column;gap:8px 28px}
 @media(max-width:1000px){.pkgrid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}.pkgrid .hd2{display:none}}
 .sumbar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--st);border-radius:14px;padding:12px 16px;margin-bottom:10px;font-size:13px}
@@ -100,7 +101,8 @@ h1,h2,h3{font-weight:500;margin:0;letter-spacing:-.3px}h1{font-size:24px}h2{font
 @media(max-width:1100px){.anaW{grid-template-columns:1fr}}.wtbl td{padding:10px 10px}.wtbl td.co{white-space:normal}
 .lock{border:1px solid var(--st2);border-radius:14px;padding:28px 18px;text-align:center;color:var(--dim);font-size:13px;line-height:1.6}.lock .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--st2);margin-bottom:8px;color:var(--mu)}
 .sth{display:flex;align-items:center;gap:8px;margin-bottom:2px}.sth .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;flex:none}.sth .n.done{background:transparent;border:1px solid var(--pri);color:var(--bri)}
-.prow.hd{font-size:11.5px;color:var(--dim);margin-bottom:-4px}.pct{display:flex;align-items:center;gap:2px;background:var(--in);border:1px solid var(--st);border-radius:9px;padding:0 8px;height:34px}.pct:focus-within{border-color:var(--pri)}
+.prow.hd{font-size:11.5px;color:var(--dim);margin-bottom:-4px}.pct{display:flex;align-items:center;gap:2px;background:var(--in);border:1px solid var(--st);border-radius:9px;padding:0 3px 0 2px;height:34px}.pct:focus-within{border-color:var(--pri)}
+.spin{width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--mu);font-size:15px;line-height:1;padding:0;flex:none}.spin:hover{background:var(--in2);color:#fff}
 .pct input{border:0!important;background:none!important;padding:0!important;text-align:right;width:100%;outline:none;font-variant-numeric:tabular-nums}.pct span{color:var(--mu);font-size:12px}
 .xbtn{width:26px;height:26px;border-radius:7px;border:0;background:transparent;color:var(--dim)}.xbtn:hover{background:var(--in2);color:#fff}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--st);padding-top:10px}.total b{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
@@ -540,7 +542,7 @@ function tickerOpts(r,i){const used=new Set(S.draft.rows.filter((x,k)=>k!==i&&x.
     return ts.length?`<optgroup label="${th.name}">${ts.map(t=>`<option value="${t}" ${t===r.t?'selected':''} ${used.has(t)?'disabled':''}>${mkLabel(t)}</option>`).join('')}</optgroup>`:''}).join('')}
 const wOK=()=>Math.abs(rowsTotal()-100)<0.06;
 function totalHtml(){const t=rowsTotal(),ok=wOK();
-  return `<span class="mu">Total weight</span><span><b class="${ok?'ok':'wa'}">${fmt(t,1)}%</b> <span class="mu" style="font-size:12px">${ok?'':t<100?fmt(100-t,1)+'% left':fmt(t-100,1)+'% over'}</span></span>`}
+  return `<span class="mu">Total weight</span><span><b class="${ok?'':'wa'}">${fmt(t,1)}%</b> <span class="mu" style="font-size:12px">${ok?'':t<100?fmt(100-t,1)+'% left':fmt(t-100,1)+'% over'}</span></span>`}
 const stepHead=(n,label,done)=>`<div class="sth"><span class="n ${done?'done':''}">${done?'✓':n}</span><h3 style="margin:0">${label}</h3></div>`;
 const lockPanel=(n,label,hint)=>`<div class="lock"><div class="n">${n}</div><div style="color:var(--mu);font-weight:500">${label}</div><div>${hint}</div></div>`;
 const mkLabel=t=>{const p=TK[t].p;return p.mk==='US'?t+' · '+esc(p.name):esc(p.name)+' · '+t};
@@ -557,7 +559,7 @@ function manualTable(){const d=S.draft,hs=d.holdings;
   return `<div class="row sp" style="margin-bottom:10px">${stepHead(2,'Set weights',false)}<span class="mu mono" style="font-size:12px">${hs.length} names · mostly ${THEMES[d.theme].name}</span></div>
    <div class="card scroll"><table class="t wtbl"><thead><tr><th>TICKER</th><th>COMPANY</th><th class="r">WEIGHT</th></tr></thead><tbody>
    ${hs.map(h=>`<tr><td class="mono" style="white-space:nowrap"><b>${h.t}</b>${h.mk!=='US'?` <span class="chip" style="font-size:10px;padding:1px 6px">${h.mk}</span>`:''}</td><td class="co"><div>${esc(h.name)}</div><div class="dim" style="font-size:11.5px">${esc(h.seg)} · ${h.rev}% theme revenue</div></td>
-     <td class="r"><label class="pct"><input type="number" min="0" max="100" step="0.5" value="${h.w||''}" placeholder="0" data-input="rowW" data-i="${h.ri}"><span>%</span></label></td></tr>`).join('')||'<tr><td colspan="3" class="dim">No stocks picked yet.</td></tr>'}
+     <td class="r"><label class="pct"><button type="button" class="spin" data-act="wstep" data-d="-0.5" tabindex="-1">−</button><input type="number" min="0" max="100" step="0.5" value="${h.w||''}" placeholder="0" data-input="rowW" data-i="${h.ri}"><span>%</span><button type="button" class="spin" data-act="wstep" data-d="0.5" tabindex="-1">+</button></label></td></tr>`).join('')||'<tr><td colspan="3" class="dim">No stocks picked yet.</td></tr>'}
    </tbody></table></div>
    <div class="total" id="rowTot" style="margin-top:12px">${totalHtml()}</div>
    <div class="row" style="gap:6px;margin-top:10px"><button class="btn ghost sm" data-act="rowsEq">Equal weight</button><button class="btn ghost sm" data-act="rowsNorm">Scale to 100%</button><span class="grow"></span>
@@ -583,8 +585,7 @@ function srcPanel(){const d=S.draft;
    <div class="row"><div class="field grow"><label>Holdings</label><select data-change="param" data-k="n">${[10,15,20].map(n=>`<option ${d.n===n?'selected':''}>${n}</option>`).join('')}</select></div>
    <div class="field grow"><label>Weighting</label><select data-change="param" data-k="weighting">${[['cap','Modified cap'],['equal','Equal'],['conv','Conviction']].map(([k,l])=>`<option value="${k}" ${d.weighting===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
    <div class="field"><label>Value-chain mix (pure-play / enabler / adopter)</label><select data-change="param" data-k="mixKey">${Object.keys(MIXES).map(k=>`<option value="${k}" ${d.mixKey===k?'selected':''}>${MIXNAME[k]}</option>`).join('')}</select></div>
-   <button class="btn pri blk" data-act="build">Build portfolio →</button>
-   <div class="note">Selection, scoring and weights are deterministic rules on the US sample dataset. AI only explains; every number comes from a data field.</div>`;}
+   <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="build">Build portfolio →</button></div>`;}
 function tablePanel(){const d=S.draft,hs=d.holdings,cands=Object.keys(TK).filter(t=>!hs.some(h=>h.t===t)).sort();
   const man=d.src==='manual';
   return `<div class="row sp" style="margin-bottom:10px"><div><h2>Holdings</h2><div class="mu mono" style="font-size:12px">${hs.length} names · ${man?'your portfolio · mostly '+THEMES[d.theme].name:THEMES[d.theme].name+' · '+MIXNAME[d.mixKey]}</div></div>
@@ -592,7 +593,7 @@ function tablePanel(){const d=S.draft,hs=d.holdings,cands=Object.keys(TK).filter
    ${d.notice?`<div class="disc" style="margin-bottom:10px">${esc(d.notice)}</div>`:''}
    <div class="card scroll"><table class="t"><thead><tr><th>TICKER</th><th>NAME</th><th>SEGMENT</th><th>TIER</th><th class="r">THEME REV</th><th class="r">ADV $M</th><th class="r">WEIGHT %</th>${man?'':'<th></th>'}</tr></thead><tbody>
    ${hs.map(h=>`<tr style="${h.unknown?'background:#ff4a4a10':''}"><td class="mono"><b>${h.t}</b>${h.mk==='KR'?' <span class="chip" style="font-size:10px;padding:1px 6px">KR</span>':''}</td><td class="${h.unknown?'er':'mu'}">${esc(h.name)}</td><td class="mu">${esc(h.seg)}</td><td>${h.tier==='—'?'—':`<span class="chip ${h.tier==='Pure-play'?'pri':''}">${h.tier}</span>`}</td><td class="r mono">${h.unknown?'—':h.rev+'%'}</td><td class="r mono">${h.unknown?'—':fmt(h.adv,0)}</td>
-   ${man?`<td class="r mono">${fmt(h.w,1)}</td>`:`<td class="r"><input type="number" step="0.1" min="0" value="${h.w}" data-change="weight" data-t="${h.t}"></td><td class="r"><button class="btn ghost sm" data-act="rm" data-t="${h.t}" title="Remove">✕</button></td>`}</tr>`).join('')}
+   ${man?`<td class="r mono">${fmt(h.w,1)}</td>`:`<td class="r"><label class="pct"><button type="button" class="spin" data-act="wstep" data-d="-0.1" tabindex="-1">−</button><input type="number" step="0.1" min="0" max="100" value="${h.w}" data-change="weight" data-t="${h.t}"><span>%</span><button type="button" class="spin" data-act="wstep" data-d="0.1" tabindex="-1">+</button></label></td><td class="r"><button class="btn ghost sm" data-act="rm" data-t="${h.t}" title="Remove">✕</button></td>`}</tr>`).join('')}
    </tbody></table></div>
    ${man?(hs.length?'':'<div class="dim" style="padding:14px 0">Pick stocks on the left to see the analysis.</div>'):`<div class="row" style="margin-top:10px"><select id="addSel" style="flex:1"><option value="">Add a ticker…</option>${cands.map(t=>`<option value="${t}">${t} · ${esc(TK[t].p.name)}</option>`).join('')}</select><button class="btn ghost sm" data-act="add">Add at 2%</button></div>`}
    ${d.src==='template'&&d.steps.length?`<details style="margin-top:14px"><summary>Build log: how the rulebook got here</summary>
@@ -1003,6 +1004,9 @@ const ACT={
   rowRm(el){const r=S.draft.rows,i=+el.dataset.i;if(r.length>1)r.splice(i,1);else r[0]=blankRow(r[0].mk);$('#src').innerHTML=srcPanel();refreshWB()},
   rowsNorm(){const rs=S.draft.rows.filter(r=>r.t),t=rs.reduce((a,r)=>a+(+r.w||0),0);if(!t)return toast('Enter some weights first');
     rs.forEach(r=>r.w=Math.round((+r.w||0)/t*1000)/10);const d=Math.round((100-rs.reduce((a,r)=>a+r.w,0))*10)/10;if(d)rs[0].w=Math.round((rs[0].w+d)*10)/10;refreshWB()},
+  wstep(el){const inp=el.parentElement.querySelector('input'),step=+el.dataset.d,min=inp.min===''?-1e9:+inp.min,max=inp.max===''?1e9:+inp.max;
+    inp.value=Math.min(max,Math.max(min,Math.round(((parseFloat(inp.value)||0)+step)*10)/10));
+    inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))},
   rowsEq(){const rs=S.draft.rows.filter(r=>r.t);if(!rs.length)return toast('Pick some stocks first');const e=Math.floor(1000/rs.length)/10;rs.forEach(r=>r.w=e);
     rs[0].w=Math.round((100-e*(rs.length-1))*10)/10;refreshWB()},
   rowsClear(){S.draft.rows=Array.from({length:10},()=>blankRow('US'));S.draft.stage=1;S.draft.open=1;$('#src').innerHTML=srcPanel();refreshWB()},
