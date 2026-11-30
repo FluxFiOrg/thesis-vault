@@ -20,11 +20,11 @@ li{margin:3px 0}strong{color:#fff;font-weight:600}.top{display:flex;justify-cont
 <p>Booth demo。鏈是 <strong>Arbitrum Sepolia（chainId 421614）</strong>。測試幣 <strong>pUSD，6 位小數</strong>。完整介面在 <code>docs/CONTRACT_SPEC.md</code>；這頁只講接上原型的最小範圍。</p>
 <h2>先看什麼</h2>
 <ol>
-<li>打開 Netlify 上的原型，點 <strong>Log in</strong>，走一遍：Create vault → Deploy → 左下角切到 Sara → Invest → Staff ops 按 <strong>Settle epoch</strong> → Redeem。</li>
+<li>打開 Netlify 上的原型，點 <strong>Log in</strong>，走一遍：Create vault → Deploy → 左下角切到 Sara → 在 <strong>Earn</strong> 選 vault → Invest（簽名後立即成交）→ Redeem。Staff ops 的 <strong>Settle epoch</strong> 只用來推進 NAV。</li>
 <li>左側 <strong>Activity</strong> 會列出每一步對應的合約事件，名稱和參數跟 <code>CONTRACT_SPEC.md</code> 一致。</li>
 <li>程式碼在 <code>prototype/index.html</code>。所有鏈上動作都經過 <code>const chain = { ... }</code>（搜尋 <code>chain adapter</code>）。把每個函數的函式體換成 <code>viem</code> 的 <code>writeContract</code> / <code>readContract</code>，UI 不用改。</li>
 </ol>
-<p>狀態目前存在瀏覽器 <code>localStorage</code>（key <code>thesisvault_proto_v2</code>），每個人看到的是自己的資料。接上合約後，餘額、份額、請求狀態改從鏈上讀。</p>
+<p>狀態目前存在瀏覽器 <code>localStorage</code>（key <code>thesisvault_proto_v4</code>），每個人看到的是自己的資料。接上合約後，餘額、份額、請求狀態改從鏈上讀。</p>
 <h2>前端會呼叫的函數</h2>
 <table>
 <thead>
@@ -57,17 +57,17 @@ li{margin:3px 0}strong{color:#fff;font-weight:600}.top{display:flex;justify-cont
 <tr>
 <td><code>requestDeposit</code></td>
 <td><code>ThemeVault.requestDeposit</code></td>
-<td>pUSD 進入 vault，<strong>不計入 NAV</strong>，進當前 epoch</td>
-</tr>
-<tr>
-<td><code>cancelDeposit</code></td>
-<td><code>ThemeVault.cancelDeposit</code></td>
-<td>只允許尚未 <code>closeEpoch</code> 的請求</td>
+<td>用戶簽名，pUSD 進入 vault</td>
 </tr>
 <tr>
 <td><code>requestRedeem</code></td>
 <td><code>ThemeVault.requestRedeem</code></td>
-<td>鎖定 shares，進當前 epoch</td>
+<td>用戶簽名，鎖定 shares</td>
+</tr>
+<tr>
+<td><code>processNow</code></td>
+<td>keeper 呼叫 <code>ThemeVault.settleRequest(id)</code></td>
+<td>用最新 NAV 立即成交（見下）</td>
 </tr>
 <tr>
 <td><code>claimFees</code></td>
@@ -75,18 +75,19 @@ li{margin:3px 0}strong{color:#fff;font-weight:600}.top{display:flex;justify-cont
 <td>經理人領自己那份費用 shares</td>
 </tr>
 </tbody></table>
-<p>申購 / 贖回在 UI 上是三態：<strong>Requested → Processing → Settled</strong>。</p>
+<p>申購 / 贖回<strong>簽名後立即處理，不等 epoch</strong>。UI 是三步：<strong>Confirm in wallet → Investing → Invested</strong>（贖回同理），並顯示 Reference ID（tx hash）。</p>
 <ul>
-<li>Requested = 已上鏈、epoch 尚未關閉（可取消申購）</li>
-<li>Processing = <code>closeEpoch</code> 之後、<code>settleEpoch</code> 之前</li>
-<li>Settled = <code>settleEpoch</code> 完成。合約請另留 <code>claimDeposit</code> / <code>claimRedeem</code>；原型把 claim 折進結算，正式前端會在用戶下次互動時自動代 claim</li>
+<li>Confirm in wallet = 用戶在 Privy 錢包簽 <code>requestDeposit</code> / <code>requestRedeem</code></li>
+<li>Investing = 交易上鏈後，keeper 監聽 <code>DepositRequested</code> / <code>RedeemRequested</code>，馬上用 oracle 最新 NAV 呼叫 <code>settleRequest(id)</code>（<code>OPERATOR</code>）</li>
+<li>Invested = <code>settleRequest</code> 完成：mint shares 或付出 pUSD，claim 一併完成</li>
 </ul>
+<p>目標是簽名到成交幾秒內。NAV 過期（<code>NavStale</code>）時 <code>settleRequest</code> 應 revert，keeper 重試；前端停在 Investing。鏈下的股票買賣仍按淨額在下個交易時段執行，用 vault 的 5% 現金緩衝承接即時贖回。</p>
 <h2>結算不在前端</h2>
-<p>Staff ops 的 <strong>Settle epoch</strong> 對應一條後端操作（<code>OPERATOR</code>），順序固定：</p>
+<p>每天收盤（Staff ops 的 <strong>Settle epoch</strong>）是一條後端操作（<code>OPERATOR</code>），負責計費和推 NAV：</p>
 <ol>
 <li>每個 Live vault：<code>closeEpoch()</code>（該 epoch 停收，新請求進下一 epoch）</li>
 <li><code>NavOracle.pushNav(vault, securitiesValue, holdingsHash, asOf)</code></li>
-<li><code>ThemeVault.settleEpoch(epoch)</code>（讀 oracle，按 NAV mint shares / 付出 pUSD）</li>
+<li><code>ThemeVault.settleEpoch(epoch)</code>（計提管理費、更新 high-water mark；萬一有未處理的請求也在這裡補結）</li>
 </ol>
 <p>同一 epoch 的申購與贖回先內部對沖，只有淨額需要鏈下買賣。Demo 可以不接券商：<code>securitiesValue</code> 用腳本按持倉權重推一個價格即可，但 <strong>push 的是證券市值，NAV 由合約算</strong>。</p>
 <pre><code>totalAssets = securitiesValue + idleCash − accruedFees
@@ -147,7 +148,7 @@ navPerShare = totalAssets / totalSupply
 <li><code>/faucet/voucher</code> 以 <code>userId</code> 去重後簽 <code>FaucetVoucher</code>。</li>
 <li>Gas：嵌入式錢包剛建立時沒有 Arbitrum Sepolia ETH。faucet 同時打一點測試 ETH 最簡單；或用 Privy smart wallet + paymaster。</li>
 </ol>
-<p>Privy SDK 已打包成 <code>prototype/privy.bundle.js</code>，<code>index.html</code> 不用 build。要改登入設定就改 <code>build/entry.js</code>，再在 <code>build/</code> 裡跑 <code>npm install &amp;&amp; npm run build</code>。這頁由 <code>docs/BACKEND.md</code> 產生，改完跑 <code>npm run docs</code>。</p>
+<p>Privy SDK 已打包成 <code>prototype/privy.bundle.js</code>，<code>index.html</code> 不用 build。要改登入設定就改 <code>prototype/privy-src/entry.js</code>，再在 <code>privy-src</code> 裡跑 <code>npm install &amp;&amp; npm run build</code>。</p>
 <h2>部署時前端要拿到的</h2>
 <p><code>PlatformUSD</code>、<code>Faucet</code>、<code>VaultFactory</code>、<code>ThemeVault</code> implementation、<code>NavOracle</code> 的地址與 ABI。<code>ThemeVault</code> 用 EIP-1167 clone。</p>
 <p><code>createVault</code> 的 <code>VaultParams</code> 至少帶：<code>name</code>、<code>symbol</code>（3–6 大寫、全局唯一）、<code>manager</code>、<code>productType</code>、<code>mgmtFeeBps</code>、<code>perfFeeBps</code>、<code>minSeedAssets</code>（≥ 100e6）、<code>cellId</code>、<code>termsUri</code>。成份只上鏈 <code>compositionHash = keccak256(規範化 JSON)</code>，JSON 本體放鏈下 URI。</p>

@@ -4,11 +4,11 @@ Booth demo。鏈是 **Arbitrum Sepolia（chainId 421614）**。測試幣 **pUSD�
 
 ## 先看什麼
 
-1. 打開 Netlify 上的原型，點 **Log in**，走一遍：Create vault → Deploy → 左下角切到 Sara → Invest → Staff ops 按 **Settle epoch** → Redeem。
+1. 打開 Netlify 上的原型，點 **Log in**，走一遍：Create vault → Deploy → 左下角切到 Sara → 在 **Earn** 選 vault → Invest（簽名後立即成交）→ Redeem。Staff ops 的 **Settle epoch** 只用來推進 NAV。
 2. 左側 **Activity** 會列出每一步對應的合約事件，名稱和參數跟 `CONTRACT_SPEC.md` 一致。
 3. 程式碼在 `prototype/index.html`。所有鏈上動作都經過 `const chain = { ... }`（搜尋 `chain adapter`）。把每個函數的函式體換成 `viem` 的 `writeContract` / `readContract`，UI 不用改。
 
-狀態目前存在瀏覽器 `localStorage`（key `thesisvault_proto_v2`），每個人看到的是自己的資料。接上合約後，餘額、份額、請求狀態改從鏈上讀。
+狀態目前存在瀏覽器 `localStorage`（key `thesisvault_proto_v4`），每個人看到的是自己的資料。接上合約後，餘額、份額、請求狀態改從鏈上讀。
 
 ## 前端會呼叫的函數
 
@@ -18,24 +18,26 @@ Booth demo。鏈是 **Arbitrum Sepolia（chainId 421614）**。測試幣 **pUSD�
 | `createVault` | `VaultFactory.createVault` | 部署 vault，狀態 `Seeding` |
 | `approve` | `PlatformUSD.approve` | seed / 申購前授權 |
 | `seed` | `ThemeVault.seed` | 經理人入金，NAV 固定 1.00，`Seeding → Live`，立即 mint shares |
-| `requestDeposit` | `ThemeVault.requestDeposit` | pUSD 進入 vault，**不計入 NAV**，進當前 epoch |
-| `cancelDeposit` | `ThemeVault.cancelDeposit` | 只允許尚未 `closeEpoch` 的請求 |
-| `requestRedeem` | `ThemeVault.requestRedeem` | 鎖定 shares，進當前 epoch |
+| `requestDeposit` | `ThemeVault.requestDeposit` | 用戶簽名，pUSD 進入 vault |
+| `requestRedeem` | `ThemeVault.requestRedeem` | 用戶簽名，鎖定 shares |
+| `processNow` | keeper 呼叫 `ThemeVault.settleRequest(id)` | 用最新 NAV 立即成交（見下） |
 | `claimFees` | `ThemeVault.claimFees` | 經理人領自己那份費用 shares |
 
-申購 / 贖回在 UI 上是三態：**Requested → Processing → Settled**。
+申購 / 贖回**簽名後立即處理，不等 epoch**。UI 是三步：**Confirm in wallet → Investing → Invested**（贖回同理），並顯示 Reference ID（tx hash）。
 
-- Requested = 已上鏈、epoch 尚未關閉（可取消申購）
-- Processing = `closeEpoch` 之後、`settleEpoch` 之前
-- Settled = `settleEpoch` 完成。合約請另留 `claimDeposit` / `claimRedeem`；原型把 claim 折進結算，正式前端會在用戶下次互動時自動代 claim
+- Confirm in wallet = 用戶在 Privy 錢包簽 `requestDeposit` / `requestRedeem`
+- Investing = 交易上鏈後，keeper 監聽 `DepositRequested` / `RedeemRequested`，馬上用 oracle 最新 NAV 呼叫 `settleRequest(id)`（`OPERATOR`）
+- Invested = `settleRequest` 完成：mint shares 或付出 pUSD，claim 一併完成
+
+目標是簽名到成交幾秒內。NAV 過期（`NavStale`）時 `settleRequest` 應 revert，keeper 重試；前端停在 Investing。鏈下的股票買賣仍按淨額在下個交易時段執行，用 vault 的 5% 現金緩衝承接即時贖回。
 
 ## 結算不在前端
 
-Staff ops 的 **Settle epoch** 對應一條後端操作（`OPERATOR`），順序固定：
+每天收盤（Staff ops 的 **Settle epoch**）是一條後端操作（`OPERATOR`），負責計費和推 NAV：
 
 1. 每個 Live vault：`closeEpoch()`（該 epoch 停收，新請求進下一 epoch）
 2. `NavOracle.pushNav(vault, securitiesValue, holdingsHash, asOf)`
-3. `ThemeVault.settleEpoch(epoch)`（讀 oracle，按 NAV mint shares / 付出 pUSD）
+3. `ThemeVault.settleEpoch(epoch)`（計提管理費、更新 high-water mark；萬一有未處理的請求也在這裡補結）
 
 同一 epoch 的申購與贖回先內部對沖，只有淨額需要鏈下買賣。Demo 可以不接券商：`securitiesValue` 用腳本按持倉權重推一個價格即可，但 **push 的是證券市值，NAV 由合約算**。
 
@@ -80,7 +82,7 @@ Privy dashboard 要設定：
 2. `/faucet/voucher` 以 `userId` 去重後簽 `FaucetVoucher`。
 3. Gas：嵌入式錢包剛建立時沒有 Arbitrum Sepolia ETH。faucet 同時打一點測試 ETH 最簡單；或用 Privy smart wallet + paymaster。
 
-Privy SDK 已打包成 `prototype/privy.bundle.js`，`index.html` 不用 build。要改登入設定就改 `build/entry.js`，再在 `build/` 裡跑 `npm install && npm run build`。這頁由 `docs/BACKEND.md` 產生，改完跑 `npm run docs`。
+Privy SDK 已打包成 `prototype/privy.bundle.js`，`index.html` 不用 build。要改登入設定就改 `prototype/privy-src/entry.js`，再在 `privy-src` 裡跑 `npm install && npm run build`。
 
 ## 部署時前端要拿到的
 

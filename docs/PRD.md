@@ -7,8 +7,7 @@
 | 讀者 | UI/UX 設計師、前端、後端、合約工程師 |
 | 配套文件 | [`CONTRACT_SPEC.md`](./CONTRACT_SPEC.md)（鏈上結構與合約介面） |
 | 測試網 | Arbitrum Sepolia（理由見 CONTRACT_SPEC §1） |
-| 鏈下法律架構 | 傘型 SPV + 隔離單元（segregated cell）：每個 vault 對應一個隔離單元，由該單元持有真實股票（見 §1.5） |
-| 開發原則 | **技術 demo 優先**：先打通「設計 → 部署 → 申購 → 結算 → 贖回」技術閉環；KYC、投資人分級、認購條款、人工覆核等合規功能延後補全（見 §10） |
+| 鏈下法律架構 | SPV 發行 AMC（Actively Managed Certificate），每個 vault 對應一個 AMC 系列（見 §1.5） |
 | 行情數據 | Algogene、IBKR、Webull Securities（分工見 §9） |
 
 ---
@@ -38,33 +37,34 @@
 | 添加流動性 | **Seed（首發認購）** | ERC-4626 vault 按 NAV 申購，不需要 AMM 池 |
 | 保證、穩賺 | 不出現 | 合規 |
 | 回測收益 | **Hypothetical backtest（假設性回測）** | 必須附偏差聲明 |
-| LP token、Shares | 介面上叫 **Vault Units**，ticker 由經理人設定（如 `qSEC`）；法律上代表該 vault 對應 SPV 的權益份額 | 對基金經理更直觀；合約內部仍沿用 ERC-4626 的 `shares` 命名 |
-| 基金、Fund | **Vault**（產品）/ **SPV**（法律） | 架構是 SPV 持有股票，不是註冊基金 |
+| LP token、Shares | 介面上叫 **Vault Units**，ticker 由經理人設定（如 `qSEC`）；法律文件中稱為 AMC certificates | AMC 是票據（債務工具），投資人持有的不是股份；合約內部仍沿用 ERC-4626 的 `shares` 命名 |
+| 基金、Fund | **Vault**（產品）/ **AMC series**（法律） | 架構是 SPV 發行的證書，不是基金 |
 
-### 1.5 鏈下法律架構：SPV 模式
+### 1.5 鏈下法律架構：SPV + AMC
 
 ```mermaid
 flowchart LR
   INV["投資人<br/>持有 Vault Units（鏈上）"] -->|"pUSD 申購"| V["ThemeVault<br/>（鏈上記賬）"]
-  V -->|"1 unit = 隔離單元的 1 份權益"| SPV["傘型 SPV<br/>每個 vault 一個隔離單元"]
-  M["基金經理<br/>（Investment Manager / Advisor）"] -->|"投資指令（按 methodology）"| SPV
+  V -->|"1 unit = 1 張 AMC 證書"| SPV["發行 SPV<br/>每個 vault 一個獨立 series / compartment"]
+  M["基金經理<br/>（Portfolio Manager / Advisor）"] -->|"投資指令（按 methodology）"| SPV
   SPV -->|"券商帳戶"| BRK["券商<br/>（如 IBKR / Webull）"]
   BRK --> STK["真實股票組合"]
-  ADM["SPV 管理人（Administrator）<br/>計算 NAV、處理申購贖回"] -->|"NAV"| V
+  CA["Calculation Agent<br/>計算 NAV"] -->|"NAV"| V
+  PA["Paying Agent<br/>處理申購贖回款項"] --- V
 ```
 
 **對產品設計的影響**：
 
 | 項目 | 影響 |
 |---|---|
-| 投資人持有的是什麼 | SPV 的權益份額，SPV 持有真實股票；回報按 SPV 的 NAV 計算。不是股票本身，也不是註冊基金份額 |
-| 每個 vault 獨立 | 每個 vault = 傘型 SPV 下的一個隔離單元，資產與負債隔離，一個 vault 出事不影響其他 vault；開新單元比設立新 SPV 快且便宜，配合「5 分鐘發行」 |
-| 新增文件 | 每個 vault 要有 **認購條款（Subscription Terms）**：SPV 與隔離單元編號、投資目標與組合規則、費用、申購贖回頻率、投資人資格、風險 |
-| 風險披露 | 市場風險、SPV 營運風險、券商 / 託管風險、流動性與結算時差 |
-| 投資人資格 | 私人 SPV 一般只向專業 / 合資格投資人發售。測試網全部開放，但正式環境的 vault 預設 `Professional`，UI 需預留資格驗證流程 |
-| 經理人角色 | 法律上是 SPV 的 Investment Manager 或 Advisor，可能需要持牌或由持牌機構代管（待律師確認） |
-| 結算節奏 | SPV 按 NAV 定期接受認購 / 贖回，與鏈上 epoch 結算模型吻合 |
-| 「5 分鐘」的真實含義 | 5 分鐘完成設計與測試網部署；正式環境需在傘型 SPV 下開立隔離單元、開立券商子帳戶、簽署認購條款，屬平台營運流程（UI 顯示為「Pending cell setup」狀態） |
+| 投資人持有的是什麼 | SPV 發行的證書（債務工具），回報追蹤組合表現；不是基金份額，也不是股票本身 |
+| 每個 vault 獨立 | 正式環境中每個 vault = SPV 的一個獨立 series（有自己的 ISIN、條款書、資產隔離），一個 vault 出事不影響其他 vault |
+| 新增文件 | 每個 vault 要有 **Term Sheet（條款書）**：發行人、series 編號、底層組合規則、費用、申購贖回頻率、風險 |
+| 風險披露 | 除市場風險外，需披露**發行人信用風險**（SPV）、券商 / 託管風險 |
+| 投資人資格 | AMC 通常只向專業 / 合資格投資人發售。測試網全部開放，但正式環境的 vault 預設 `Professional`，UI 需預留資格驗證流程 |
+| 經理人角色 | 法律上是 AMC 的 Portfolio Manager 或 Advisor，可能需要持牌或由持牌機構代管（待律師確認） |
+| 結算節奏 | AMC 一般按 NAV 定期發行 / 贖回，與鏈上 epoch 結算模型吻合 |
+| 「5 分鐘」的真實含義 | 5 分鐘完成設計與測試網部署；正式環境需開立 SPV series、簽署條款書、取得 ISIN，屬平台營運流程（UI 顯示為「Pending series issuance」狀態） |
 
 ---
 
@@ -126,7 +126,7 @@ flowchart LR
 1. 手機掃 Manager 分享的 QR → 落地到 S10 Vault 頁面（未登入也可瀏覽）。
 2. 點「Invest」→ email 登入 → 自動領 1000 pUSD。
 3. 輸入金額 → 簽名 → 看到 `Pending` 狀態與預計結算時間。
-4. 工作人員快進結算（或自動 epoch）→ 狀態變 `Settled`，持倉顯示 units 與 NAV。
+4. 工作人員快進結算（或自動 epoch）→ 狀態變 `Settled`，持倉顯示 shares 與 NAV。
 5. 可在 S11 Portfolio 申請贖回。
 
 ### 4.3 Staff Admin 旅程
@@ -220,12 +220,12 @@ flowchart LR
 - **發行設定**：
   - Vault 名稱、Ticker（3–6 個大寫字母，即時檢查唯一性）、一段描述（預填 thesis）。
   - 管理費（0–2.5%，預設 1.0%）、表現費（0–25%，預設 15%，附「高水位」說明 tooltip）。
-  - 投資人資格（MVP 只顯示，預設 Open on testnet；選項：Professional / Qualified / Open；附說明「正式發行的 SPV 一般僅限專業投資人」）。
+  - 投資人資格（MVP 只顯示，預設 Open on testnet；選項：Professional / Qualified / Open；附說明「正式發行的 AMC 一般僅限專業投資人」）。
   - Timelock 時長（說明：修改成份或費率前，投資人有時間離場；測試網預設 60 秒）。
   - Seed 金額（最低 100 pUSD）。
 - **經理人收入計算器**：AUM 滑桿（$1M–$500M）＋ 假設年收益 → 顯示經理人年收入、平台分成。基金經理最在意的畫面，需設計得醒目。
 - **Factsheet 預覽**：一頁式，可下載 PDF（P1：同時發送到 email）。
-- **認購條款預覽**（P1）：由系統按設定自動生成的認購條款草稿，標示「Indicative — 測試網示範，非正式發行文件」。欄位：隔離單元編號（測試網顯示 `TESTNET-CELL-xxx`）、投資目標與組合規則、費用、申購贖回頻率與截止時間、投資人資格、主要風險。
+- **Term Sheet 預覽**（P1）：由系統按設定自動生成的 AMC 條款書草稿，標示「Indicative — 測試網示範，非正式發行文件」。欄位：發行人（SPV 名稱 + series 編號，測試網顯示 `TESTNET-SERIES-xxx`）、底層組合規則、費用、申購贖回頻率與截止時間、投資人資格、主要風險。
 - **底部兩個主按鈕**：「保存草稿並追蹤表現」/「部署到測試網」。
 
 ### S09 部署
@@ -240,16 +240,16 @@ flowchart LR
 - **圖表**：NAV 走勢（Live 以後）；草稿則顯示 Paper Tracking 曲線。
 - **持股**：Treemap + 表格、最近一次成份變更、**待生效變更（timelock 倒計時）**。
 - **Thesis 與 Methodology**：thesis 文字、方法論摘要、可下載 methodology PDF。
-- **產品結構**：「持有實體：[傘型 SPV 名稱] Cell [編號]」、認購條款下載、風險披露（市場風險、SPV 營運風險、券商 / 託管風險、流動性與結算時差）。
+- **產品結構**：「Issuer：[SPV 名稱] Series [編號]」、Term Sheet 下載、風險披露（市場風險、發行人信用風險、券商 / 託管風險、流動性與結算時差）。
 - **申購 / 贖回面板**：
-  - 金額輸入、預計獲得 units（按最新 NAV 估算，標示「最終以結算 NAV 為準」）。
+  - 金額輸入、預計獲得 shares（按最新 NAV 估算，標示「最終以結算 NAV 為準」）。
   - 提交後顯示請求狀態：`Pending（等待下一個結算窗口）` → `Claimable` → `Settled`。
   - 結算窗口說明：「真實環境中，申購在下一個美股收市後以收市 NAV 成交（T+1）。測試網中由展位工作人員觸發結算。」
 - **分享**：QR、複製連結。
 
 ### S11 我的 Portfolio（Investor）
-- pUSD 餘額、各 vault 持倉（units、市值、損益）、待處理請求列表（可取消尚未結算的申購）。
-- 贖回入口：輸入 units → 顯示 `Pending` → 結算後 pUSD 返回。
+- pUSD 餘額、各 vault 持倉（shares、市值、損益）、待處理請求列表（可取消尚未結算的申購）。
+- 贖回入口：輸入 shares → 顯示 `Pending` → 結算後 pUSD 返回。
 
 ### S12 經理人 Dashboard
 - 我的 vault 列表；每個 vault：AUM、投資人數、本期累計管理費 / 表現費（可 claim）、NAV 走勢。
@@ -398,12 +398,10 @@ Admin 後台可按分數排序導出。
 
 ## 10. 範圍與優先級
 
-> **技術 demo 優先**：P0 只保留不影響技術閉環的合規元素——規則引擎檢查（屬產品功能）、免責文案、郵件同意勾選。投資人資格設定、認購條款、KYC、人工覆核全部歸入 P1/P2，合約介面已預留（`ComplianceRegistry` 預設全部放行）。
-
 | 優先級 | 功能 |
 |---|---|
 | **P0** | S01 登入領幣、S02、S03（4 個預設主題）、S04、S05、S06、S07（回測 + 數據卡 + 分佈）、S08、S09、S10、S11、S13、S14；E1、E2、E3、E7；Paper Tracking |
-| **P1** | 投資人資格設定 UI、認購條款預覽、自訂主題（即時 LLM）、重疊度分析、容量分析、Factsheet 寄送、S12 再平衡 + timelock、E4–E6、主題要聞 |
+| **P1** | 自訂主題（即時 LLM）、重疊度分析、容量分析、Factsheet 寄送、S12 再平衡 + timelock、E4–E6、主題要聞 |
 | **P2** | AMM 二級市場、真實 KYC 與投資人分級、真實券商 / 信託對接、阿拉伯文、E8 |
 
 ---
@@ -414,9 +412,9 @@ Admin 後台可按分數排序導出。
 2. 平台費分成比例（建議：管理費的 25%、表現費的 20% 歸平台；見 CONTRACT_SPEC §6）。
 3. Benchmark 選擇：每個主題配一個同主題現有 ETF，還是統一用 QQQ / ACWI。
 4. 郵件服務商（Resend / Postmark / Customer.io）與寄件網域。
-5. 傘型 SPV 註冊地（如 ADGM、Jersey、Cayman 等），影響認購條款範本與投資人資格文案。
-6. 基金經理作為 SPV 的 Investment Manager 是否需要持牌，或由平台持牌實體代為管理（影響 Manager 註冊流程是否需加入資格審核）。
+5. SPV 註冊地（如 ADGM、Jersey、Luxembourg、Cayman 等）及 series / compartment 結構，影響 Term Sheet 範本與投資人資格文案。
+6. 基金經理作為 AMC Portfolio Manager 是否需要持牌，或由平台持牌實體代為管理（影響 Manager 註冊流程是否需加入資格審核）。
 7. 三家行情供應商的再分發授權範圍（見 §9.1）。
 8. 正式環境的執行券商是否就是 IBKR / Webull（若是，NAV 對帳流程可大幅簡化）。
 
-**已決定**：法律架構為傘型 SPV + 隔離單元（暫不採用 AMC）；技術 demo 優先，合規延後；行情數據來自 Algogene、IBKR、Webull Securities。
+**已決定**：法律架構為 SPV + AMC；行情數據來自 Algogene、IBKR、Webull Securities。

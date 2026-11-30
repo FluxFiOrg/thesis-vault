@@ -130,9 +130,8 @@ interface IVaultFactory {
         string  name;              // "AI Security Leaders"
         string  symbol;            // "qSEC"，3–6 大寫字母，全局唯一
         address manager;
-        uint8   productType;       // 0 = ETF-style（perfFeeBps 必須為 0），1 = HF/PE（之後開放）
         uint16  mgmtFeeBps;        // 0–250
-        uint16  perfFeeBps;        // 0–2500；ETF-style 必須為 0
+        uint16  perfFeeBps;        // 0–2500
         uint8   minInvestorTier;   // ComplianceRegistry.Tier
         uint32  timelockSeconds;   // 測試網 60，正式 ≥ 172800
         uint256 minSeedAssets;     // ≥ 100e6
@@ -283,7 +282,7 @@ interface IThemeVault is IERC20Metadata {
     function proposeComposition(bytes32 hash, string calldata uri, ApprovalVoucher calldata v, bytes calldata sig) external;
     function acceptComposition() external;                                   // 任何人可在 validAt 後執行
     function revokeComposition() external;                                   // manager 或 GUARDIAN
-    function proposeFees(uint16 mgmtFeeBps, uint16 perfFeeBps) external;     // 降費即時生效，加費需 timelock；ETF-style 的 perfFeeBps 只能是 0
+    function proposeFees(uint16 mgmtFeeBps, uint16 perfFeeBps) external;     // 降費即時生效，加費需 timelock
     function acceptFees() external;
     function claimFees() external;                                           // manager 與平台各自 claim
     function startWindDown() external;
@@ -299,6 +298,7 @@ interface IThemeVault is IERC20Metadata {
     // ---------- Operator / Guardian ----------
     function closeEpoch() external;                                          // OPERATOR
     function settleEpoch(uint256 epoch) external;                            // OPERATOR，讀 NavOracle
+    function settleRequest(uint256 requestId) external;                      // OPERATOR，簽名後立即用最新 NAV 成交單筆請求（demo 預設流程）
     function withdrawForInvestment(uint256 assets) external;                 // OPERATOR，pUSD 轉到託管地址
     function returnFromInvestment(uint256 assets) external;                  // OPERATOR，賣出後轉回
     function pause() external;                                               // GUARDIAN
@@ -421,7 +421,7 @@ interface IComplianceRegistry {
 | 現金緩衝目標 | 5% | 5–10% |
 | Seed 鎖定期 | 0 | 90 天 |
 | 管理費上限 | 2.5% | 2.5% |
-| 表現費上限 | ETF-style 0%；HF/PE 25% | ETF-style 0%；HF/PE 25% |
+| 表現費上限 | 25% | 25% |
 | 表現費結晶週期 | 每次 settle（方便演示） | 每季 |
 
 ---
@@ -437,7 +437,7 @@ feeShares = totalSupply × r / (1 − r)
 
 在每次 `settleEpoch`、`claimFees` 前先調用內部 `_accrueFees()`。
 
-### 6.2 表現費（vault 層級高水位，僅 HF/PE 類產品；ETF-style 不收）
+### 6.2 表現費（vault 層級高水位）
 
 ```
 若 navPerShare（扣管理費後）> highWaterMark：
