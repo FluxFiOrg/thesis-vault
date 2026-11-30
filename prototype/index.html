@@ -544,8 +544,11 @@ function tickerOpts(r,i){const used=new Set(S.draft.rows.filter((x,k)=>k!==i&&x.
   return Object.values(THEMES).map(th=>{const ts=Object.keys(TK).filter(t=>TK[t].p.mk===r.mk&&TK[t].p.theme===th.id).sort((a,b)=>TK[a].p.name.localeCompare(TK[b].p.name));
     return ts.length?`<optgroup label="${th.name}">${ts.map(t=>`<option value="${t}" ${t===r.t?'selected':''} ${used.has(t)?'disabled':''}>${mkLabel(t)}</option>`).join('')}</optgroup>`:''}).join('')}
 const wOK=()=>Math.abs(rowsTotal()-100)<0.06;
-function totalHtml(){const t=rowsTotal(),ok=wOK();
+function totalHtml(){const t=S.draft.src==='manual'?rowsTotal():tplTotal(),ok=Math.abs(t-100)<0.06;
   return `<span class="mu">Total weight</span><span><b class="${ok?'':'wa'}">${fmt(t,1)}%</b> <span class="mu" style="font-size:12px">${ok?'':t<100?fmt(100-t,1)+'% left':fmt(t-100,1)+'% over'}</span></span>`}
+function weightBar(){return `<div class="total" id="rowTot" style="margin-top:12px">${totalHtml()}</div>
+   <div class="row" style="gap:6px;margin-top:10px"><button class="btn ghost sm" data-act="${S.draft.src==='manual'?'rowsEq':'holdEq'}">Equal weight</button><button class="btn ghost sm" data-act="${S.draft.src==='manual'?'rowsNorm':'normalize'}">Scale to 100%</button><span class="grow"></span>
+   <button class="btn pri" id="readyBtn" data-act="wbReady" ${stepOK()?'':'disabled'}>Ready, check rules →</button></div>`}
 const stepHead=(n,label,done)=>`<div class="sth"><span class="n ${done?'done':''}">${done?'✓':n}</span><h3 style="margin:0">${label}</h3></div>`;
 const lockPanel=(n,label,hint)=>`<div class="lock"><div class="n">${n}</div><div style="color:var(--mu);font-weight:500">${label}</div><div>${hint}</div></div>`;
 const mkLabel=t=>{const p=TK[t].p;return p.mk==='US'?t+' · '+esc(p.name):esc(p.name)+' · '+t};
@@ -564,9 +567,7 @@ function manualTable(){const d=S.draft,hs=d.holdings;
    ${hs.map(h=>`<tr><td class="mono" style="white-space:nowrap"><b>${h.t}</b>${h.mk!=='US'?` <span class="chip" style="font-size:10px;padding:1px 6px">${h.mk}</span>`:''}</td><td class="co"><div>${esc(h.name)}</div><div class="dim" style="font-size:11.5px">${esc(h.seg)} · ${h.rev}% theme revenue</div></td>
      <td class="r"><label class="pct"><button type="button" class="spin" data-act="wstep" data-d="-0.5" tabindex="-1">−</button><input type="number" min="0" max="100" step="0.5" value="${h.w||''}" placeholder="0" data-input="rowW" data-i="${h.ri}"><span>%</span><button type="button" class="spin" data-act="wstep" data-d="0.5" tabindex="-1">+</button></label></td></tr>`).join('')||'<tr><td colspan="3" class="dim">No stocks picked yet.</td></tr>'}
    </tbody></table></div>
-   <div class="total" id="rowTot" style="margin-top:12px">${totalHtml()}</div>
-   <div class="row" style="gap:6px;margin-top:10px"><button class="btn ghost sm" data-act="rowsEq">Equal weight</button><button class="btn ghost sm" data-act="rowsNorm">Scale to 100%</button><span class="grow"></span>
-   <button class="btn pri" id="readyBtn" data-act="wbReady" ${wOK()?'':'disabled'}>Ready, check rules →</button></div>`}
+   ${weightBar()}`}
 const openStep=()=>S.draft.open||S.draft.stage||1;
 const lockBar=(n,label,hint)=>`<div class="sumbar lockbar"><span class="sn off">${n}</span><b style="font-weight:500">${label}</b><span class="dim">${hint}</span></div>`;
 function sumPick(){const rs=S.draft.rows.filter(r=>r.t&&TK[r.t]),by={};rs.forEach(r=>by[r.mk]=(by[r.mk]||0)+1);
@@ -591,14 +592,13 @@ function srcPanel(){const d=S.draft;
    <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="build">Build portfolio →</button></div>`;}
 function tablePanel(){const d=S.draft,hs=d.holdings,cands=Object.keys(TK).filter(t=>!hs.some(h=>h.t===t)).sort();
   const man=d.src==='manual';
-  return `<div class="row sp" style="margin-bottom:10px"><div><h2>Holdings</h2><div class="mu mono" style="font-size:12px">${hs.length} names · ${man?'your portfolio · mostly '+THEMES[d.theme].name:THEMES[d.theme].name+' · '+MIXNAME[d.mixKey]}</div></div>
-   ${man?'':`<div class="row"><button class="btn ghost sm" data-act="normalize">Normalize to 100%</button></div>`}</div>
+  return `<div class="row sp" style="margin-bottom:10px"><div><h2>Holdings</h2><div class="mu mono" style="font-size:12px">${hs.length} names · ${man?'your portfolio · mostly '+THEMES[d.theme].name:THEMES[d.theme].name+' · '+MIXNAME[d.mixKey]}</div></div></div>
    ${d.notice?`<div class="disc" style="margin-bottom:10px">${esc(d.notice)}</div>`:''}
    <div class="card scroll"><table class="t"><thead><tr><th>TICKER</th><th>NAME</th><th>SEGMENT</th><th>TIER</th><th class="r">THEME REV</th><th class="r">ADV $M</th><th class="r">WEIGHT %</th>${man?'':'<th></th>'}</tr></thead><tbody>
    ${hs.map(h=>`<tr style="${h.unknown?'background:#ff4a4a10':''}"><td class="mono"><b>${h.t}</b>${h.mk==='KR'?' <span class="chip" style="font-size:10px;padding:1px 6px">KR</span>':''}</td><td class="${h.unknown?'er':'mu'}">${esc(h.name)}</td><td class="mu">${esc(h.seg)}</td><td>${h.tier==='—'?'—':`<span class="chip ${h.tier==='Pure-play'?'pri':''}">${h.tier}</span>`}</td><td class="r mono">${h.unknown?'—':h.rev+'%'}</td><td class="r mono">${h.unknown?'—':fmt(h.adv,0)}</td>
    ${man?`<td class="r mono">${fmt(h.w,1)}</td>`:`<td class="r"><label class="pct"><button type="button" class="spin" data-act="wstep" data-d="-0.1" tabindex="-1">−</button><input type="number" step="0.1" min="0" max="100" value="${h.w}" data-change="weight" data-t="${h.t}"><span>%</span><button type="button" class="spin" data-act="wstep" data-d="0.1" tabindex="-1">+</button></label></td><td class="r"><button class="btn ghost sm" data-act="rm" data-t="${h.t}" title="Remove">✕</button></td>`}</tr>`).join('')}
    </tbody></table></div>
-   ${man?(hs.length?'':'<div class="dim" style="padding:14px 0">Pick stocks on the left to see the analysis.</div>'):`<div class="row" style="margin-top:10px"><select id="addSel" style="flex:1"><option value="">Add a ticker…</option>${cands.map(t=>`<option value="${t}">${t} · ${esc(TK[t].p.name)}</option>`).join('')}</select><button class="btn ghost sm" data-act="add">Add at 2%</button></div>`}
+   ${man?(hs.length?'':'<div class="dim" style="padding:14px 0">Pick stocks on the left to see the analysis.</div>'):`<div class="row" style="margin-top:10px"><select id="addSel" style="flex:1"><option value="">Add a ticker…</option>${cands.map(t=>`<option value="${t}">${t} · ${esc(TK[t].p.name)}</option>`).join('')}</select><button class="btn ghost sm" data-act="add">Add at 2%</button></div>${weightBar()}`}
    ${d.src==='template'&&d.steps.length?`<details style="margin-top:14px"><summary>Build log: how the rulebook got here</summary>
      ${d.steps.map(([k,n])=>`<div class="kv"><span class="mu">${k}</span><span class="mono">${n}</span></div>`).join('')}
      <div class="mu" style="font-size:12px;margin:8px 0 4px">Excluded and why</div>${d.out.map(o=>`<div class="kv" style="font-size:12px"><span class="mono">${o.t}</span><span class="mu">${esc(o.why)}</span></div>`).join('')||'<div class="dim">None</div>'}
@@ -629,7 +629,7 @@ function sumTplHold(){const hs=S.draft.holdings,top=[...hs].sort((a,b)=>b.w-a.w)
   return `<div class="sumbar"><span class="sn">✓</span><b style="font-weight:500">Holdings</b><span class="mu">${fmt(tplTotal(),1)}% · ${hs.length} names</span><span class="dim sumtk">Top: ${esc(top)}</span><button class="btn sm" data-act="editStep" data-v="2">Edit</button></div>`}
 function templateWB(){const o=openStep();
   return `<div class="wbv">${o===1?`<section class="panel col" id="src">${srcPanel()}</section>`:sumTpl()}
-   ${o===2?`<section class="panel" id="tbl">${tablePanel()}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" id="readyBtn" data-act="wbReady" ${stepOK()?'':'disabled'}>Ready, check rules →</button></div></section>`:o===3?sumTplHold():lockBar(2,'Holdings','Build the template, then review the names and weights.')}
+   ${o===2?`<section class="panel" id="tbl">${tablePanel()}</section>`:o===3?sumTplHold():lockBar(2,'Holdings','Build the template, then review the names and weights.')}
    ${o===3?`<section class="panel anaW" id="ana">${anaPanel()}</section>`:lockBar(3,'Rule check and backtest',o===2?'Press Ready when the weights look right.':'Appears after you review the holdings.')}</div>`}
 let rulePlay=0,ruleGen=0,btPlay=0,btGen=0;
 function playBacktest(){if(!btPlay)return;btPlay=0;const box=$('#btChart');if(!box)return;const gen=++btGen,B=btNow();
@@ -1030,6 +1030,7 @@ const ACT={
   importPaste(){const p=parsePaste(S.draft.paste),ok=p.filter(h=>!h.unknown),bad=p.filter(h=>h.unknown).map(h=>h.t);if(!ok.length)return toast('No known tickers found');
     const sw=ok.reduce((a,h)=>a+h.w,0);S.draft.rows=ok.map(h=>({mk:TK[h.t].p.mk,t:h.t,w:Math.round(h.w/sw*1000)/10}));const fix=Math.round((100-S.draft.rows.reduce((a,r)=>a+r.w,0))*10)/10;if(fix)S.draft.rows[0].w=Math.round((S.draft.rows[0].w+fix)*10)/10;while(S.draft.rows.length<10)S.draft.rows.push(blankRow('US'));S.draft.src='manual';S.draft.stage=2;S.draft.open=2;syncManual();save();vPortfolio();toast(bad.length?`Imported ${ok.length}. Not in dataset: ${bad.join(', ')}`:`Imported ${ok.length} stocks`)},
   normalize(){const h=S.draft.holdings,s=h.reduce((a,x)=>a+x.w,0)||1;h.forEach(x=>x.w=Math.round(x.w/s*1000)/10);const d=Math.round((100-h.reduce((a,x)=>a+x.w,0))*10)/10;if(h.length&&d)h[0].w=Math.round((h[0].w+d)*10)/10;refreshWB()},
+  holdEq(){const h=S.draft.holdings;if(!h.length)return;const e=Math.floor(1000/h.length)/10;h.forEach(x=>x.w=e);h[0].w=Math.round((100-e*(h.length-1))*10)/10;refreshWB()},
   rm(el){S.draft.holdings=S.draft.holdings.filter(h=>h.t!==el.dataset.t);refreshWB()},
   add(){const t=$('#addSel').value;if(!t)return;const d=info(t,S.draft.theme);S.draft.holdings.push({...d,w:2});refreshWB()},
   period(el){S.ui.period=+el.dataset.v;btPlay=1;refreshWB()},
