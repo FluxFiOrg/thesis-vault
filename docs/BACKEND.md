@@ -1,10 +1,10 @@
-# ThesisVault — backend 一頁說明
+# CyphaLab ThesisVault — backend 一頁說明
 
 Booth demo。鏈是 **Arbitrum Sepolia（chainId 421614）**。測試幣 **pUSD，6 位小數**。完整介面在 `docs/CONTRACT_SPEC.md`；這頁只講接上原型的最小範圍。
 
 ## 先看什麼
 
-1. 打開 Netlify 上的原型，點 **Log in**。新用戶餘額是 0，先到 **Deposit** 按 **Simulate deposit** 入金，再走一遍：Create vault → Deploy → 左下角切到 Sara → 在 **Earn** 選 vault → Invest（簽名後立即成交）→ Redeem。Staff ops 的 **Settle epoch** 只用來推進 NAV。
+1. 打開 Netlify 上的原型，點 **Log in**。新用戶餘額是 0，先到 **Deposit** 按 **Simulate deposit** 入金，再走一遍：Vaults under management → Create a new vault（Portfolio → Terms → Launch）→ 左下角切到 Sara → 在 **Earn** 選 vault → Invest（簽名後立即成交）→ Redeem。Staff ops 的 **Settle epoch** 只用來推進 NAV。
 2. 左側 **Activity** 頁：「Your transactions」是用戶看到的交易紀錄；「All chain events」列出每一步對應的合約事件，名稱和參數跟 `CONTRACT_SPEC.md` 一致。
 3. 程式碼在 `prototype/index.html`。所有鏈上動作都經過 `const chain = { ... }`（搜尋 `chain adapter`）。把每個函數的函式體換成 `viem` 的 `writeContract` / `readContract`，UI 不用改。
 
@@ -33,6 +33,30 @@ Booth demo。鏈是 **Arbitrum Sepolia（chainId 421614）**。測試幣 **pUSD�
 
 目標是簽名到成交幾秒內。NAV 過期（`NavStale`）時 `settleRequest` 應 revert，keeper 重試；前端停在 Investing。鏈下的股票買賣仍按淨額在下個交易時段執行，用 vault 的 5% 現金緩衝承接即時贖回。
 
+## 建 vault：Portfolio 步驟
+
+兩種來源，切換按鈕在 Portfolio / Terms / Launch 那一列：
+
+- **Bring your portfolio**：選市場和股票（預設 10 列）→ OK → 設權重 → Ready → 規則檢查與回測
+- **AI template**：選主題、持股數、加權方式、產業鏈比例 → Build portfolio → 調整權重 → Ready → 規則檢查與回測
+
+權重以 **0.1%** 為單位（每按一次 −/+ 只改那一列），總和要等於 100.0%（容差 ±0.05）才能按 Ready。上鏈前建議轉成 bps 整數（0.1% = 10 bps，總和 10000）。
+
+Ready 之後跑這些規則（`rules()`）：
+
+| 規則 | 條件 |
+|---|---|
+| Weights sum to 100% | 總和 100.0% |
+| Single holding ≤ 10% | 單一持股上限 |
+| At least 10 holdings | 至少 10 檔 |
+| Every holding ADV ≥ $5M | 日均成交額 |
+| Market cap ≥ $0.5B | 市值下限 |
+| Segment cap ≤ 40% | 同一細分產業上限 |
+| All tickers in sample dataset | 不認得的代號算不通過 |
+| UCITS-style 5/10/40 | 僅提示，不擋 |
+
+原型裡規則逐條出現、回測先顯示 skeleton 再畫線，這些**只是前端動畫**。數字是在瀏覽器裡即時算好的：用內建的樣本數據集，回測用確定性的模擬價格。正式版要在後端用同一套規則重算一次，通過才簽 `ApprovalVoucher`，不能只信前端結果。回測在 demo 階段可以維持模擬。
+
 ## 充值與提款（參考 NEAR 的 Receive / Send）
 
 用戶錢包一開始是 0，沒有 faucet。
@@ -43,7 +67,7 @@ Booth demo。鏈是 **Arbitrum Sepolia（chainId 421614）**。測試幣 **pUSD�
 
 ## Home 頁的數據
 
-Home 只做摘要：總資產、累計盈虧、歷史資產曲線（橫軸用實際日期，從第一次入金的前一天開始）、資產分佈（Cash / Earn / Vaults under management / Pending）。明細看 Earn、Vaults under management、Activity。
+Home 只做摘要：總資產、累計盈虧、歷史資產曲線（階梯線，橫軸用實際日期，從第一次入金的前一天開始）、資產分佈（Cash / Earn / Vaults under management / Pending）。明細看 Earn、Vaults under management、Activity。
 
 - 總資產 = pUSD 餘額 + Σ（持有 shares × NAV）+ 處理中的申購
 - 累計盈虧 = 總資產 − 淨入金；淨入金 = 充值 − 提款 + 站內收款 − 站內轉出
@@ -99,13 +123,21 @@ Privy dashboard 要設定：
 2. 監聽每個用戶地址收到的 USDC，到帳後代為呼叫 `Cashier.deposit`。
 3. Gas：嵌入式錢包沒有 Arbitrum Sepolia ETH，用 Privy smart wallet + paymaster 代付。
 
-Privy SDK 已打包成 `prototype/privy.bundle.js`，`index.html` 不用 build。要改登入設定就改 `prototype/privy-src/entry.js`，再在 `privy-src` 裡跑 `npm install && npm run build`。
+打包檔都放在 `prototype/`，`index.html` 本身不用 build。原始碼和指令都在 `build/`（先 `npm install`）：
+
+| 產出 | 原始碼 | 指令 |
+|---|---|---|
+| `prototype/privy.bundle.js` | `build/entry.js`（Privy 登入設定） | `npm run build` |
+| `prototype/qr.bundle.js` | `build/qr-entry.js`（Deposit 頁的 QR code） | `npm run qr` |
+| `prototype/backend.html` | `docs/BACKEND.md`（這一頁） | `npm run docs` |
+
+部署到 Netlify 時，整個 `prototype/` 資料夾都要上傳，三個產出檔缺一不可。
 
 ## 部署時前端要拿到的
 
 `PlatformUSD`、`Faucet`、`VaultFactory`、`ThemeVault` implementation、`NavOracle` 的地址與 ABI。`ThemeVault` 用 EIP-1167 clone。
 
-`createVault` 的 `VaultParams` 至少帶：`name`、`symbol`（3–6 大寫、全局唯一）、`manager`、`productType`、`mgmtFeeBps`、`perfFeeBps`、`minSeedAssets`（≥ 100e6）、`cellId`、`termsUri`。成份只上鏈 `compositionHash = keccak256(規範化 JSON)`，JSON 本體放鏈下 URI。
+`createVault` 的 `VaultParams` 至少帶：`name`、`symbol`（3–6 大寫、全局唯一）、`manager`、`productType`、`mgmtFeeBps`、`perfFeeBps`、`minSeedAssets`（≥ 100e6）、`cellId`、`termsUri`。成份只上鏈 `compositionHash = keccak256(規範化 JSON)`，JSON 本體放鏈下 URI。規範化：按 ticker 排序，權重用 bps 整數，例如 `[["CRWD",1020],["OKTA",990],…]`。原型目前按畫面順序算 hash，接合約時要改成這個規則，不然同一組持股會得到不同的 hash。
 
 ## Demo 可以先不做
 
