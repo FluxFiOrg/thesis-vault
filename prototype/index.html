@@ -59,7 +59,7 @@ h1,h2,h3{font-weight:500;margin:0;letter-spacing:-.3px}h1{font-size:24px}h2{font
 .wb.manual{grid-template-columns:330px minmax(0,1fr) 340px}
 @media(max-width:1350px){.wb.manual{grid-template-columns:330px minmax(0,1fr)}}
 .prow{display:grid;grid-template-columns:62px minmax(0,1fr) 76px 26px;gap:6px;align-items:center}.prow select{width:100%;height:34px;padding:4px 6px;font-size:12.5px}
-.prow.pk{grid-template-columns:72px minmax(0,1fr) 26px}.wb.manual .pct{width:92px;margin-left:auto}
+.prow.pk{grid-template-columns:72px minmax(0,1fr) 26px}.wb.manual .pct{width:84px;margin-left:auto}.wtbl td{padding:10px 10px}.wtbl td.co{white-space:normal}
 .lock{border:1px dashed var(--st2);border-radius:14px;padding:28px 18px;text-align:center;color:var(--dim);font-size:13px;line-height:1.6}.lock .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--st2);margin-bottom:8px;color:var(--mu)}
 .sth{display:flex;align-items:center;gap:8px;margin-bottom:2px}.sth .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;flex:none}.sth .n.done{background:transparent;border:1px solid var(--pri);color:var(--bri)}
 .prow.hd{font-size:11.5px;color:var(--dim);margin-bottom:-4px}.pct{display:flex;align-items:center;gap:2px;background:var(--in);border:1px solid var(--st);border-radius:9px;padding:0 8px;height:34px}.pct:focus-within{border-color:var(--pri)}
@@ -94,6 +94,8 @@ input[type=range]{width:100%;accent-color:var(--pri);padding:0;background:none;b
 details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summary{margin-bottom:8px}
 
 /* explore + vault (Near-style) */
+.createrow{display:flex;align-items:center;gap:14px;border:1px dashed var(--st2);border-radius:14px;padding:18px 20px;color:#fff;margin-bottom:8px;transition:border-color .15s,background .15s}
+.createrow:hover{border-color:var(--pri);background:#2973ff0d}.createrow .plus{width:36px;height:36px;border-radius:50%;background:var(--pri);display:grid;place-items:center;font-size:20px;flex:none}
 .h1e{font-size:30px;font-weight:500;margin:4px 0 26px}.sec2{display:flex;align-items:baseline;gap:8px;margin:0 0 12px}.sec2 h2{font-size:19px;font-weight:500}
 .own{color:var(--acc)}
 .flow{border:1px solid var(--st);background:var(--card);border-radius:14px;padding:16px}.flow h3{font-size:15px}
@@ -459,8 +461,8 @@ const avatar=(th,sz=36)=>`<span class="av" style="width:${sz}px;height:${sz}px;b
 const initials=n=>esc(String(n).replace(/\(.*?\)/g,'').replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'?');
 function shell(){
   const r=route(),uid=S.uid,me=S.users[uid],inv=S.vaults.reduce((a,v)=>a+(v.holders[uid]||0)*navOf(v),0),mine=S.vaults.filter(v=>v.manager===uid).length;
-  const L=(k,href,label,extra)=>`<a href="${href}" class="${r.name===k||(k==='earn'&&['vault','explore','me'].includes(r.name))||(k==='create'&&r.name==='manager')?'on':''}">${label}<span>${extra||''}</span></a>`;
-  $('#nav').innerHTML=L('earn','#/earn','Earn',inv>=0.01?'$'+fmt(inv,0):'')+L('create','#/create/portfolio','Create & manage',mine||'')+L('activity','#/activity','Activity',myTx(uid).length||'');
+  const L=(k,href,label,extra)=>`<a href="${href}" class="${r.name===k||(k==='earn'&&['vault','explore','me'].includes(r.name))||(k==='create'&&['manage','manager'].includes(r.name))?'on':''}">${label}<span>${extra||''}</span></a>`;
+  $('#nav').innerHTML=L('earn','#/earn','Earn',inv>=0.01?'$'+fmt(inv,0):'')+L('create','#/manage','Create & manage',mine||'')+L('activity','#/activity','Activity',myTx(uid).length||'');
   $('#nav2').innerHTML=L('staff','#/staff','Staff ops','')+`<a href="backend.html" target="_blank">Developer notes<span>↗</span></a>`;
   $('#bal').textContent='$'+fmt(userValue(uid))+' ';
   $('#authmode').textContent=AUTH.on?'Privy login':'demo login';
@@ -502,9 +504,9 @@ function manualPanel(){const d=S.draft,n=d.rows.filter(r=>r.t).length,cnt=k=>Obj
    <div class="note">Sample dataset: ${cnt('US')} US, ${cnt('KR')} Korean and ${cnt('HK')} Hong Kong stocks across four themes. Illustrative figures, not live data.</div>`}
 function manualTable(){const d=S.draft,hs=d.holdings;
   return `<div class="row sp" style="margin-bottom:10px">${stepHead(2,'Set weights',d.stage>2&&wOK())}<span class="mu mono" style="font-size:12px">${hs.length} names · mostly ${THEMES[d.theme].name}</span></div>
-   <div class="card scroll"><table class="t"><thead><tr><th>TICKER</th><th>NAME</th><th>SEGMENT</th><th class="r">THEME REV</th><th class="r">ADV $M</th><th class="r">WEIGHT</th></tr></thead><tbody>
-   ${hs.map(h=>`<tr><td class="mono"><b>${h.t}</b>${h.mk!=='US'?` <span class="chip" style="font-size:10px;padding:1px 6px">${h.mk}</span>`:''}</td><td class="mu">${esc(h.name)}</td><td class="mu">${esc(h.seg)}</td><td class="r mono">${h.rev}%</td><td class="r mono">${fmt(h.adv,0)}</td>
-     <td class="r"><label class="pct"><input type="number" min="0" max="100" step="0.5" value="${h.w||''}" placeholder="0" data-input="rowW" data-i="${h.ri}"><span>%</span></label></td></tr>`).join('')||'<tr><td colspan="6" class="dim">No stocks picked yet.</td></tr>'}
+   <div class="card scroll"><table class="t wtbl"><thead><tr><th>TICKER</th><th>COMPANY</th><th class="r">WEIGHT</th></tr></thead><tbody>
+   ${hs.map(h=>`<tr><td class="mono" style="white-space:nowrap"><b>${h.t}</b>${h.mk!=='US'?` <span class="chip" style="font-size:10px;padding:1px 6px">${h.mk}</span>`:''}</td><td class="co"><div>${esc(h.name)}</div><div class="dim" style="font-size:11.5px">${esc(h.seg)} · ${h.rev}% theme revenue</div></td>
+     <td class="r"><label class="pct"><input type="number" min="0" max="100" step="0.5" value="${h.w||''}" placeholder="0" data-input="rowW" data-i="${h.ri}"><span>%</span></label></td></tr>`).join('')||'<tr><td colspan="3" class="dim">No stocks picked yet.</td></tr>'}
    </tbody></table></div>
    <div class="total" id="rowTot" style="margin-top:12px">${totalHtml()}</div>
    <div class="row" style="gap:6px;margin-top:10px"><button class="btn ghost sm" data-act="rowsEq">Equal weight</button><button class="btn ghost sm" data-act="rowsNorm">Scale to 100%</button><span class="grow"></span>
@@ -547,11 +549,11 @@ function anaPanel(){const d=S.draft,A=analyze(d.holdings),y=S.ui.period,sl=A.pr.
    <div class="kv"><span class="mu">Effective number of names</span><span class="mono">${fmt(A.effN,1)}</span></div>
    <div class="kv"><span class="mu">Capacity (no position &gt; 20% of ADV)</span><span class="mono">$${fmt(A.cap,0)}M</span></div>
    <div class="disc" style="margin-top:12px">Synthetic data. Today's constituents projected backwards: survivorship and look-ahead bias apply. Not indicative of future results.</div>`}
-function footPanel(){const d=S.draft;if(d.src==='manual'&&d.stage<3)return `<span class="mu">Step ${d.stage} of 3: ${d.stage===1?'pick your stocks':'set weights'}</span><div class="row"><a class="btn ghost" href="#/earn">Cancel</a><button class="btn pri" disabled>Continue to terms →</button></div>`;
+function footPanel(){const d=S.draft;if(d.src==='manual'&&d.stage<3)return `<span class="mu">Step ${d.stage} of 3: ${d.stage===1?'pick your stocks':'set weights'}</span><div class="row"><a class="btn ghost" href="#/manage">Cancel</a><button class="btn pri" disabled>Continue to terms →</button></div>`;
   const R=rules(d.holdings),fails=R.filter(x=>!x.ok&&!x.soft).length;
-  return `<span class="${fails?'er':'ok'}">${fails?`${fails} rule${fails>1?'s':''} failing. Fix to continue.`:'All hard rules passing'}</span><div class="row"><a class="btn ghost" href="#/earn">Cancel</a><button class="btn pri" data-act="toTerms" ${fails?'disabled':''}>Continue to terms →</button></div>`}
+  return `<span class="${fails?'er':'ok'}">${fails?`${fails} rule${fails>1?'s':''} failing. Fix to continue.`:'All hard rules passing'}</span><div class="row"><a class="btn ghost" href="#/manage">Cancel</a><button class="btn pri" data-act="toTerms" ${fails?'disabled':''}>Continue to terms →</button></div>`}
 function vPortfolio(){if(S.deploy&&S.deploy.done)S.terms=null;S.deploy=null;
-  $('#view').innerHTML=`${myVaults()}${stepper('portfolio')}<div class="wb ${S.draft.src==='manual'?'manual':''}"><section class="panel col" id="src">${srcPanel()}</section><section class="panel" id="tbl">${midPanel()}</section><section class="panel ana" id="ana">${rightPanel()}</section></div><div class="foot" id="foot">${footPanel()}</div>`}
+  $('#view').innerHTML=`${myVaults(true)}${stepper('portfolio')}<div class="wb ${S.draft.src==='manual'?'manual':''}"><section class="panel col" id="src">${srcPanel()}</section><section class="panel" id="tbl">${midPanel()}</section><section class="panel ana" id="ana">${rightPanel()}</section></div><div class="foot" id="foot">${footPanel()}</div>`}
 function refreshWB(){if(!$('#tbl'))return;if(S.draft.src==='manual')syncManual();$('#tbl').innerHTML=midPanel();$('#ana').innerHTML=rightPanel();$('#foot').innerHTML=footPanel();save()}
 function onWeight(){syncManual();$('#rowTot').innerHTML=totalHtml();const b=$('#readyBtn');if(b)b.disabled=!wOK();if(S.draft.stage>2){$('#ana').innerHTML=rightPanel();$('#foot').innerHTML=footPanel()}save()}
 
@@ -573,7 +575,7 @@ function calcPanel(){const T=S.terms,aumv=Math.pow(10,6+T.aumT/100*2.7),m=aumv*T
    <div class="kv" style="margin-top:8px"><span class="mu">Break-even AUM on management fee alone</span><span class="mono">${M(be)}</span></div>
    <div class="mu" style="font-size:11px;margin-top:6px">Split from spec: management fee 75/25 (manager/platform). ETF-style vaults have no performance fee; hedge fund / PE products will add one later (80/20 split).</div>`}
 function vTerms(){if(!S.draft.holdings.length){location.hash='#/create/portfolio';return}initTerms();const T=S.terms,err=termsErr();
-  $('#view').innerHTML=`${stepper('terms')}<div class="two"><div class="col">
+  $('#view').innerHTML=`${myVaults(true)}${stepper('terms')}<div class="two"><div class="col">
    <section class="panel col"><h2>Vault terms</h2>
     <div class="row"><div class="field grow"><label>Vault name</label><input type="text" value="${esc(T.name)}" data-input="tname"></div><div class="field" style="width:130px"><label>Ticker</label><input type="text" class="mono" value="${esc(T.symbol)}" data-input="tsym" maxlength="6"></div></div>
     <div class="field"><label>Product type</label><select data-change="ptype" style="width:100%"><option value="etf" selected>ETF-style vault · management fee only</option><option value="hf" disabled>Hedge fund / PE style · performance fee (coming later)</option></select></div>
@@ -608,7 +610,7 @@ function vLaunch(){
   if(!S.terms||termsErr()&&!S.deploy){location.hash='#/create/terms';return}
   if(!S.deploy){startDeploy();return}
   const T=S.terms,D=S.deploy,v=D.vid?vaultById(D.vid):null;
-  $('#view').innerHTML=`${stepper('launch')}<div class="row" style="align-items:flex-start;gap:24px;flex-wrap:wrap">
+  $('#view').innerHTML=`${myVaults(true)}${stepper('launch')}<div class="row" style="align-items:flex-start;gap:24px;flex-wrap:wrap">
    <section class="panel col" style="width:340px"><div class="row">${avatar(T.theme,40)}<div><b class="mono" style="font-size:18px">${esc(T.symbol)}</b><div class="mu">${esc(T.name)}</div></div></div>
     ${[['Holdings',S.draft.holdings.length],['Management fee',fmt(T.mgmt,2)+'%'],['Product type','ETF-style'],['Performance fee',T.product==='etf'||!T.perf?'None':T.perf+'% over HWM'],['Seed',fmt(T.seed)+' pUSD'],['Holding entity',v?v.cell:'—'],['Network','Arbitrum Sepolia (simulated)']].map(([k,x])=>`<div class="kv"><span class="mu">${k}</span><span class="mono">${x}</span></div>`).join('')}</section>
    <section style="flex:1;min-width:320px;max-width:560px">${D.done?`<span class="chip ok">● Live on testnet</span><h1 style="font-size:44px;margin:12px 0">${esc(T.symbol)} is live.</h1>
@@ -704,14 +706,17 @@ VIEW.vault=r=>{const v=vaultById(r.a);if(!v){$('#view').innerHTML='<div class="p
   </div><div class="rt">${vaultSide(v)}</div></div>`;};
 
 /* ---- manager ---- */
-function myVaults(){const uid=S.uid,mine=S.vaults.filter(v=>v.manager===uid);if(!mine.length)return '';
+function myVaults(open){const uid=S.uid,mine=S.vaults.filter(v=>v.manager===uid);
   return `<h1 class="h1e" style="margin-bottom:18px">Create &amp; manage</h1><div class="sec2"><h2>Your vaults</h2><span class="mu" style="font-size:13px">${mine.length}</span></div>
-   <div class="card" style="margin-bottom:30px"><table class="t"><thead><tr><th>Vault</th><th class="r">Return</th><th class="r">AUM</th><th class="r">Investors</th><th class="r">Fee run-rate / yr</th><th class="r">Fees claimable</th><th></th></tr></thead><tbody>
+   ${mine.length?`<div class="card" style="margin-bottom:22px"><table class="t"><thead><tr><th>Vault</th><th class="r">Return</th><th class="r">AUM</th><th class="r">Investors</th><th class="r">Fee run-rate / yr</th><th class="r">Fees claimable</th><th></th></tr></thead><tbody>
    ${mine.map(v=>{const nav=navOf(v),ch=(nav-1)*100,cl=v.fees.mgr*nav;return `<tr><td><a class="vname" href="#/vault/${v.id}">${avatar(v.theme)}<div><b>${esc(v.name)}</b><small>${esc(v.symbol)} · ${v.state}</small></div></a></td>
     <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span></td><td class="r mono">$${fmt(aum(v),0)}</td><td class="r mono">${lps(v)}</td><td class="r mono">${fmt(aum(v)*v.mgmtBps/1e4*0.75,2)} pUSD</td><td class="r mono">${fmt(cl,2)} pUSD</td>
-    <td class="r"><button class="btn sm" data-act="claimFees" data-id="${v.id}" ${cl<0.01?'disabled':''}>Claim</button></td></tr>`}).join('')}</tbody></table></div>
-   <div class="sec2"><h2>Create a new vault</h2></div>`}
-VIEW.manager=()=>{location.replace('#/create/portfolio')};
+    <td class="r"><button class="btn sm" data-act="claimFees" data-id="${v.id}" ${cl<0.01?'disabled':''}>Claim</button></td></tr>`}).join('')}</tbody></table></div>`
+    :`<div class="dim" style="font-size:13px;margin-bottom:22px">You haven't launched a vault with this account yet.</div>`}
+   ${open?`<div class="sec2" style="margin-top:6px"><h2>New vault</h2><a class="mu" href="#/manage" style="margin-left:auto;font-size:13px">Cancel</a></div>`
+    :`<a class="createrow" href="#/create/portfolio"><span class="plus">+</span><span><b style="font-weight:500">Create a new vault</b><div class="mu" style="font-size:12.5px;margin-top:2px">Portfolio → Terms → Launch · about five minutes on testnet</div></span><span class="mu" style="margin-left:auto">→</span></a>`}`}
+VIEW.manage=()=>{$('#view').innerHTML=myVaults(false)};
+VIEW.manager=()=>{location.replace('#/manage')};
 
 /* ---- activity ---- */
 const TXLBL={'Faucet.Claimed':'Received test pUSD','VaultFactory.VaultCreated':'Created vault','Vault.Seeded':'Seeded vault','Vault.FeesClaimed':'Claimed manager fees'};
