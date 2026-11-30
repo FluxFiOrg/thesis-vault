@@ -111,7 +111,10 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{text-align
 table.t td{padding:12px 14px;border-top:1px solid var(--st);white-space:nowrap}table.t td.r,table.t th.r{text-align:right}table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:#ffffff06}
 table.t input[type=number]{width:72px;padding:4px 6px;text-align:right}
 .scroll{overflow:auto;max-height:560px}
-.rule{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--st);font-size:13px}.rule:first-child{border-top:0}.rule em{margin-left:auto;font-style:normal;font-size:12px;color:var(--dim)}
+.rule{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--st);font-size:13px;animation:rulein .28s ease}.rule:first-child{border-top:0}.rule em{margin-left:auto;font-style:normal;font-size:12px;color:var(--dim)}
+.rule .ck{width:16px;flex:none;text-align:center}.rule.wait{color:var(--dim)}
+.rule.wait .ck{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--bri);border-right-color:transparent;animation:tvspin .7s linear infinite}
+@keyframes rulein{from{opacity:0;transform:translateY(5px)}}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{padding:14px 16px}.kpi .v{font-size:20px;margin-top:4px;font-weight:500;font-variant-numeric:tabular-nums}.kpi .l{color:var(--mu);font-size:12px}
 .bar{height:6px;border-radius:3px;background:var(--in2);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--pri)}
 .foot{position:sticky;bottom:0;background:#0a0a0aee;backdrop-filter:blur(8px);border-top:1px solid var(--st);padding:12px 32px;margin:18px -32px -32px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:0 0 16px 16px}
@@ -596,9 +599,10 @@ function tablePanel(){const d=S.draft,hs=d.holdings,cands=Object.keys(TK).filter
      ${d.steps.map(([k,n])=>`<div class="kv"><span class="mu">${k}</span><span class="mono">${n}</span></div>`).join('')}
      <div class="mu" style="font-size:12px;margin:8px 0 4px">Excluded and why</div>${d.out.map(o=>`<div class="kv" style="font-size:12px"><span class="mono">${o.t}</span><span class="mu">${esc(o.why)}</span></div>`).join('')||'<div class="dim">None</div>'}
      <div class="mu" style="font-size:12px;margin-top:8px">Score = 0.6 × theme revenue + 0.25 × liquidity + 0.15 × size. Tiers: pure-play ≥ 50%, enabler 20–50%, adopter &lt; 20%.</div></details>`:''}`}
+const ruleRow=(x,wait)=>`<div class="rule${wait?' wait':''}"><span class="ck ${wait?'':x.ok?'ok':x.soft?'wa':'er'}">${wait?'':x.ok?'✓':x.soft?'⚠':'✕'}</span><span>${x.k}</span><em>${wait?'checking…':x.v}</em></div>`;
+const ruleNote=R=>R.find(x=>x.soft&&!x.ok)?'<div class="note" style="margin-top:6px">5/10/40 can only be met with ≥ 16 holdings (at most 4 names at 10% leaves 60% for names ≤ 5%). Advisory here; does not block launch.</div>':'';
 function anaPanel(){const d=S.draft,A=analyze(d.holdings),y=S.ui.period,sl=A.pr.slice(-52*y),sb=A.br.slice(-52*y),m=metrics(sl),mb=metrics(sb),R=rules(d.holdings);
-  return `<div class="anaA"><h3>Rule check</h3><div style="margin:6px 0 14px">${R.map(x=>`<div class="rule"><span class="${x.ok?'ok':x.soft?'wa':'er'}">${x.ok?'✓':x.soft?'⚠':'✕'}</span><span>${x.k}</span><em>${x.v}</em></div>`).join('')}
-   ${R.find(x=>x.soft&&!x.ok)?`<div class="note" style="margin-top:6px">5/10/40 can only be met with ≥ 16 holdings (at most 4 names at 10% leaves 60% for names ≤ 5%). Advisory here; does not block launch.</div>`:''}</div></div>
+  return `<div class="anaA"><div class="row sp"><h3 style="margin:0">Rule check</h3><span class="mu mono" id="ruleStat" style="font-size:12px">${rulePlay?'':' '}</span></div><div id="rules" style="margin:6px 0 14px">${rulePlay?'':R.map(x=>ruleRow(x)).join('')+ruleNote(R)}</div></div>
    <div class="anaB"><div class="row sp"><h3>Hypothetical backtest</h3><div class="seg" style="width:120px">${[1,3].map(p=>`<button data-act="period" data-v="${p}" class="${y===p?'on':''}">${p}Y</button>`).join('')}</div></div>
    <div style="margin:10px 0 4px">${lineSvg([cum(sl),cum(sb)],['#4DA8FF','#ffffff60'],150)}</div>
    <div class="row mu mono" style="font-size:11px;gap:14px"><span class="bri">— Portfolio $${fmt(m.end,0)}</span><span>— Benchmark $${fmt(mb.end,0)}</span></div>
@@ -617,11 +621,17 @@ function templateWB(){const o=openStep();
   return `<div class="wbv">${o===1?`<section class="panel col" id="src">${srcPanel()}</section>`:sumTpl()}
    ${o===2?`<section class="panel" id="tbl">${tablePanel()}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" id="readyBtn" data-act="wbReady" ${stepOK()?'':'disabled'}>Ready, check rules →</button></div></section>`:o===3?sumTplHold():lockBar(2,'Holdings','Build the template, then review the names and weights.')}
    ${o===3?`<section class="panel anaW" id="ana">${anaPanel()}</section>`:lockBar(3,'Rule check and backtest',o===2?'Press Ready when the weights look right.':'Appears after you review the holdings.')}</div>`}
-function footPanel(){const d=S.draft,o=openStep();if(o<3)return `<span class="mu">Step ${o} of 3: ${d.src==='manual'?(o===1?'pick your stocks':'set weights'):(o===1?'choose a template':'review the holdings')}</span><div class="row"><a class="btn ghost" href="#/manage">Cancel</a><button class="btn pri" disabled>Continue to terms →</button></div>`;
+let rulePlay=0,ruleGen=0;
+function playRules(){if(!rulePlay)return;rulePlay=0;const box=$('#rules');if(!box)return;const R=rules(S.draft.holdings),gen=++ruleGen;box.innerHTML='';let i=0;
+  const show=()=>{if(gen!==ruleGen||!box.isConnected)return;box.insertAdjacentHTML('beforeend',ruleRow(R[i],true));const st=$('#ruleStat');if(st)st.textContent=(i+1)+' / '+R.length;const row=box.lastElementChild,x=R[i];
+    setTimeout(()=>{if(gen!==ruleGen||!row.isConnected)return;row.classList.remove('wait');const ck=row.querySelector('.ck');ck.className='ck '+(x.ok?'ok':x.soft?'wa':'er');ck.textContent=x.ok?'✓':x.soft?'⚠':'✕';row.querySelector('em').textContent=x.v;i++;
+      if(i<R.length)setTimeout(show,80);else{if(gen!==ruleGen||!box.isConnected)return;box.insertAdjacentHTML('beforeend',ruleNote(R));if(st)st.textContent='';const f=$('#foot');if(f)f.innerHTML=footPanel()}},160)};
+  setTimeout(show,140)}
+function footPanel(){const d=S.draft,o=openStep();if(o<3||rulePlay)return `<span class="mu">${rulePlay?'Checking rules…':`Step ${o} of 3: ${d.src==='manual'?(o===1?'pick your stocks':'set weights'):(o===1?'choose a template':'review the holdings')}`}</span><div class="row"><a class="btn ghost" href="#/manage">Cancel</a><button class="btn pri" disabled>Continue to terms →</button></div>`;
   const R=rules(d.holdings),fails=R.filter(x=>!x.ok&&!x.soft).length;
   return `<span class="${fails?'er':'ok'}">${fails?`${fails} rule${fails>1?'s':''} failing. Fix to continue.`:'All hard rules passing'}</span><div class="row"><a class="btn ghost" href="#/manage">Cancel</a><button class="btn pri" data-act="toTerms" ${fails?'disabled':''}>Continue to terms →</button></div>`}
 function vPortfolio(){if(S.deploy&&S.deploy.done)S.terms=null;S.deploy=null;
-  $('#view').innerHTML=`${myVaults(true)}<div class="row sp" style="align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">${stepper('portfolio','flat')}${srcToggle()}</div>${S.draft.src==='manual'?manualWB():templateWB()}<div class="foot" id="foot">${footPanel()}</div>`}
+  $('#view').innerHTML=`${myVaults(true)}<div class="row sp" style="align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">${stepper('portfolio','flat')}${srcToggle()}</div>${S.draft.src==='manual'?manualWB():templateWB()}<div class="foot" id="foot">${footPanel()}</div>`;playRules()}
 function refreshWB(){if(S.draft.src==='manual')syncManual();save();const y=window.scrollY;vPortfolio();window.scrollTo(0,y)}
 function onWeight(){syncManual();$('#rowTot').innerHTML=totalHtml();const b=$('#readyBtn');if(b)b.disabled=!wOK();$('#foot').innerHTML=footPanel();save()}
 
@@ -987,7 +997,7 @@ const ACT={
   vper(el){S.ui.vper=el.dataset.v;rerenderKeepScroll()},
   src(el){S.draft.src=el.dataset.v;S.draft.open=1;if(el.dataset.v==='manual'){S.draft.rows=S.draft.rows||SAMPLE_ROWS.map(r=>({...r}));syncManual()}else runBuild();save();vPortfolio()},
   wbPick(){S.draft.stage=Math.max(S.draft.stage||1,2);S.draft.open=2;syncManual();save();vPortfolio();const f=$('[data-input=rowW]');f&&f.focus()},
-  wbReady(){if(!stepOK())return toast('Weights must total 100%');S.draft.stage=3;S.draft.open=3;save();vPortfolio()},
+  wbReady(){if(!stepOK())return toast('Weights must total 100%');S.draft.stage=3;S.draft.open=3;rulePlay=1;save();vPortfolio()},
   editStep(el){S.draft.open=+el.dataset.v;save();const y=window.scrollY;vPortfolio();window.scrollTo(0,y)},
   rowAdd(){const r=S.draft.rows;r.push(blankRow(r.length?r[r.length-1].mk:'US'));save();$('#src').innerHTML=srcPanel();const sel=$(`[data-change=rowT][data-i="${r.length-1}"]`);sel&&sel.focus()},
   rowRm(el){const r=S.draft.rows,i=+el.dataset.i;if(r.length>1)r.splice(i,1);else r[0]=blankRow(r[0].mk);$('#src').innerHTML=srcPanel();refreshWB()},
