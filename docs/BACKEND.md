@@ -41,6 +41,14 @@ Booth demo。鏈是 **Arbitrum Sepolia（chainId 421614）**。測試幣 **pUSD�
 - **Withdraw**：選 Token、Network、Recipient（輸入 0x 地址，或從最近用過的地址選），輸入金額，按鈕依序顯示 Select recipient / Enter amount / Not enough pUSD / Withdraw X USDC。Network 選站內時改成 pUSD 轉給另一個用戶（`PlatformUSD.transfer`）。
 - Ethereum、Base、Solana 在選單裡標 Soon，目前只開 Arbitrum。
 
+## Home 頁的數據
+
+Home 顯示總資產、累計盈虧、歷史資產曲線、資產分佈（Cash / Earn / Vaults under management / Pending）、最近交易和持倉。
+
+- 總資產 = pUSD 餘額 + Σ（持有 shares × NAV）+ 處理中的申購
+- 累計盈虧 = 總資產 − 淨入金；淨入金 = 充值 − 提款 + 站內收款 − 站內轉出
+- 歷史曲線：每個 epoch 一個點，記總資產和淨入金。原型存在 `user.hist`；正式版由 indexer 從 `Cashier`、`PlatformUSD.Transfer`、`EpochSettled`（NAV）事件重建，提供 `GET /users/:addr/history?period=1W|1M|All`
+
 ## 結算不在前端
 
 每天收盤（Staff ops 的 **Settle epoch**）是一條後端操作（`OPERATOR`），負責計費和推 NAV：
