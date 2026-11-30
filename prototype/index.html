@@ -32,6 +32,8 @@ code{font-family:var(--code);font-size:11px;background:var(--in);padding:1px 5px
 .stack{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden;background:var(--in);margin:12px 0 6px}.stack i{display:block;height:100%}
 .arow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--st)}.arow:last-child{border-bottom:0}a.arow:hover .grow>div:first-child{color:var(--bri)}
 .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.ticks{position:relative;height:16px;margin-top:8px;font-size:11px}.ticks span{position:absolute;top:0;white-space:nowrap}
+.alloc{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}.acell{border:1px solid var(--st);border-radius:12px;padding:12px 14px}.acell:hover{border-color:var(--st2)}
 .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}@media(max-width:900px){.steps3{grid-template-columns:1fr}}
 .pick{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--st);border-radius:16px;padding:13px 16px;margin-bottom:10px;text-align:left}
 .pick:hover{border-color:var(--st2)}.pick small{display:block;color:var(--mu);font-size:12px;margin-bottom:1px}.pick b{font-weight:500;font-size:15px}.pick .chev{margin-left:auto;color:var(--mu);font-size:16px}
@@ -781,22 +783,25 @@ VIEW.manager=()=>{location.replace('#/manage')};
 
 /* ---- home ---- */
 const HP={'1W':7,'1M':30,All:1e9};
+const epochDate=e=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(S.epoch-e));return d};
 function homeSeries(uid){const h=S.users[uid].hist||[],span=HP[S.ui.hp||'All'];if(!h.length)return null;
   const e0=Math.max(h[0].e,S.epoch-span),vs=[],ns=[];let j=0,last=h[0];
   for(let e=e0;e<=S.epoch;e++){while(j<h.length&&h[j].e<=e)last=h[j++];vs.push(last.v);ns.push(last.n)}
   if(vs.length<2){vs.unshift(vs[0]);ns.unshift(ns[0])}
   return {vs,ns,e0}}
 function homeChart(uid){const s=homeSeries(uid);if(!s)return `<div class="dim" style="height:200px;display:grid;place-items:center">Your asset history appears after your first deposit.</div>`;
-  const ch=s.vs[s.vs.length-1]-s.vs[0]-(s.ns[s.ns.length-1]-s.ns[0]);
-  return `${lineSvg([s.vs,s.ns],['#4DA8FF','#ffffff55'],200)}
-   <div class="row sp mono dim" style="font-size:11px;margin-top:6px"><span>Day ${s.e0}</span><span class="${ch>=0?'ok':'er'}">${ch>=0?'+':'−'}$${fmt(Math.abs(ch))} market change in this period</span><span>Today · Day ${S.epoch}</span></div>`}
-VIEW.home=()=>{const uid=S.uid,u=S.users[uid],tot=userValue(uid),net=u.netIn||0,pnl=tot-net,tx=myTx(uid),hp=S.ui.hp||'All';
+  const ch=s.vs[s.vs.length-1]-s.vs[0]-(s.ns[s.ns.length-1]-s.ns[0]),n=s.vs.length,k=Math.min(n,5),last=s.e0+n-1;
+  const day=(e,y)=>epochDate(e).toLocaleDateString('en-GB',{day:'numeric',month:'short',...(y?{year:'numeric'}:{})});
+  const ticks=[...new Set(Array.from({length:k},(_,i)=>Math.round(i*(n-1)/(k-1))))].map(i=>`<span style="left:${i/(n-1)*100}%;transform:translateX(${i===0?'0':i===n-1?'-100%':'-50%'})">${day(s.e0+i,i===n-1)}</span>`).join('');
+  return `<div class="mono" style="font-size:12px;margin-bottom:8px"><span class="${ch>=0?'ok':'er'}">${ch>=0?'+':'−'}$${fmt(Math.abs(ch))}</span> <span class="mu">market change · ${day(s.e0)} – ${day(last,1)}</span></div>
+   ${lineSvg([s.vs,s.ns],['#4DA8FF','#ffffff55'],200)}<div class="ticks mono dim">${ticks}</div>`}
+VIEW.home=()=>{const uid=S.uid,u=S.users[uid],tot=userValue(uid),net=u.netIn||0,pnl=tot-net,hp=S.ui.hp||'All';
   const held=S.vaults.map(v=>({v,val:(v.holders[uid]||0)*navOf(v)})).filter(x=>x.val>=0.005).sort((a,b)=>b.val-a.val);
   const earn=held.filter(x=>x.v.manager!==uid),own=held.filter(x=>x.v.manager===uid),sum=a=>a.reduce((s,x)=>s+x.val,0);
   const pend=S.reqs.filter(r=>r.uid===uid&&r.type==='deposit'&&(r.status==='Requested'||r.status==='Processing')).reduce((a,r)=>a+r.amount,0);
   const alloc=[['Cash','pUSD ready to invest or withdraw',u.usd,'#ffffff55','#/withdraw'],['Earn',earn.length+' vault'+(earn.length===1?'':'s'),sum(earn),'var(--bri)','#/earn'],
     ['Vaults under management',own.length?'Your seed in '+own.length+' vault'+(own.length===1?'':'s'):'None yet',sum(own),'var(--acc)','#/manage'],...(pend>0.005?[['Pending','Investments being processed',pend,'var(--wa)','#/activity']]:[])];
-  const fresh=tot<0.005&&!tx.length;
+  const fresh=tot<0.005&&!myTx(uid).length;
   $('#view').innerHTML=`<div style="max-width:1000px;margin:0 auto"><h1 class="h1e">Home</h1>
    <section class="panel hero"><div class="row sp" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div><div class="mu">Total balance</div><div class="big mono">$${fmt(tot)}</div>
      ${fresh?`<div class="mu">Deposit USDC on Arbitrum to get started.</div>`:`<div class="mono"><span class="${pnl>=0?'ok':'er'}">${pnl>=0?'+':'−'}$${fmt(Math.abs(pnl))} (${pct(net>0?pnl/net*100:0,2)})</span> <span class="mu">all-time profit · $${fmt(net)} net deposited</span></div>`}</div>
@@ -806,17 +811,9 @@ VIEW.home=()=>{const uid=S.uid,u=S.users[uid],tot=userValue(uid),net=u.netIn||0,
    ${fresh?`<div class="steps3">${[['1','Deposit USDC','Send USDC on Arbitrum to your account address. It arrives as pUSD 1:1.','#/deposit','Deposit','pri'],
      ['2','Invest in a vault','Pick a thematic vault run by a manager. Orders fill instantly at the latest NAV.','#/earn','Browse Earn',''],
      ['3','Or launch your own','Build a portfolio, set your fee and seed it with at least 100 pUSD.','#/create/portfolio','Create a vault','']].map(([n,t,d,h,b,c])=>`<div class="panel col" style="gap:8px"><span class="sn">${n}</span><b style="font-weight:500;font-size:15px">${t}</b><div class="mu grow" style="font-size:12.5px;line-height:1.5">${d}</div><a class="btn ${c}" href="${h}">${b}</a></div>`).join('')}</div>`
-   :`<div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:14px">
-    <section class="panel"><h3>Allocation</h3>
+   :`<section class="panel" style="margin-top:14px"><h3>Allocation</h3>
      <div class="stack">${alloc.map(a=>tot>0&&a[2]>0?`<i style="width:${a[2]/tot*100}%;background:${a[3]}"></i>`:'').join('')}</div>
-     ${alloc.map(([k,sub,val,col,href])=>`<a class="arow" href="${href}"><span class="dot" style="background:${col}"></span><div class="grow"><div>${k}</div><div class="dim" style="font-size:11.5px">${sub}</div></div><div style="text-align:right"><div class="mono">$${fmt(val)}</div><div class="dim mono" style="font-size:11.5px">${fmt(tot>0?val/tot*100:0,1)}%</div></div></a>`).join('')}</section>
-    <section class="panel"><div class="row sp"><h3>Recent activity</h3><a class="bri" href="#/activity" style="font-size:12.5px">View all →</a></div>
-     ${tx.slice(0,6).map(x=>`<div class="arow"><div class="grow" style="min-width:0"><div>${x.type}${x.v?` <span class="mu">· ${esc(x.v.symbol)}</span>`:''}</div><div class="dim" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${when(x.ts)}${x.det?' · '+x.det:''}</div></div><span class="mono ${x.amt[0]==='+'?'ok':''}">${x.amt}</span></div>`).join('')||'<div class="dim" style="padding:20px 0">No transactions yet.</div>'}</section></div>
-   <section class="panel" style="margin-top:14px"><h3>Positions</h3>
-    ${held.length?`<div style="overflow-x:auto"><table class="t" style="margin-top:6px"><thead><tr><th>Vault</th><th class="r">Return</th><th class="r">Units</th><th class="r">Value</th><th class="r">Share</th></tr></thead><tbody>
-     ${held.map(({v,val})=>{const ch=(navOf(v)-1)*100;return `<tr class="click" data-act="open" data-id="${v.id}"><td><div class="vname">${avatar(v.theme)}<div><b>${esc(v.name)}</b><small>${esc(v.symbol)} · ${v.manager===uid?'Vault under management':'Earn'}</small></div></div></td>
-      <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span> <span class="mu">since launch</span></td><td class="r mono">${fmt(v.holders[uid],4)}</td><td class="r mono">$${fmt(val)}</td><td class="r mono mu">${fmt(val/tot*100,1)}%</td></tr>`}).join('')}</tbody></table></div>`
-    :`<div class="dim" style="padding:16px 0">No positions yet. <a class="bri" href="#/earn">Invest in a vault</a> or <a class="bri" href="#/create/portfolio">launch your own</a>.</div>`}</section>`}</div>`};
+     <div class="alloc">${alloc.map(([k,sub,val,col,href])=>`<a class="acell" href="${href}"><div class="row" style="gap:8px"><span class="dot" style="background:${col}"></span><span class="mu">${k}</span></div><div class="mono" style="font-size:19px;margin-top:8px">$${fmt(val)}</div><div class="dim" style="font-size:11.5px;margin-top:2px">${fmt(tot>0?val/tot*100:0,1)}% · ${sub}</div></a>`).join('')}</div></section>`}</div>`};
 
 /* ---- activity ---- */
 const EXPLORER='https://sepolia.arbiscan.io';

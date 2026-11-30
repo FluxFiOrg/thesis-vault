@@ -43,7 +43,7 @@ Booth demo。鏈是 **Arbitrum Sepolia（chainId 421614）**。測試幣 **pUSD�
 
 ## Home 頁的數據
 
-Home 顯示總資產、累計盈虧、歷史資產曲線、資產分佈（Cash / Earn / Vaults under management / Pending）、最近交易和持倉。
+Home 只做摘要：總資產、累計盈虧、歷史資產曲線（橫軸用實際日期，從第一次入金的前一天開始）、資產分佈（Cash / Earn / Vaults under management / Pending）。明細看 Earn、Vaults under management、Activity。
 
 - 總資產 = pUSD 餘額 + Σ（持有 shares × NAV）+ 處理中的申購
 - 累計盈虧 = 總資產 − 淨入金；淨入金 = 充值 − 提款 + 站內收款 − 站內轉出
