@@ -547,11 +547,9 @@ function manualPanel(){const d=S.draft,n=d.rows.filter(r=>r.t).length,cnt=k=>Obj
    <div class="pkgrid" style="--r:${Math.ceil(d.rows.length/2)+1}">${d.rows.map((r,i)=>`${i===0?'<div class="prow pk hd"><span>Market</span><span>Stock</span><span></span></div>':''}${d.rows.length>1&&i===Math.ceil(d.rows.length/2)?'<div class="prow pk hd hd2"><span>Market</span><span>Stock</span><span></span></div>':''}<div class="prow pk"><select data-change="rowMk" data-i="${i}" title="Market">${Object.keys(MARKETS).map(k=>`<option value="${k}" ${r.mk===k?'selected':''}>${k}</option>`).join('')}</select>
      <select data-change="rowT" data-i="${i}"><option value="">Select a stock…</option>${tickerOpts(r,i)}</select>
      <button class="xbtn" data-act="rowRm" data-i="${i}" title="Remove">✕</button></div>`).join('')}</div>
-   <div class="row" style="gap:6px"><button class="btn ghost sm" data-act="rowAdd">+ Add stock</button><button class="btn ghost sm" data-act="rowsClear">Clear</button><span class="grow"></span>
-    <button class="btn pri" data-act="wbPick" ${n?'':'disabled'}>OK, set weights for ${n} stock${n===1?'':'s'} →</button></div>
+   <div class="row" style="gap:6px"><button class="btn ghost sm" data-act="rowAdd">+ Add stock</button><button class="btn ghost sm" data-act="rowsClear">Clear</button></div>
    <div class="field"><label>Your thesis (optional, used as vault description)</label><textarea style="min-height:60px;font-family:var(--font);font-size:13px" data-input="thesis" placeholder="Why now? What is the catalyst?">${esc(d.thesis)}</textarea></div>
-   <details><summary>Paste a list instead</summary><textarea data-input="paste" spellcheck="false" style="min-height:110px" placeholder="CRWD 10&#10;005930 8&#10;0700 6">${esc(d.paste)}</textarea>
-    <button class="btn ghost sm blk" style="margin-top:8px" data-act="importPaste">Import list</button></details>
+   <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="wbPick" ${n?'':'disabled'}>OK, set weights for ${n} stock${n===1?'':'s'} →</button></div>
    <div class="note">Sample dataset: ${cnt('US')} US, ${cnt('KR')} Korean and ${cnt('HK')} Hong Kong stocks across four themes. Illustrative figures, not live data.</div>`}
 function manualTable(){const d=S.draft,hs=d.holdings;
   return `<div class="row sp" style="margin-bottom:10px">${stepHead(2,'Set weights',false)}<span class="mu mono" style="font-size:12px">${hs.length} names · mostly ${THEMES[d.theme].name}</span></div>
