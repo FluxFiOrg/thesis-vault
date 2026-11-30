@@ -659,7 +659,8 @@ function flowCard(v){const F=S.ui.flow;if(!F||F.vid!==v.id)return '';const dep=F
    ${F.step===2?`<button class="btn blk" style="margin-top:10px" data-act="flowDone">Done</button>`:''}</div>`}
 function vaultSide(v){const uid=S.uid,u=S.users[uid],nav=navOf(v),pos=v.holders[uid]||0,tab=S.ui.tab,F=S.ui.flow,busy=F&&F.step<2;
   const mine=S.reqs.filter(r=>r.vid===v.id&&r.uid===uid).slice(-5).reverse(),inv=tab==='invest';
-  return `${flowCard(v)}<h3 style="margin-bottom:10px">Earn</h3>
+  const inFlow=F&&F.vid===v.id;
+  return `${inFlow?flowCard(v):`<h3 style="margin-bottom:10px">Earn</h3>
    <div class="tabs2"><button data-act="tab" data-v="invest" class="${inv?'on':''}">Invest</button><button data-act="tab" data-v="redeem" class="${!inv?'on':''}">Redeem</button></div>
    ${v.state!=='Live'?`<div class="note">Vault is ${v.state}.</div>`:`
    <div class="amtbox"><div class="row" style="justify-content:center;gap:6px"><input type="number" id="amt" placeholder="0" min="0" data-input="${inv?'est':'estR'}" style="max-width:190px" ${busy?'disabled':''}><span class="mu" style="font-size:20px">${inv?'pUSD':'units'}</span></div>
@@ -668,7 +669,7 @@ function vaultSide(v){const uid=S.uid,u=S.users[uid],nav=navOf(v),pos=v.holders[
    <button class="btn pri blk" style="margin-top:12px;height:44px" id="tradeBtn" data-act="${inv?'invest':'redeem'}" data-id="${v.id}" disabled>${busy?'Processing…':'Enter an amount'}</button>
    <div class="kv" style="margin-top:10px"><span class="mu">NAV per unit</span><span class="mono">${fmt(nav,4)}</span></div>
    <div class="kv"><span class="mu">${inv?'Entry fee':'Exit fee'}</span><span class="mono">None</span></div>
-   <div class="kv"><span class="mu">Fills</span><span>Instantly at latest NAV</span></div>`}
+   <div class="kv"><span class="mu">Fills</span><span>Instantly at latest NAV</span></div>`}`}
    <div style="margin-top:22px"><h3>Your position</h3>
     <div class="kv" style="margin-top:6px"><span class="mu">Units</span><span class="mono">${fmt(pos,4)}</span></div><div class="kv"><span class="mu">Value</span><span class="mono">${fmt(pos*nav,2)} pUSD</span></div>
     ${mine.length?mine.map(r=>`<div class="kv" style="font-size:12.5px"><span>${r.type==='deposit'?'Invest':'Redeem'} <span class="mono mu">${r.type==='deposit'?fmt(r.amount)+' pUSD':fmt(r.amount,2)+' units'}</span></span><span class="mono ${r.status==='Settled'?'mu':'wa'}">${r.status==='Settled'?`NAV ${fmt(r.fillNav,4)}`:r.status}</span></div>`).join(''):'<div class="dim" style="margin-top:6px;font-size:12.5px">No orders yet</div>'}</div>
