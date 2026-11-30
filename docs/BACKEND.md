@@ -15,6 +15,8 @@ Booth demo。鏈是 **Arbitrum Sepolia（chainId 421614）**。測試幣 **pUSD�
 | `chain.*` | 合約 | 行為 |
 |---|---|---|
 | `faucetClaim` | `Faucet.claim` | 每用戶一次，1000 pUSD |
+| `deposit` | `Cashier.deposit` | 用戶在 Arbitrum 錢包簽，USDC 1:1 換成 pUSD |
+| `withdraw` | `Cashier.withdraw` | 用戶簽名，pUSD 1:1 換回 USDC 到 Arbitrum 錢包 |
 | `createVault` | `VaultFactory.createVault` | 部署 vault，狀態 `Seeding` |
 | `approve` | `PlatformUSD.approve` | seed / 申購前授權 |
 | `seed` | `ThemeVault.seed` | 經理人入金，NAV 固定 1.00，`Seeding → Live`，立即 mint shares |
