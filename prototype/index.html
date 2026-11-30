@@ -460,7 +460,7 @@ const TCOL={sec:'#A78BFA',qnt:'#22D3EE',rob:'#F5B544',drg:'#F472B6'};
 const avatar=(th,sz=36)=>`<span class="av" style="width:${sz}px;height:${sz}px;background:${TCOL[th]}22;color:${TCOL[th]};font-size:${Math.round(sz*.45)}px">${THEMES[th].icon}</span>`;
 const initials=n=>esc(String(n).replace(/\(.*?\)/g,'').replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'?');
 function shell(){
-  const r=route(),uid=S.uid,me=S.users[uid],inv=S.vaults.reduce((a,v)=>a+(v.holders[uid]||0)*navOf(v),0),mine=S.vaults.filter(v=>v.manager===uid).length;
+  const r=route(),uid=S.uid,me=S.users[uid],inv=S.vaults.filter(v=>v.manager!==uid).reduce((a,v)=>a+(v.holders[uid]||0)*navOf(v),0),mine=S.vaults.filter(v=>v.manager===uid).length;
   const L=(k,href,label,extra)=>`<a href="${href}" class="${r.name===k||(k==='earn'&&['vault','explore','me'].includes(r.name))||(k==='create'&&['manage','manager'].includes(r.name))?'on':''}">${label}<span>${extra||''}</span></a>`;
   $('#nav').innerHTML=L('earn','#/earn','Earn',inv>=0.01?'$'+fmt(inv,0):'')+L('create','#/manage','Vaults under management',mine||'')+L('activity','#/activity','Activity',myTx(uid).length||'');
   $('#nav2').innerHTML=L('staff','#/staff','Staff ops','')+`<a href="backend.html" target="_blank">Developer notes<span>↗</span></a>`;
@@ -624,8 +624,8 @@ function vLaunch(){
 const feeLabel=v=>`${fmt(v.mgmtBps/100,2)}% / yr`+(v.perfBps?` + ${v.perfBps/100}% perf`:'');
 const PTYPE={etf:'ETF-style vault'};
 function exRows(){const q=(S.ui.q||'').trim().toLowerCase(),f=S.ui.f||'all',sort=S.ui.sort||'aum';
-  let vs=S.vaults.filter(v=>v.state==='Live');
-  if(f==='mine')vs=vs.filter(v=>(v.holders[S.uid]||0)>1e-6||v.manager===S.uid);else if(f!=='all')vs=vs.filter(v=>v.theme===f);
+  let vs=S.vaults.filter(v=>v.state==='Live'&&v.manager!==S.uid);
+  if(f==='mine')vs=vs.filter(v=>(v.holders[S.uid]||0)*navOf(v)>=0.005);else if(f!=='all')vs=vs.filter(v=>v.theme===f);
   if(q)vs=vs.filter(v=>[v.symbol,v.name,v.mgrName,THEMES[v.theme].name,...v.holdings.map(h=>h.t)].join(' ').toLowerCase().includes(q));
   const key={aum:v=>-aum(v),ret:v=>-navOf(v),fee:v=>v.mgmtBps,new:v=>-v.createdEpoch}[sort];
   return vs.sort((x,y)=>key(x)-key(y));}
@@ -634,7 +634,7 @@ function exTable(){const vs=exRows(),uid=S.uid;
    ${vs.map(v=>{const ch=(navOf(v)-1)*100,own=(v.holders[uid]||0)*navOf(v);return `<tr class="click" data-act="open" data-id="${v.id}"><td><div class="vname">${avatar(v.theme)}<div><b>${esc(v.name)}</b><small>Vault · ${esc(v.symbol)}${own>0.005?` · <span class="own">You own $${fmt(own,own<1?2:0)}</span>`:''}</small></div></div></td>
     <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span> <span class="mu">since launch</span></td><td class="r mono">$${fmt(aum(v),0)}</td><td class="r">Instant</td><td class="r mono">${feeLabel(v)}</td><td class="r mono">$10</td></tr>`}).join('')}</tbody></table>`
    :`<div class="dim" style="padding:40px;text-align:center">No vaults match. <a href="#" data-act="clearf" class="bri">Clear filters</a></div>`}
-VIEW.earn=()=>{const uid=S.uid,u=S.users[uid],f=S.ui.f||'all',pos=S.vaults.filter(v=>(v.holders[uid]||0)*navOf(v)>=0.005),inv=pos.reduce((a,v)=>a+v.holders[uid]*navOf(v),0);
+VIEW.earn=()=>{const uid=S.uid,u=S.users[uid],f=S.ui.f||'all',pos=S.vaults.filter(v=>v.manager!==uid&&(v.holders[uid]||0)*navOf(v)>=0.005),inv=pos.reduce((a,v)=>a+v.holders[uid]*navOf(v),0);
   const chips=[['all','All products'],['sec','AI Security'],['qnt','Quantum'],['rob','Robotics & Chips'],['drg','Drug Discovery'],['mine','Mine']];
   $('#view').innerHTML=`<div style="max-width:1000px;margin:0 auto">
    <h1 class="h1e">Earn</h1>
