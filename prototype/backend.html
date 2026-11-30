@@ -20,11 +20,11 @@ li{margin:3px 0}strong{color:#fff;font-weight:600}.top{display:flex;justify-cont
 <p>Booth demo。鏈是 <strong>Arbitrum Sepolia（chainId 421614）</strong>。測試幣 <strong>pUSD，6 位小數</strong>。完整介面在 <code>docs/CONTRACT_SPEC.md</code>；這頁只講接上原型的最小範圍。</p>
 <h2>先看什麼</h2>
 <ol>
-<li>打開 Netlify 上的原型，點 <strong>Log in</strong>，走一遍：Create vault → Deploy → 左下角切到 Sara → 在 <strong>Earn</strong> 選 vault → Invest（簽名後立即成交）→ Redeem。Staff ops 的 <strong>Settle epoch</strong> 只用來推進 NAV。</li>
+<li>打開 Netlify 上的原型，點 <strong>Log in</strong>。新用戶餘額是 0，先到 <strong>Deposit</strong> 按 <strong>Simulate deposit</strong> 入金，再走一遍：Create vault → Deploy → 左下角切到 Sara → 在 <strong>Earn</strong> 選 vault → Invest（簽名後立即成交）→ Redeem。Staff ops 的 <strong>Settle epoch</strong> 只用來推進 NAV。</li>
 <li>左側 <strong>Activity</strong> 頁：「Your transactions」是用戶看到的交易紀錄；「All chain events」列出每一步對應的合約事件，名稱和參數跟 <code>CONTRACT_SPEC.md</code> 一致。</li>
 <li>程式碼在 <code>prototype/index.html</code>。所有鏈上動作都經過 <code>const chain = { ... }</code>（搜尋 <code>chain adapter</code>）。把每個函數的函式體換成 <code>viem</code> 的 <code>writeContract</code> / <code>readContract</code>，UI 不用改。</li>
 </ol>
-<p>狀態目前存在瀏覽器 <code>localStorage</code>（key <code>thesisvault_proto_v4</code>），每個人看到的是自己的資料。接上合約後，餘額、份額、請求狀態改從鏈上讀。</p>
+<p>狀態目前存在瀏覽器 <code>localStorage</code>（key <code>thesisvault_proto_v5</code>），每個人看到的是自己的資料。接上合約後，餘額、份額、請求狀態改從鏈上讀。</p>
 <h2>前端會呼叫的函數</h2>
 <table>
 <thead>
@@ -35,19 +35,19 @@ li{margin:3px 0}strong{color:#fff;font-weight:600}.top{display:flex;justify-cont
 </tr>
 </thead>
 <tbody><tr>
-<td><code>faucetClaim</code></td>
-<td><code>Faucet.claim</code></td>
-<td>每用戶一次，1000 pUSD</td>
-</tr>
-<tr>
 <td><code>deposit</code></td>
 <td><code>Cashier.deposit</code></td>
-<td>用戶在 Arbitrum 錢包簽，USDC 1:1 換成 pUSD</td>
+<td>帳戶地址收到 USDC 後，1:1 換成 pUSD（見下「充值與提款」）</td>
 </tr>
 <tr>
 <td><code>withdraw</code></td>
 <td><code>Cashier.withdraw</code></td>
-<td>用戶簽名，pUSD 1:1 換回 USDC 到 Arbitrum 錢包</td>
+<td>用戶簽名，pUSD 1:1 換回 USDC，轉到用戶填的 Arbitrum 地址</td>
+</tr>
+<tr>
+<td><code>transfer</code></td>
+<td><code>PlatformUSD.transfer</code></td>
+<td>站內轉帳：pUSD 轉給另一個 ThesisVault 用戶，即時、無手續費</td>
 </tr>
 <tr>
 <td><code>createVault</code></td>
@@ -92,6 +92,13 @@ li{margin:3px 0}strong{color:#fff;font-weight:600}.top{display:flex;justify-cont
 <li>Invested = <code>settleRequest</code> 完成：mint shares 或付出 pUSD，claim 一併完成</li>
 </ul>
 <p>目標是簽名到成交幾秒內。NAV 過期（<code>NavStale</code>）時 <code>settleRequest</code> 應 revert，keeper 重試；前端停在 Investing。鏈下的股票買賣仍按淨額在下個交易時段執行，用 vault 的 5% 現金緩衝承接即時贖回。</p>
+<h2>充值與提款（參考 NEAR 的 Receive / Send）</h2>
+<p>用戶錢包一開始是 0，沒有 faucet。</p>
+<ul>
+<li><strong>Deposit</strong>：選 Token（USDC）和 Network（Arbitrum，或「From another ThesisVault user」）。頁面顯示用戶的帳戶地址（Privy 嵌入式錢包）、QR code 和複製按鈕。後端監聽 USDC 對這個地址的 <code>Transfer</code> 事件，到帳後替用戶呼叫 <code>Cashier.deposit</code>（gas 由 paymaster 代付），pUSD 1:1 入帳。原型用 <strong>Simulate deposit</strong> 模擬到帳。</li>
+<li><strong>Withdraw</strong>：選 Token、Network、Recipient（輸入 0x 地址，或從最近用過的地址選），輸入金額，按鈕依序顯示 Select recipient / Enter amount / Not enough pUSD / Withdraw X USDC。Network 選站內時改成 pUSD 轉給另一個用戶（<code>PlatformUSD.transfer</code>）。</li>
+<li>Ethereum、Base、Solana 在選單裡標 Soon，目前只開 Arbitrum。</li>
+</ul>
 <h2>結算不在前端</h2>
 <p>每天收盤（Staff ops 的 <strong>Settle epoch</strong>）是一條後端操作（<code>OPERATOR</code>），負責計費和推 NAV：</p>
 <ol>
@@ -134,7 +141,7 @@ navPerShare = totalAssets / totalSupply
 <tbody><tr>
 <td><code>AUTH.addr</code></td>
 <td>Privy 嵌入式錢包地址</td>
-<td>合約裡的 <code>manager</code> / <code>controller</code> / faucet <code>recipient</code></td>
+<td>Deposit 頁顯示的充值地址；合約裡的 <code>manager</code> / <code>controller</code></td>
 </tr>
 <tr>
 <td><code>await AUTH.api.getProvider()</code></td>
@@ -146,17 +153,12 @@ navPerShare = totalAssets / totalSupply
 <td>Privy JWT</td>
 <td>呼叫 App API 時放 <code>Authorization: Bearer</code></td>
 </tr>
-<tr>
-<td><code>user.id</code>（<code>did:privy:...</code>）</td>
-<td>Privy 用戶 ID</td>
-<td><code>FaucetVoucher.userIdHash = keccak256(user.id)</code>，同一人只能領一次</td>
-</tr>
 </tbody></table>
 <p>後端要做：</p>
 <ol>
 <li>用 <code>@privy-io/server-auth</code> 的 <code>verifyAuthToken</code> 驗證 JWT，取 <code>userId</code>。地址從 Privy 用戶資料讀，不要信前端傳來的。</li>
-<li><code>/faucet/voucher</code> 以 <code>userId</code> 去重後簽 <code>FaucetVoucher</code>。</li>
-<li>Gas：嵌入式錢包剛建立時沒有 Arbitrum Sepolia ETH。faucet 同時打一點測試 ETH 最簡單；或用 Privy smart wallet + paymaster。</li>
+<li>監聽每個用戶地址收到的 USDC，到帳後代為呼叫 <code>Cashier.deposit</code>。</li>
+<li>Gas：嵌入式錢包沒有 Arbitrum Sepolia ETH，用 Privy smart wallet + paymaster 代付。</li>
 </ol>
 <p>Privy SDK 已打包成 <code>prototype/privy.bundle.js</code>，<code>index.html</code> 不用 build。要改登入設定就改 <code>prototype/privy-src/entry.js</code>，再在 <code>privy-src</code> 裡跑 <code>npm install &amp;&amp; npm run build</code>。</p>
 <h2>部署時前端要拿到的</h2>

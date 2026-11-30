@@ -27,7 +27,27 @@ code{font-family:var(--code);font-size:11px;background:var(--in);padding:1px 5px
 .balcard{background:var(--card);border:1px solid var(--st);border-radius:14px;padding:14px}
 .balcard .l{color:var(--mu);font-size:12px}.balcard .v{font-size:24px;font-weight:600;margin:4px 0 12px;letter-spacing:-.5px}
 .balcard .row{gap:6px;margin-top:12px}.balcard .row .btn{flex:1;height:34px;padding:0 8px;font-size:12.5px}
-.cash{max-width:440px;margin:0 auto}
+.cash{max-width:460px;margin:0 auto}
+.pick{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--st);border-radius:16px;padding:13px 16px;margin-bottom:10px;text-align:left}
+.pick:hover{border-color:var(--st2)}.pick small{display:block;color:var(--mu);font-size:12px;margin-bottom:1px}.pick b{font-weight:500;font-size:15px}.pick .chev{margin-left:auto;color:var(--mu);font-size:16px}
+.ico{border-radius:50%;display:inline-grid;place-items:center;font-weight:700;flex:none;line-height:1}
+.rcv{background:var(--card);border:1px solid var(--st);border-radius:18px;overflow:hidden}.rcv .qr{display:grid;place-items:center;padding:26px 0 22px}
+.rcv .who{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 0 20px}.rcv .who b{font-weight:500;font-size:16px;margin-top:4px}
+.addrbox{display:flex;align-items:center;gap:12px;background:var(--card2);border-top:1px solid var(--st);border-bottom:1px solid var(--st);padding:14px 18px}
+.addrbox small{display:block;color:var(--mu);font-size:12px;margin-bottom:4px}.addrbox b{font-family:var(--code);font-weight:400;font-size:14px}
+.ibtn{width:40px;height:40px;border-radius:11px;border:1px solid var(--st);background:var(--in);display:grid;place-items:center;margin-left:auto;flex:none;color:#fff}.ibtn:hover{background:var(--in2)}
+.tips{padding:16px 18px;display:flex;flex-direction:column;gap:14px;color:var(--mu);font-size:12.5px;line-height:1.5}.tips div{display:flex;gap:12px}.tips i{font-style:normal;color:#fff;flex:none;width:16px;text-align:center}.tips u{color:#fff}
+.demo{margin-top:12px;border:1px solid var(--st);border-radius:14px;padding:12px 14px}
+.amtbox.big{padding:34px 16px 14px;border-radius:16px}.amtbox.big input{font-size:44px}
+.sheetbg{position:fixed;inset:0;background:#000000b8;z-index:60;display:grid;place-items:start center;padding-top:9vh}
+.sheet{width:min(460px,92vw);max-height:78vh;background:var(--card2);border:1px solid var(--st2);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000a}
+.sheet .sh{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--st)}
+.sheet .sh.boxed{margin:10px 16px 6px;border:1px solid var(--st2);border-radius:12px;padding:11px 14px}
+.sheet .sh input{flex:1;border:0!important;background:none!important;outline:none;padding:0!important;font-size:14px;min-width:0}
+.sheet .lst{overflow:auto;padding:6px 0 8px}.sheet .lab{padding:14px 18px 6px;font-size:12px;color:var(--mu)}
+.sheet .it{display:flex;align-items:center;gap:12px;width:100%;padding:11px 18px;border:0;background:none;text-align:left;font-size:14.5px}
+.sheet .it:hover:not([disabled]),.sheet .it.on{background:var(--in)}.sheet .it[disabled]{opacity:.45;cursor:default}
+.chip.int{color:var(--ok);background:#00c80518;border-color:#00c80540;font-size:10.5px}
 .subs{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--st);padding-top:10px}.subs a{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mu)}.subs a:hover{color:#fff}.subs b{color:#fff;font-weight:500}
 .nav{display:flex;flex-direction:column;gap:2px}.nav a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:9px;color:#d6d6d6}
 .nav a:hover{background:var(--in)}.nav a.on{background:var(--in2);color:#fff;font-weight:500}.nav a span{color:var(--dim);font-size:12px}
@@ -155,12 +175,13 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
 <main class="main"><div id="view"></div></main>
 </div>
 <div class="gate" id="gate" hidden><div class="gbox"><span class="mark" style="width:44px;height:44px;border-radius:12px;font-size:22px">T</span><h1>ThesisVault</h1>
-  <p class="mu">Launch a thematic vault in five minutes, or invest in one. Every new account gets 1,000 test pUSD.</p>
+  <p class="mu">Launch a thematic vault in five minutes, or invest in one. Deposit USDC on Arbitrum to get started.</p>
   <button class="btn pri" data-act="login" id="gateBtn">Log in</button>
   <button class="btn sm" data-act="guest" id="guestBtn" hidden>Continue in demo mode</button>
   <div class="mu" id="gateMsg"></div></div></div>
 <div id="privy-root"></div>
-<div id="toasts"></div>
+<div id="toasts"></div><div id="sheet"></div>
+<script src="qr.bundle.js"></script>
 
 <script>
 'use strict';
@@ -175,6 +196,7 @@ const rnd=k=>{let a=hash(k)+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.
 const zn=k=>Math.sqrt(-2*Math.log(Math.max(rnd(k+'a'),1e-9)))*Math.cos(2*Math.PI*rnd(k+'b'));
 const hex=(s,len=64)=>{let o='',i=0;while(o.length<len)o+=hash(s+'#'+i++).toString(16).padStart(8,'0');return '0x'+o.slice(0,len)};
 const short=h=>h.slice(0,8)+'…'+h.slice(-4);
+const longShort=h=>h.slice(0,10)+'…'+h.slice(-8);
 
 /* ================= sample dataset (illustrative, NOT real data) ================= */
 // row: [ticker, name, segment, themeRevenue%, marketCap $B, ADV $M]
@@ -320,7 +342,7 @@ const dret=(t,e,mode)=>{const th=TK[t]?TK[t].p.theme:'x';let r=0.0028+0.006*zn('
   if(mode==='quantum'&&th==='qnt')r+=0.15;if(mode==='chips'){if(th==='rob')r-=0.10;if(th==='sec')r+=0.02}if(mode==='riskoff')r-=0.05;return r};
 
 /* ================= state ================= */
-const KEY='thesisvault_proto_v4';let S=null;
+const KEY='thesisvault_proto_v5';let S=null;
 
 /* ================= auth =================
    Privy when an app ID is set (PRIVY_APP_ID_DEFAULT, or ?privy=<id> once; ?privy=off clears). Otherwise a one-click demo login.
@@ -346,12 +368,11 @@ window.onPrivyState=st=>{
   if(!AUTH.authed){AUTH.uid=null;AUTH.addr=null;render();return gate(true,'Email, Google or wallet. A testnet wallet is created for you.',{enabled:true,label:'Log in'})}
   const u=st.user,uid='p:'+u.id,name=(u.email&&u.email.address)||(u.google&&u.google.email)||(st.address?short(st.address):'Privy user');
   const fresh=!S.users[uid];
-  if(fresh)S.users[uid]={name,usd:0,walletUsd:5000,addr:st.address||null,privy:true};
+  if(fresh)S.users[uid]={name,usd:0,addr:st.address||null,privy:true};
   const me=S.users[uid];me.name=name;if(st.address)me.addr=st.address;
-  if(fresh){chain.faucetClaim(uid);
-    const y=S.users.you;if(y&&y.usd===1000&&!S.reqs.some(r=>r.uid==='you')&&!S.vaults.some(v=>v.manager==='you'))delete S.users.you}
+  if(fresh){const y=S.users.you;if(y&&!S.log.some(l=>l.uid==='you'||l.to==='you')&&!S.reqs.some(r=>r.uid==='you')&&!S.vaults.some(v=>v.manager==='you'))delete S.users.you}
   if(AUTH.uid!==uid||!S.users[S.uid])S.uid=uid;
-  AUTH.uid=uid;AUTH.addr=me.addr;save();gate(false);render();if(fresh)toast('Logged in · 1,000 pUSD added to your wallet');
+  AUTH.uid=uid;AUTH.addr=me.addr;save();gate(false);render();if(fresh)toast('Logged in · deposit USDC to get started');
 };
 function doLogin(){if(AUTH.on){AUTH.api&&AUTH.api.login();return}
   localStorage.setItem(DEMO_SESSION,'in');gate(false);render();toast('Logged in as '+uname(S.uid))}
@@ -387,12 +408,13 @@ function settleVault(v,e,mode,reqs){
 /* ===== chain adapter: replace each body with viem writeContract/readContract calls (see CONTRACT_SPEC.md).
    Signed-in wallet: AUTH.addr, EIP-1193 provider: await AUTH.api.getProvider() → viem createWalletClient({transport:custom(provider)}) ===== */
 const chain={
-  faucetClaim(uid){const u=S.users[uid];u.usd+=1000;log('Faucet.Claimed',{recipient:u.addr?short(u.addr):uid,amount:'1000.00 pUSD'},uid)},
   // USDC on Arbitrum <-> platform pUSD, 1:1. tx is the hash the user signed.
-  deposit(uid,amt,tx){const u=S.users[uid];u.walletUsd=Math.round((u.walletUsd-amt)*100)/100;u.usd=Math.round((u.usd+amt)*100)/100;
-    log('Cashier.Deposited',{wallet:u.addr?short(u.addr):uid,usdc:fmt(amt),pUSD:fmt(amt)+' pUSD'},uid);if(tx)S.log[0].tx=tx},
-  withdraw(uid,amt,tx){const u=S.users[uid];u.usd=Math.round((u.usd-amt)*100)/100;u.walletUsd=Math.round(((u.walletUsd||0)+amt)*100)/100;
-    log('Cashier.Withdrawn',{wallet:u.addr?short(u.addr):uid,usdc:fmt(amt),pUSD:fmt(amt)+' pUSD'},uid);if(tx)S.log[0].tx=tx},
+  deposit(uid,amt,from,tx){const u=S.users[uid];u.usd=Math.round((u.usd+amt)*100)/100;
+    log('Cashier.Deposited',{account:short(acctAddr(uid)),from:short(from),usdc:fmt(amt),pUSD:fmt(amt)+' pUSD'},uid);if(tx)S.log[0].tx=tx},
+  withdraw(uid,amt,to,tx){const u=S.users[uid];u.usd=Math.round((u.usd-amt)*100)/100;
+    log('Cashier.Withdrawn',{account:short(acctAddr(uid)),to:short(to),usdc:fmt(amt),pUSD:fmt(amt)+' pUSD'},uid);if(tx)S.log[0].tx=tx},
+  transfer(uid,toUid,amt,tx){const u=S.users[uid],t=S.users[toUid];u.usd=Math.round((u.usd-amt)*100)/100;t.usd=Math.round((t.usd+amt)*100)/100;
+    log('PlatformUSD.Transfer',{from:short(acctAddr(uid)),to:short(acctAddr(toUid)),amount:fmt(amt)+' pUSD'},uid);S.log[0].to=toUid;if(tx)S.log[0].tx=tx},
   createVault(uid,p,comp){const v=newVault({...p,manager:uid,mgrName:uname(uid),holdings:comp});S.vaults.push(v);
     log('VaultFactory.VaultCreated',{vault:v.symbol,manager:uid,cellId:v.cell,compositionHash:short(v.compHash)},uid);return v},
   approve(uid,amt){log('PlatformUSD.Approval',{owner:uid,amount:fmt(amt)+' pUSD'},uid)},
@@ -446,11 +468,11 @@ function defaultDraft(){return {src:'manual',stage:1,rows:SAMPLE_ROWS.map(r=>({.
   paste:'CRWD 10\nPANW 10\n005930 10\n000660 10'}}
 function runBuild(){const d=S.draft,b=buildPortfolio({themeId:d.theme,n:d.n,mix:MIXES[d.mixKey],weighting:d.weighting});d.holdings=b.holdings;d.out=b.out;d.steps=b.steps;d.notice=b.notice;d.src='template'}
 function initState(){
-  S={uid:'you',users:{you:{name:'Ahmed (you)',usd:0,walletUsd:5000},sara:{name:'Sara (friend)',usd:0,walletUsd:5000}},epoch:1,mode:'live',auto:0,lastSettle:Date.now(),vaults:[],reqs:[],log:[],seq:1,vid:0,draft:null,terms:null,deploy:null,ui:{tab:'invest',period:3}};
-  chain.faucetClaim('you');chain.faucetClaim('sara');seedDemo();S.epoch=31;S.draft=defaultDraft();syncManual();return S;
+  S={uid:'you',users:{you:{name:'Ahmed (you)',usd:0},sara:{name:'Sara (friend)',usd:0}},epoch:1,mode:'live',auto:0,lastSettle:Date.now(),vaults:[],reqs:[],log:[],seq:1,vid:0,draft:null,terms:null,deploy:null,ui:{tab:'invest',period:3}};
+  seedDemo();S.epoch=31;S.draft=defaultDraft();syncManual();return S;
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.vaults?s:null}catch(e){return null}}
-S=load()||initState();Object.values(S.users).forEach(u=>{if(u.walletUsd==null)u.walletUsd=5000});S.ui.flow=null;S.ui.cash=null;
+S=load()||initState();S.ui.flow=null;S.ui.cash=null;S.ui.sheet=null;
 
 /* ================= helpers: UI ================= */
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),2800)}
@@ -487,7 +509,7 @@ function shell(){
     <div class="row" style="gap:6px;margin-top:10px"><select data-change="acct" title="Act as another demo account" style="flex:1;height:32px;padding:4px 8px;font-size:12px">${Object.entries(S.users).map(([k,u])=>`<option value="${k}" ${k===uid?'selected':''}>${esc(u.name)}</option>`).join('')}</select><button class="btn sm" data-act="logout">Log out</button></div>`
    :`<div class="row sp"><span class="mu">Not logged in</span><button class="btn pri sm" data-act="login">Log in</button></div>`;
 }
-function render(){shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,0)}
+function render(){if(S.ui.sheet)closeSheet();shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,0)}
 function rerenderKeepScroll(){const y=window.scrollY;shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,y)}
 
 /* ================= views ================= */
@@ -670,7 +692,7 @@ VIEW.earn=()=>{const uid=S.uid,u=S.users[uid],f=S.ui.f||'all',pos=S.vaults.filte
    ${pos.length?`<div class="card" style="margin-bottom:34px"><table class="t"><thead><tr><th>Position</th><th class="r">Return</th><th class="r">Balance</th></tr></thead><tbody>
     ${pos.map(v=>{const nav=navOf(v),val=v.holders[uid]*nav,ch=(nav-1)*100;return `<tr class="click" data-act="open" data-id="${v.id}"><td><div class="vname">${avatar(v.theme)}<div><b>${esc(v.name)}</b><small>Vault · ${esc(v.symbol)}${v.manager===uid?' · Manager':''}</small></div></div></td>
      <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span> <span class="mu">since launch</span></td><td class="r"><div class="mono">$${fmt(val)}</div><div class="mu mono" style="font-size:11.5px">${fmt(v.holders[uid],4)} units</div></td></tr>`}).join('')}</tbody></table></div>`
-    :`<div class="holdbox" style="margin-bottom:34px"><b>Your ${fmt(u.usd,0)} pUSD isn't invested yet.</b><div class="mu" style="font-size:12.5px">Pick a thematic vault below, or <a class="bri" href="#/create/portfolio">launch your own</a> in five minutes.</div></div>`}
+    :`<div class="holdbox" style="margin-bottom:34px">${u.usd>=1?`<b>Your ${fmt(u.usd,0)} pUSD isn't invested yet.</b><div class="mu" style="font-size:12.5px">Pick a thematic vault below, or <a class="bri" href="#/create/portfolio">launch your own</a> in five minutes.</div>`:`<b>Your balance is empty.</b><div class="mu" style="font-size:12.5px"><a class="bri" href="#/deposit">Deposit USDC on Arbitrum</a> to start investing. It arrives as pUSD 1:1.</div>`}</div>`}
    <div class="sec2"><h2>Start earning</h2></div>
    <div class="filters"><label class="search"><span>⌕</span><input type="text" placeholder="Search name, manager or ticker" value="${esc(S.ui.q||'')}" data-input="exq" id="exq"></label>
      ${chips.map(([k,l])=>`<button class="fchip ${f===k?'on':''}" data-act="ftheme" data-v="${k}">${l}</button>`).join('')}
@@ -697,6 +719,7 @@ function vaultSide(v){const uid=S.uid,u=S.users[uid],nav=navOf(v),pos=v.holders[
    <div class="amtbox"><div class="row" style="justify-content:center;gap:6px"><input type="number" id="amt" placeholder="0" min="0" data-input="${inv?'est':'estR'}" style="max-width:190px" ${busy?'disabled':''}><span class="mu" style="font-size:20px">${inv?'pUSD':'units'}</span></div>
     <div class="usd mono" id="est">${inv?'≈ 0.00 units':'≈ $0.00'}</div>
     <div class="avl">${inv?'<span class="mark" style="width:28px;height:28px;border-radius:50%">$</span>':avatar(v.theme,28)}<div class="grow"><small>Available</small><b class="mono">${inv?fmt(u.usd)+' pUSD':fmt(pos,4)+' units'}</b></div><button class="btn sm" data-act="${inv?'q':'qr'}" data-v="${inv?'max':'100'}">Use max</button></div></div>
+   ${inv&&u.usd<10?`<div class="note" style="margin-top:10px">Not enough pUSD to invest. <a class="bri" href="#/deposit">Deposit USDC</a> first.</div>`:''}
    <button class="btn pri blk" style="margin-top:12px;height:44px" id="tradeBtn" data-act="${inv?'invest':'redeem'}" data-id="${v.id}" disabled>${busy?'Processing…':'Enter an amount'}</button>
    <div class="kv" style="margin-top:10px"><span class="mu">NAV per unit</span><span class="mono">${fmt(nav,4)}</span></div>
    <div class="kv"><span class="mu">${inv?'Entry fee':'Exit fee'}</span><span class="mono">None</span></div>
@@ -750,14 +773,15 @@ VIEW.manager=()=>{location.replace('#/manage')};
 /* ---- activity ---- */
 const EXPLORER='https://sepolia.arbiscan.io';
 const txLink=(h,cls='')=>`<a class="${cls}" href="${EXPLORER}/tx/${h}" target="_blank" rel="noopener" title="View on Arbiscan">${short(h)} ↗</a>`;
-const TXLBL={'Faucet.Claimed':'Received test pUSD','Cashier.Deposited':'Deposit','Cashier.Withdrawn':'Withdraw','VaultFactory.VaultCreated':'Created vault','Vault.Seeded':'Seeded vault','Vault.FeesClaimed':'Claimed manager fees'};
+const TXLBL={'Faucet.Claimed':'Received test pUSD','Cashier.Deposited':'Deposit','Cashier.Withdrawn':'Withdraw','PlatformUSD.Transfer':'Transfer','VaultFactory.VaultCreated':'Created vault','Vault.Seeded':'Seeded vault','Vault.FeesClaimed':'Claimed manager fees'};
 function myTx(uid){
   const tr=S.reqs.filter(r=>r.uid===uid).map(r=>{const v=vaultById(r.vid),dep=r.type==='deposit',done=r.status==='Settled';
     return {ts:r.ts||0,type:dep?'Invest':'Redeem',v,amt:dep?'−'+fmt(r.amount)+' pUSD':done?'+'+fmt(r.result)+' pUSD':'—',
       det:dep?(done?`+${fmt(r.result,4)} units at NAV ${fmt(r.fillNav,4)}`:''):`−${fmt(r.amount,4)} units${done?' at NAV '+fmt(r.fillNav,4):''}`,status:r.status,tx:r.tx||hex(r.id+r.vid,64)}});
-  const ev=S.log.filter(l=>l.uid===uid&&TXLBL[l.ev]).map(l=>{const v=S.vaults.find(x=>x.symbol===l.args.vault),a=l.args,cash=/^(Faucet|Cashier)\./.test(l.ev);
+  const ev=S.log.filter(l=>(l.uid===uid||l.to===uid)&&TXLBL[l.ev]).map(l=>{const v=S.vaults.find(x=>x.symbol===l.args.vault),a=l.args,cash=/^(Faucet|Cashier|PlatformUSD)\./.test(l.ev);
+    if(l.ev==='PlatformUSD.Transfer'){const out=l.uid===uid;return {ts:l.ts||0,type:out?'Sent':'Received',cash,amt:(out?'−':'+')+a.amount,det:out?'To '+uname(l.to):'From '+uname(l.uid),status:'Settled',tx:l.tx}}
     return {ts:l.ts||0,type:TXLBL[l.ev],v,cash,mgr:!cash,amt:l.ev==='Cashier.Withdrawn'?'−'+a.pUSD:l.ev==='Cashier.Deposited'?'+'+a.pUSD:l.ev==='Faucet.Claimed'?'+'+a.amount:l.ev==='Vault.Seeded'?'−'+a.assets+' pUSD':l.ev==='Vault.FeesClaimed'?'+'+a.assets+' pUSD':'—',
-      det:l.ev==='Cashier.Deposited'?'−'+a.usdc+' USDC from Arbitrum wallet':l.ev==='Cashier.Withdrawn'?'+'+a.usdc+' USDC to Arbitrum wallet':l.ev==='VaultFactory.VaultCreated'?'Cell '+a.cellId:l.ev==='Vault.Seeded'?a.shares+' units at NAV 1.0000':'',status:'Settled',tx:l.tx}});
+      det:l.ev==='Cashier.Deposited'?a.usdc+' USDC from '+(a.from||'Arbitrum'):l.ev==='Cashier.Withdrawn'?a.usdc+' USDC to '+(a.to||'Arbitrum'):l.ev==='VaultFactory.VaultCreated'?'Cell '+a.cellId:l.ev==='Vault.Seeded'?a.shares+' units at NAV 1.0000':'',status:'Settled',tx:l.tx}});
   return [...tr,...ev].sort((x,y)=>y.ts-x.ts)}
 const when=ts=>ts?new Date(ts).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
 function txTable(rows,empty){return rows.length?`<table class="t"><thead><tr><th>Date</th><th>Type</th><th>Vault</th><th class="r">Amount</th><th>Result</th><th>Status</th><th class="r">Tx</th></tr></thead><tbody>
@@ -773,34 +797,109 @@ VIEW.activity=()=>{const uid=S.uid,tab=S.ui.atab||'mine',rows=myTx(uid),wallet=r
     <div class="sec2"><h2>Vaults under management</h2><span class="mu" style="font-size:13px">${mine.length}</span></div><div class="card">${txTable(mine,'Nothing yet. <a class="bri" href="#/manage">Launch a vault</a>')}</div>`
     :`<div class="card scroll" style="max-height:none"><table class="t"><thead><tr><th>#</th><th>Event</th><th>Details</th><th class="r">Tx</th></tr></thead><tbody>
     ${S.log.map(l=>`<tr><td class="mono dim">${l.n}</td><td class="code" style="font-size:12px;white-space:nowrap">${l.ev}</td><td class="mu code" style="font-size:11.5px">${Object.entries(l.args).map(([k,v])=>k+'='+esc(v)).join('  ')}</td><td class="r mono" style="font-size:12px">${txLink(l.tx,'mu')}</td></tr>`).join('')||'<tr><td colspan="4" class="dim">No events yet</td></tr>'}</tbody></table></div>`}
-   <div class="dim" style="font-size:11.5px;margin-top:10px">${tab==='mine'?'Wallet is USDC moving between your Arbitrum wallet and pUSD. Earn lists vaults you invested in.':'Raw contract events in the order they were emitted; names and fields match CONTRACT_SPEC.md.'}</div></div>`};
+   <div class="dim" style="font-size:11.5px;margin-top:10px">${tab==='mine'?'Wallet lists USDC deposits and withdrawals on Arbitrum, plus pUSD transfers with other ThesisVault users. Earn lists vaults you invested in.':'Raw contract events in the order they were emitted; names and fields match CONTRACT_SPEC.md.'}</div></div>`};
 
 /* ---- deposit / withdraw ---- */
 const onCash=()=>route().name==='deposit'||route().name==='withdraw';
-function cashFlow(F){const dep=F.kind==='deposit',steps=['Confirm in wallet',dep?'Depositing':'Withdrawing',dep?'Deposited':'Withdrawn'];
-  return `<div class="flow"><h3>${dep?'Depositing '+fmt(F.amt)+' USDC':'Withdrawing '+fmt(F.amt)+' pUSD'}</h3>
-   <div style="margin:12px 0">${steps.map((t,k)=>`<div class="fs ${k<F.step||F.step===2&&k===2?'done':k===F.step?'run':'wait'}"><i>${k<F.step||F.step===2&&k===2?'✓':''}</i>${t}</div>`).join('')}</div>
-   ${F.step===2?`<div class="mu" style="font-size:12.5px;margin-bottom:10px">${dep?fmt(F.amt)+' pUSD added to your balance':fmt(F.amt)+' USDC sent to your Arbitrum wallet'}</div>`:''}
-   <div class="kv" style="border-top:1px solid var(--st);padding-top:10px"><span class="mu">Reference ID</span><span class="mono" style="font-size:12px">${txLink(F.ref,'mu')}</span></div>
+const acctAddr=uid=>{const u=S.users[uid];return u&&u.addr||hex('acct'+uid,40)};
+const isAddr=a=>/^0x[0-9a-fA-F]{40}$/.test(a);
+const ico=(bg,glyph,sz=36,fg='#fff')=>`<span class="ico" style="width:${sz}px;height:${sz}px;background:${bg};color:${fg};font-size:${Math.round(sz*.42)}px">${glyph}</span>`;
+const TOKS={USDC:{name:'USDC',sub:'USD Coin',icon:sz=>ico('#2775CA','$',sz)},USDT:{name:'USDT',sub:'Tether USD',icon:sz=>ico('#26A17B','₮',sz),soon:1},
+  pUSD:{name:'pUSD',sub:'ThesisVault dollar, 1:1 with USDC',icon:sz=>ico('var(--pri)','$',sz)}};
+const NETS={int:{icon:sz=>`<span class="mark" style="width:${sz}px;height:${sz}px;border-radius:50%;font-size:${Math.round(sz*.4)}px">T</span>`},
+  arb:{name:'Arbitrum',icon:sz=>ico('#213147','<svg viewBox="0 0 24 24" width="58%" height="58%"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#28A0F0" stroke-width="2"/><path d="m9.5 16 3.5-9 3.5 9" fill="none" stroke="#fff" stroke-width="2"/></svg>',sz)},
+  eth:{name:'Ethereum',soon:1,icon:sz=>ico('#627EEA','◆',sz)},base:{name:'Base',soon:1,icon:sz=>ico('#0052FF','■',sz)},
+  sol:{name:'Solana',soon:1,icon:sz=>ico('linear-gradient(135deg,#9945FF,#14F195)','≡',sz)}};
+const netName=(id,dep)=>id==='int'?(dep?'From another ThesisVault user':'To another ThesisVault user'):NETS[id].name;
+const rcvS=()=>S.ui.rcv||(S.ui.rcv={net:'arb'});
+const sndS=()=>S.ui.snd||(S.ui.snd={net:'arb',to:null,amt:''});
+const tokOf=(dep,net)=>!dep&&net==='int'?'pUSD':'USDC';
+const pick=(act,label,icon,val,sub)=>`<button class="pick" data-act="sheet" data-v="${act}">${icon}<div class="grow" style="min-width:0"><small>${label}</small><b>${val}</b>${sub?`<div class="dim" style="font-size:11.5px">${sub}</div>`:''}</div><span class="chev">⌄</span></button>`;
+function qrSvg(text){if(!window.QRC)return `<div class="dim" style="padding:60px 0">QR code unavailable</div>`;
+  const q=QRC(text),n=q.size,m=n/2,lr=n*.13,fin=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.get(r,c)&&!fin(r,c)&&!(Math.abs(r+.5-m)<lr+.6&&Math.abs(c+.5-m)<lr+.6))d+=`<circle cx="${c+.5}" cy="${r+.5}" r=".43"/>`;
+  const F=(x,y)=>`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" rx="1.9" fill="none" stroke="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx=".9"/>`;
+  return `<svg viewBox="-1 -1 ${n+2} ${n+2}" width="230" height="230" fill="#fff">${d}${F(0,0)}${F(n-7,0)}${F(0,n-7)}<circle cx="${m}" cy="${m}" r="${lr}"/>
+   <rect x="${m-lr*.6}" y="${m-lr*.6}" width="${lr*1.2}" height="${lr*1.2}" rx="${lr*.3}" fill="#2973FF"/><text x="${m}" y="${m+lr*.36}" text-anchor="middle" font-size="${lr}" font-weight="700" font-family="Inter,sans-serif">T</text></svg>`}
+function cashFlow(F){const k=F.kind,to=F.to||{},nm=to.uid?uname(to.uid):to.addr?short(to.addr):'';
+  const T={deposit:[`Receiving ${fmt(F.amt)} USDC`,['USDC arrived on Arbitrum','Converting to pUSD','Added to your balance'],`${fmt(F.amt)} pUSD added to your balance`],
+    withdraw:[`Withdrawing ${fmt(F.amt)} USDC`,['Confirm in wallet','Sending on Arbitrum','Sent'],`${fmt(F.amt)} USDC sent to ${nm}`],
+    send:[`Sending ${fmt(F.amt)} pUSD to ${esc(nm)}`,['Confirm in wallet','Sending','Sent'],`${fmt(F.amt)} pUSD sent to ${esc(nm)}`]}[k];
+  return `<div class="flow"><h3>${T[0]}</h3>
+   <div style="margin:12px 0">${T[1].map((t,i)=>`<div class="fs ${i<F.step||F.step===2&&i===2?'done':i===F.step?'run':'wait'}"><i>${i<F.step||F.step===2&&i===2?'✓':''}</i>${t}</div>`).join('')}</div>
+   ${F.step===2?`<div class="mu" style="font-size:12.5px;margin-bottom:10px">${T[2]}</div>`:''}
+   ${k==='deposit'?`<div class="kv" style="border-top:1px solid var(--st);padding-top:10px"><span class="mu">From</span><span class="mono" style="font-size:12px">${short(F.from)}</span></div>`:
+     `<div class="kv" style="border-top:1px solid var(--st);padding-top:10px"><span class="mu">To</span><span class="mono" style="font-size:12px">${to.uid?esc(uname(to.uid))+' · ':''}${short(to.addr)}</span></div>`}
+   <div class="kv"><span class="mu">Reference ID</span><span class="mono" style="font-size:12px">${txLink(F.ref,'mu')}</span></div>
    ${F.step===2?`<button class="btn blk" style="margin-top:10px" data-act="cashDone">Done</button>`:''}</div>`}
-function cashPage(kind){const u=S.users[S.uid],dep=kind==='deposit',F=S.ui.cash,show=F&&F.kind===kind,addr=u.addr?short(u.addr):'Demo wallet';
-  $('#view').innerHTML=`<div class="cash"><h1 class="h1e">${dep?'Deposit':'Withdraw'}</h1>
-   ${show?cashFlow(F):`<div class="tabs2" style="margin-bottom:16px"><a href="#/deposit" class="${dep?'on':''}">Deposit</a><a href="#/withdraw" class="${dep?'':'on'}">Withdraw</a></div>
-   <div class="panel"><div class="mu" style="font-size:12.5px;margin-bottom:12px">${dep?'Send USDC from your Arbitrum wallet. You receive pUSD 1:1.':'Send pUSD back to your Arbitrum wallet as USDC, 1:1.'}</div>
-    <div class="amtbox"><div class="row" style="justify-content:center;gap:6px"><input type="number" id="amt" placeholder="0" min="0" step="0.01" data-input="cashAmt" style="max-width:190px"><span class="mu" style="font-size:20px">${dep?'USDC':'pUSD'}</span></div>
-     <div class="usd mono" id="est">${dep?'≈ 0.00 pUSD':'≈ 0.00 USDC'}</div>
-     <div class="avl"><span class="mark" style="width:28px;height:28px;border-radius:50%">$</span><div class="grow"><small>${dep?'In your Arbitrum wallet':'Available to withdraw'}</small><b class="mono">${fmt(dep?u.walletUsd:u.usd)} ${dep?'USDC':'pUSD'}</b></div><button class="btn sm" data-act="cashMax">Use max</button></div></div>
-    <button class="btn pri blk" style="margin-top:14px;height:44px" id="tradeBtn" data-act="cashGo" disabled>Enter an amount</button>
-    ${[['From',dep?addr+' · USDC':'pUSD balance'],['To',dep?'pUSD balance':addr+' · USDC'],['Network','Arbitrum Sepolia'],['Rate','1 USDC = 1 pUSD'],['Fee','None']].map(([k,x])=>`<div class="kv"><span class="mu">${k}</span><span class="mono">${x}</span></div>`).join('')}
-    <div class="note" style="margin-top:10px">You confirm the transaction in your wallet. On this prototype the Arbitrum wallet balance is simulated and starts at 5,000 USDC.</div></div>`}</div>`}
-VIEW.deposit=()=>cashPage('deposit');
-VIEW.withdraw=()=>cashPage('withdraw');
-async function runCash(kind){const u=S.users[S.uid],amt=Math.round((parseFloat($('#amt').value)||0)*100)/100,max=kind==='deposit'?u.walletUsd:u.usd;
-  if(!(amt>=1)||amt>max+1e-9||(S.ui.cash&&S.ui.cash.step<2))return;
-  S.ui.cash={kind,amt,step:0,ref:hex(kind+amt+Date.now(),64)};cashPage(kind);
-  await sleep(1000);if(!S.ui.cash)return;S.ui.cash.step=1;save();if(onCash())cashPage(route().name);
-  await sleep(1200);if(!S.ui.cash)return;chain[kind==='deposit'?'deposit':'withdraw'](S.uid,amt,S.ui.cash.ref);S.ui.cash.step=2;save();
-  if(onCash())cashPage(route().name);else shell();toast(kind==='deposit'?`Deposited ${fmt(amt)} USDC`:`Withdrew ${fmt(amt)} pUSD to Arbitrum`)}
+const cashTabs=dep=>`<div class="tabs2" style="margin-bottom:16px"><a href="#/deposit" class="${dep?'on':''}">Deposit</a><a href="#/withdraw" class="${dep?'':'on'}">Withdraw</a></div>`;
+function vDeposit(){const R=rcvS(),uid=S.uid,u=S.users[uid],addr=acctAddr(uid),F=S.ui.cash,show=F&&F.kind==='deposit',int=R.net==='int';
+  $('#view').innerHTML=`<div class="cash"><h1 class="h1e">Deposit</h1>
+   ${show?cashFlow(F):`${cashTabs(true)}
+   ${pick('tok','Token',TOKS.USDC.icon(36),'USDC')}
+   ${pick('net','Network',NETS[R.net].icon(36),int?'Another ThesisVault user':'Arbitrum')}
+   <div class="rcv">${int?`<div class="who">${NETS.int.icon(56)}<b>${esc(u.name)}</b><span class="mu" style="font-size:12.5px">Your ThesisVault account</span></div>`:`<div class="qr">${qrSvg(addr)}</div>`}
+    <div class="addrbox"><div style="min-width:0"><small>${int?'ThesisVault address':'Arbitrum address'}</small><b>${longShort(addr)}</b></div><button class="ibtn" data-act="copyAddr" data-v="${addr}" title="Copy address"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div>
+    <div class="tips">${int?`<div><i>⚡</i><span>Share this address with another ThesisVault user. Their pUSD arrives instantly, with no fee.</span></div>`
+     :`<div><i>↻</i><span>This is your account address on Arbitrum. USDC sent here turns into pUSD 1:1 automatically.</span></div>
+      <div><i>➚</i><span>Send a minimum of $1 of <u>USDC</u> on the <u>Arbitrum</u> network. Other tokens or networks can be lost.</span></div>`}</div></div>
+   ${int?`<div class="dim" style="font-size:12px;margin-top:12px">Demo: switch account in the sidebar and send pUSD to ${esc(u.name)} from the Withdraw page.</div>`
+    :`<div class="demo"><div class="row sp"><b style="font-weight:500">Simulate a transfer</b><span class="chip wa">Demo</span></div>
+     <div class="mu" style="font-size:12px;margin:4px 0 10px">No real funds move on this prototype. Pretend USDC was sent to the address above.</div>
+     <div class="row" style="gap:8px"><label class="pct" style="flex:1;width:auto"><input type="number" id="simAmt" value="1000" min="1" step="1"><span>USDC</span></label><button class="btn pri" data-act="simDep">Simulate deposit</button></div></div>`}`}</div>`}
+function sendCheck(){const W=sndS(),a=parseFloat(W.amt)||0,bal=S.users[S.uid].usd;
+  if(!W.to)return [false,'Select recipient'];if(!a)return [false,'Enter amount'];if(a<1)return [false,'Minimum is 1'];if(a>bal+1e-9)return [false,'Not enough pUSD'];
+  return [true,W.net==='int'?`Send ${fmt(a)} pUSD`:`Withdraw ${fmt(a)} USDC`]}
+function vWithdraw(){if(sndS().to&&sndS().to.uid===S.uid)sndS().to=null;const W=sndS(),uid=S.uid,u=S.users[uid],F=S.ui.cash,show=F&&F.kind!=='deposit',int=W.net==='int',tok=tokOf(false,W.net),[ok,lbl]=sendCheck();
+  $('#view').innerHTML=`<div class="cash"><h1 class="h1e">Withdraw</h1>
+   ${show?cashFlow(F):`<div class="mu" style="margin:-6px 0 14px">Send USDC to any Arbitrum address, or pUSD to another ThesisVault user.</div>${cashTabs(false)}
+   ${pick('tok','Token',TOKS[tok].icon(36),tok)}
+   ${pick('net','Network',NETS[W.net].icon(36),int?'Another ThesisVault user':'Arbitrum')}
+   ${pick('rcp','Recipient',W.to&&W.to.uid?`<span class="av" style="width:36px;height:36px;background:#2973ff2e;color:var(--bri)">${initials(uname(W.to.uid))}</span>`:ico('var(--in2)','<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a3 3 0 0 1 3-3h11a2 2 0 0 1 2 2v1h-9a3 3 0 0 0 0 6h9v4a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3z"/><path d="M10 9h11v2H10a1 1 0 0 1 0-2"/></svg>',36,'var(--mu)'),
+     W.to?(W.to.uid?esc(uname(W.to.uid)):longShort(W.to.addr)):'Select recipient',W.to&&W.to.uid?longShort(W.to.addr):'')}
+   <div class="amtbox big"><div class="row" style="justify-content:center;gap:6px;align-items:baseline"><input type="number" id="amt" placeholder="0" min="0" step="0.01" value="${esc(W.amt)}" data-input="sndAmt" style="max-width:200px"><span class="mu" style="font-size:22px">${tok}</span></div>
+    <div class="usd mono" id="est">$${fmt(parseFloat(W.amt)||0)}</div>
+    <div class="avl">${TOKS.pUSD.icon(30)}<div class="grow"><small>Balance</small><b class="mono">${fmt(u.usd)} pUSD</b></div><button class="btn sm" data-act="cashMax" ${u.usd>0?'':'disabled'}>Use max</button></div></div>
+   <button class="btn pri blk" style="margin-top:12px;height:46px" id="tradeBtn" data-act="cashGo" ${ok?'':'disabled'}>${lbl}</button>
+   ${u.usd<1?`<div class="note" style="margin-top:10px">Your balance is empty. <a class="bri" href="#/deposit">Deposit USDC</a> first.</div>`:''}
+   ${[['You send',tok==='pUSD'?'pUSD from your balance':'pUSD, converted to USDC 1:1'],['Network',int?'ThesisVault (internal)':'Arbitrum Sepolia'],['Arrives',int?'Instantly':'About a minute'],['Fee','None']].map(([k,x])=>`<div class="kv"><span class="mu">${k}</span><span>${x}</span></div>`).join('')}`}</div>`}
+VIEW.deposit=vDeposit;
+VIEW.withdraw=vWithdraw;
+const drawCash=()=>{if(onCash())VIEW[route().name]();else shell()};
+
+/* bottom-sheet pickers: token, network, recipient */
+function sheetList(){const X=S.ui.sheet,dep=X.page==='deposit',st=dep?rcvS():sndS(),q=(X.q||'').trim().toLowerCase(),uid=S.uid;
+  const it=(act,v,icon,name,sub,right,on,dis)=>`<button class="it ${on?'on':''}" data-act="${act}" data-v="${v}" ${dis?'disabled':''}>${icon}<div class="grow" style="min-width:0"><div>${name}</div>${sub?`<div class="mu" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${sub}</div>`:''}</div>${right||''}</button>`;
+  const soon='<span class="chip" style="font-size:10.5px">Soon</span>',hit=s=>!q||s.toLowerCase().includes(q);
+  if(X.k==='tok'){const ks=!dep&&st.net==='int'?['pUSD']:['USDC','USDT'];
+    return ks.filter(k=>hit(k+' '+TOKS[k].sub)).map(k=>it('pickTok',k,TOKS[k].icon(36),k,TOKS[k].sub,TOKS[k].soon?soon:'',tokOf(dep,st.net)===k,TOKS[k].soon)).join('')||'<div class="dim" style="padding:16px">No tokens match.</div>'}
+  if(X.k==='net'){const tok=dep?'USDC':'USDC';
+    return `${hit('thesisvault user internal')?it('pickNet','int',NETS.int.icon(36),netName('int',dep),dep?'For receiving inside the app':'Instant, no fee','<span class="chip int">Internal</span>',st.net==='int'):''}
+     <div class="lab">Networks for ${tok}</div>${['arb','eth','base','sol'].filter(k=>hit(NETS[k].name)).map(k=>it('pickNet',k,NETS[k].icon(36),NETS[k].name,'',NETS[k].soon?soon:'',st.net===k,NETS[k].soon)).join('')}`}
+  const qa=(X.q||'').trim();
+  if(st.net==='int'){const us=Object.entries(S.users).filter(([k,u])=>k!==uid&&(hit(u.name)||acctAddr(k).toLowerCase()===q));
+    return us.map(([k,u])=>it('pickRcp',k,`<span class="av" style="width:36px;height:36px;background:#2973ff2e;color:var(--bri)">${initials(u.name)}</span>`,esc(u.name),longShort(acctAddr(k)),'',st.to&&st.to.uid===k)).join('')
+      ||`<div class="dim" style="padding:14px 16px">${isAddr(qa)?'No ThesisVault user has this address.':'No other ThesisVault users match.'}</div>`}
+  const cs=(S.users[uid].contacts||[]).filter(a=>hit(a));
+  return `${isAddr(qa)?it('pickRcp','@'+qa,ico('var(--in2)','↗',36,'var(--bri)'),'Send to this address',longShort(qa)):qa?`<div class="er" style="padding:10px 16px;font-size:12.5px">Enter a full Arbitrum address (0x followed by 40 characters).</div>`:''}
+   ${cs.length?`<div class="lab">Recent</div>${cs.map(a=>it('pickRcp','@'+a,ico('var(--in2)','↗',36,'var(--mu)'),longShort(a),'Arbitrum','',st.to&&st.to.addr===a)).join('')}`:qa?'':'<div class="mu" style="padding:6px 16px 14px">You have no contacts for the Arbitrum network yet.</div>'}`}
+function drawSheet(){const X=S.ui.sheet,el=$('#sheet');if(!X){el.innerHTML='';return}
+  const rcp=X.k==='rcp',dep=X.page==='deposit',ph={tok:'Search tokens',net:'Search networks',rcp:sndS().net==='int'?'Search name or ThesisVault address':'Enter wallet address'}[X.k];
+  el.innerHTML=`<div class="sheetbg" data-act="sheetClose"><div class="sheet" data-act="noop">
+   ${rcp?`<div class="row sp" style="padding:16px 16px 4px"><b style="font-weight:500;font-size:15px">Select a contact, or enter an address</b><button class="xbtn" data-act="sheetClose" title="Close">✕</button></div>`:''}
+   <div class="sh ${rcp?'boxed':''}"><span class="mu">${rcp?'◉':'⌕'}</span><input id="sheetQ" data-input="sheetQ" placeholder="${ph}" value="${esc(X.q||'')}" autocomplete="off" spellcheck="false"></div>
+   <div class="lst" id="sheetL">${sheetList()}</div></div></div>`;
+  setTimeout(()=>{const i=$('#sheetQ');i&&i.focus()},0)}
+function closeSheet(){S.ui.sheet=null;drawSheet()}
+async function runCash(kind,amt,to){if(S.ui.cash&&S.ui.cash.step<2)return;
+  S.ui.cash={kind,amt,to,step:0,ref:hex(kind+amt+Date.now(),64),from:kind==='deposit'?hex('ext'+Date.now(),40):null};drawCash();
+  await sleep(1000);if(!S.ui.cash)return;S.ui.cash.step=1;save();drawCash();
+  await sleep(1200);const F=S.ui.cash;if(!F)return;
+  if(kind==='deposit')chain.deposit(S.uid,amt,F.from,F.ref);
+  else if(kind==='send')chain.transfer(S.uid,to.uid,amt,F.ref);
+  else{chain.withdraw(S.uid,amt,to.addr,F.ref);const u=S.users[S.uid];u.contacts=[to.addr,...(u.contacts||[]).filter(a=>a!==to.addr)].slice(0,8)}
+  F.step=2;save();drawCash();shell();
+  toast(kind==='deposit'?`Received ${fmt(amt)} USDC as pUSD`:kind==='send'?`Sent ${fmt(amt)} pUSD to ${uname(to.uid)}`:`Withdrew ${fmt(amt)} USDC to ${short(to.addr)}`)}
 
 /* ---- staff ---- */
 VIEW.staff=()=>{const pd=S.reqs.filter(r=>r.status==='Requested'&&r.type==='deposit'),pr=S.reqs.filter(r=>r.status==='Requested'&&r.type==='redeem'),live=S.vaults.filter(v=>v.state==='Live');
@@ -825,9 +924,16 @@ const ACT={
   ftheme(el){S.ui.f=el.dataset.v;save();VIEW.earn()},
   clearf(){S.ui.f='all';S.ui.q='';$('#sq').value='';save();VIEW.earn()},
   flowDone(){S.ui.flow=null;save();rerenderKeepScroll()},
-  cashDone(){S.ui.cash=null;save();rerenderKeepScroll()},
-  cashMax(){const dep=route().name==='deposit',u=S.users[S.uid];$('#amt').value=Math.floor((dep?u.walletUsd:u.usd)*100)/100;INP.cashAmt($('#amt'))},
-  cashGo(){runCash(route().name)},
+  cashDone(){const k=S.ui.cash&&S.ui.cash.kind;S.ui.cash=null;if(k&&k!=='deposit')sndS().amt='';save();rerenderKeepScroll()},
+  cashMax(){$('#amt').value=Math.floor(S.users[S.uid].usd*100)/100;INP.sndAmt($('#amt'))},
+  cashGo(){const W=sndS(),[ok]=sendCheck();if(!ok)return;runCash(W.net==='int'?'send':'withdraw',Math.round(parseFloat(W.amt)*100)/100,W.to)},
+  simDep(){const a=Math.round((parseFloat($('#simAmt').value)||0)*100)/100;if(!(a>=1))return toast('Minimum is 1 USDC');runCash('deposit',a)},
+  copyAddr(el){const a=el.dataset.v;(navigator.clipboard?navigator.clipboard.writeText(a):Promise.reject()).then(()=>toast('Address copied')).catch(()=>toast(a))},
+  sheet(el){S.ui.sheet={k:el.dataset.v,page:route().name,q:''};drawSheet()},
+  sheetClose(){closeSheet()},noop(){},
+  pickTok(){closeSheet()},
+  pickNet(el){const dep=S.ui.sheet.page==='deposit',st=dep?rcvS():sndS();if(st.net!==el.dataset.v){st.net=el.dataset.v;if(!dep)st.to=null}closeSheet();save();drawCash()},
+  pickRcp(el){const v=el.dataset.v,W=sndS();W.to=v[0]==='@'?{addr:v.slice(1)}:{uid:v,addr:acctAddr(v)};closeSheet();save();drawCash()},
   vper(el){S.ui.vper=el.dataset.v;rerenderKeepScroll()},
   src(el){S.draft.src=el.dataset.v;if(el.dataset.v==='manual'){S.draft.rows=S.draft.rows||SAMPLE_ROWS.map(r=>({...r}));syncManual()}else runBuild();save();vPortfolio()},
   wbPick(){S.draft.stage=Math.max(S.draft.stage||1,2);S.draft.open=2;syncManual();save();vPortfolio();const f=$('[data-input=rowW]');f&&f.focus()},
@@ -868,7 +974,7 @@ const ACT={
   claimFees(el){const v=vaultById(el.dataset.id),p=chain.claimFees(S.uid,v);save();rerenderKeepScroll();toast(`Claimed ${fmt(p)} pUSD in fees`)},
   settle(){settleAll()},ff(){fastForward(5)},
   mode(el){S.mode=el.dataset.v;save();VIEW.staff()},
-  simLP(){const v=vaultById($('#simV').value);if(S.users.sara.usd<250)return toast('Sara has under 250 pUSD');chain.processNow(v,chain.requestDeposit('sara',v,250));save();VIEW.staff();toast(`Sara invested 250 pUSD in ${v.symbol}`)},
+  simLP(){const v=vaultById($('#simV').value);if(S.users.sara.usd<250)chain.deposit('sara',1000,hex('sara-ext'+Date.now(),40));chain.processNow(v,chain.requestDeposit('sara',v,250));save();VIEW.staff();toast(`Sara invested 250 pUSD in ${v.symbol}`)},
   reset(){if(confirm('Reset all demo data in this browser?')){localStorage.removeItem(KEY);S=initState();save();location.hash='#/create/portfolio';render()}}
 };
 const INP={
@@ -878,10 +984,8 @@ const INP={
   mgmt(el){S.terms.mgmt=+el.value;$('#lm').textContent=fmt(+el.value,2);updTerms()},perf(el){S.terms.perf=+el.value;$('#lp').textContent=el.value;updTerms()},
   aumT(el){S.terms.aumT=+el.value;$('#calc').innerHTML=calcPanel();const r=$('#calc input[data-input=aumT]');r&&r.focus()},
   ret(el){S.terms.ret=+el.value;$('#calc').innerHTML=calcPanel();const r=$('#calc input[data-input=ret]');r&&r.focus()},
-  cashAmt(el){const dep=route().name==='deposit',u=S.users[S.uid],a=parseFloat(el.value)||0,max=dep?u.walletUsd:u.usd,b=$('#tradeBtn');if(!b)return;
-    $('#est').textContent=dep?'≈ '+fmt(a)+' pUSD':'≈ '+fmt(a)+' USDC';
-    const msg=!a?'Enter an amount':a<1?'Minimum is 1':a>max+1e-9?(dep?'Not enough USDC in your wallet':'Not enough pUSD'):(dep?'Deposit '+fmt(a)+' USDC':'Withdraw '+fmt(a)+' pUSD');
-    b.textContent=msg;b.disabled=!(a>=1&&a<=max+1e-9)},
+  sndAmt(el){sndS().amt=el.value;$('#est').textContent='$'+fmt(parseFloat(el.value)||0);const [ok,l]=sendCheck(),b=$('#tradeBtn');if(b){b.textContent=l;b.disabled=!ok}save()},
+  sheetQ(el){if(!S.ui.sheet)return;S.ui.sheet.q=el.value;$('#sheetL').innerHTML=sheetList()},
   est(el){const v=vaultById(route().a);if(!v)return;const a=parseFloat(el.value)||0,b=$('#tradeBtn'),u=S.users[S.uid].usd;$('#est').textContent='≈ '+fmt(a/navOf(v),2)+' units';
     const msg=!a?'Enter an amount':a<10?'Minimum is 10 pUSD':a>u+1e-9?'Not enough pUSD':'Invest '+fmt(a)+' pUSD';b.textContent=msg;b.disabled=!(a>=10&&a<=u+1e-9)},
   estR(el){const v=vaultById(route().a);if(!v)return;const a=parseFloat(el.value)||0,b=$('#tradeBtn'),free=v.holders[S.uid]||0;$('#est').textContent='≈ $'+fmt(a*navOf(v),2);
@@ -903,7 +1007,7 @@ const CHG={
 document.addEventListener('click',e=>{if(e.target.closest('a[target="_blank"]'))return;const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){if(el.tagName==='A'&&el.dataset.act!=='newvault')e.preventDefault();f(el,e)}});
 document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.input&&INP[e.target.dataset.input];if(f)f(e.target)});
 document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.change&&CHG[e.target.dataset.change];if(f)f(e.target)});
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#sq').focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ui.sheet)return closeSheet();if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#sq').focus()}});
 window.addEventListener('hashchange',render);
 setInterval(()=>{ // auto-settle + countdown
   if(S.auto>0&&!S.settling&&Date.now()-S.lastSettle>=S.auto*1000)settleAll();
