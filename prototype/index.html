@@ -657,7 +657,7 @@ function flowCard(v){const F=S.ui.flow;if(!F||F.vid!==v.id)return '';const dep=F
   return `<div class="flow" style="margin-bottom:16px"><h3>${dep?'Investing '+fmt(F.amt)+' pUSD':'Redeeming '+fmt(F.amt,4)+' units'}</h3>
    <div style="margin:12px 0">${steps.map((t,k)=>`<div class="fs ${k<F.step||F.step===2&&k===2?'done':k===F.step?'run':'wait'}"><i>${k<F.step||F.step===2&&k===2?'✓':''}</i>${t}</div>`).join('')}</div>
    ${F.step===2?`<div class="mu" style="font-size:12.5px;margin-bottom:10px">${dep?`${fmt(F.res,4)} units at NAV ${fmt(F.nav,4)}`:`${fmt(F.res)} pUSD back in your wallet at NAV ${fmt(F.nav,4)}`}</div>`:''}
-   <div class="kv" style="border-top:1px solid var(--st);padding-top:10px"><span class="mu">Reference ID</span><span class="mono" style="font-size:12px">${short(F.ref)}</span></div>
+   <div class="kv" style="border-top:1px solid var(--st);padding-top:10px"><span class="mu">Reference ID</span><span class="mono" style="font-size:12px">${txLink(F.ref,'bri')}</span></div>
    ${F.step===2?`<button class="btn blk" style="margin-top:10px" data-act="flowDone">Done</button>`:''}</div>`}
 function vaultSide(v){const uid=S.uid,u=S.users[uid],nav=navOf(v),pos=v.holders[uid]||0,tab=S.ui.tab,F=S.ui.flow,busy=F&&F.step<2;
   const mine=S.reqs.filter(r=>r.vid===v.id&&r.uid===uid).slice(-5).reverse(),inv=tab==='invest';
@@ -719,11 +719,13 @@ VIEW.manage=()=>{$('#view').innerHTML=myVaults(false)};
 VIEW.manager=()=>{location.replace('#/manage')};
 
 /* ---- activity ---- */
+const EXPLORER='https://sepolia.arbiscan.io';
+const txLink=(h,cls='')=>`<a class="${cls}" href="${EXPLORER}/tx/${h}" target="_blank" rel="noopener" title="View on Arbiscan">${short(h)} ↗</a>`;
 const TXLBL={'Faucet.Claimed':'Received test pUSD','VaultFactory.VaultCreated':'Created vault','Vault.Seeded':'Seeded vault','Vault.FeesClaimed':'Claimed manager fees'};
 function myTx(uid){
   const tr=S.reqs.filter(r=>r.uid===uid).map(r=>{const v=vaultById(r.vid),dep=r.type==='deposit',done=r.status==='Settled';
-    return {ts:r.ts||0,type:dep?'Invest':'Redeem',v,amt:dep?'−'+fmt(r.amount)+' pUSD':'−'+fmt(r.amount,4)+' units',
-      det:done?(dep?`+${fmt(r.result,4)} units at NAV ${fmt(r.fillNav,4)}`:`+${fmt(r.result)} pUSD at NAV ${fmt(r.fillNav,4)}`):'',status:r.status,tx:r.tx||hex(r.id+r.vid,64)}});
+    return {ts:r.ts||0,type:dep?'Invest':'Redeem',v,amt:dep?'−'+fmt(r.amount)+' pUSD':done?'+'+fmt(r.result)+' pUSD':'—',
+      det:dep?(done?`+${fmt(r.result,4)} units at NAV ${fmt(r.fillNav,4)}`:''):`−${fmt(r.amount,4)} units${done?' at NAV '+fmt(r.fillNav,4):''}`,status:r.status,tx:r.tx||hex(r.id+r.vid,64)}});
   const ev=S.log.filter(l=>l.uid===uid&&TXLBL[l.ev]).map(l=>{const v=S.vaults.find(x=>x.symbol===l.args.vault),a=l.args;
     return {ts:l.ts||0,type:TXLBL[l.ev],v,amt:l.ev==='Faucet.Claimed'?'+'+a.amount:l.ev==='Vault.Seeded'?'−'+a.assets+' pUSD':l.ev==='Vault.FeesClaimed'?'+'+a.assets+' pUSD':'—',
       det:l.ev==='VaultFactory.VaultCreated'?'Cell '+a.cellId:l.ev==='Vault.Seeded'?a.shares+' units at NAV 1.0000':'',status:'Settled',tx:l.tx}});
@@ -735,10 +737,10 @@ VIEW.activity=()=>{const uid=S.uid,tab=S.ui.atab||'mine',rows=myTx(uid);
     <span class="dim" style="margin-left:auto;font-size:12px">${tab==='mine'?rows.length+' transactions · '+esc(uname(uid)):S.log.length+' events · Arbitrum Sepolia (simulated)'}</span></div>
    <div class="card scroll" style="max-height:none">${tab==='mine'?(rows.length?`<table class="t"><thead><tr><th>Date</th><th>Type</th><th>Vault</th><th class="r">Amount</th><th>Result</th><th>Status</th><th class="r">Tx</th></tr></thead><tbody>
     ${rows.map(x=>`<tr ${x.v?`class="click" data-act="open" data-id="${x.v.id}"`:''}><td class="mu mono" style="white-space:nowrap">${when(x.ts)}</td><td>${x.type}</td><td>${x.v?`<span class="row" style="gap:8px">${avatar(x.v.theme,24)}${esc(x.v.symbol)}</span>`:'<span class="dim">—</span>'}</td>
-     <td class="r mono ${x.amt[0]==='+'?'ok':''}">${x.amt}</td><td class="mu mono" style="font-size:12px">${x.det||'—'}</td><td><span class="chip ${x.status==='Settled'?'ok':x.status==='Cancelled'?'':'wa'}">${x.status==='Settled'?'Completed':x.status}</span></td><td class="r mono dim" style="font-size:12px">${short(x.tx)}</td></tr>`).join('')}</tbody></table>`
+     <td class="r mono ${x.amt[0]==='+'?'ok':''}">${x.amt}</td><td class="mu mono" style="font-size:12px">${x.det||'—'}</td><td><span class="chip ${x.status==='Settled'?'pri':x.status==='Cancelled'?'':'wa'}">${x.status==='Settled'?'Completed':x.status}</span></td><td class="r mono" style="font-size:12px">${txLink(x.tx,'bri')}</td></tr>`).join('')}</tbody></table>`
      :`<div class="dim" style="padding:40px;text-align:center">No transactions yet. <a class="bri" href="#/earn">Invest in a vault</a></div>`)
     :`<table class="t"><thead><tr><th>#</th><th>Event</th><th>Details</th><th class="r">Tx</th></tr></thead><tbody>
-    ${S.log.map(l=>`<tr><td class="mono dim">${l.n}</td><td class="code" style="font-size:12px;white-space:nowrap">${l.ev}</td><td class="mu code" style="font-size:11.5px">${Object.entries(l.args).map(([k,v])=>k+'='+esc(v)).join('  ')}</td><td class="r mono dim" style="font-size:12px">${short(l.tx)}</td></tr>`).join('')||'<tr><td colspan="4" class="dim">No events yet</td></tr>'}</tbody></table>`}</div>
+    ${S.log.map(l=>`<tr><td class="mono dim">${l.n}</td><td class="code" style="font-size:12px;white-space:nowrap">${l.ev}</td><td class="mu code" style="font-size:11.5px">${Object.entries(l.args).map(([k,v])=>k+'='+esc(v)).join('  ')}</td><td class="r mono" style="font-size:12px">${txLink(l.tx,'bri')}</td></tr>`).join('')||'<tr><td colspan="4" class="dim">No events yet</td></tr>'}</tbody></table>`}</div>
    <div class="dim" style="font-size:11.5px;margin-top:10px">${tab==='mine'?'Every invest and redeem fills at the latest NAV right after you confirm in your wallet.':'Raw contract events in the order they were emitted; names and fields match CONTRACT_SPEC.md.'}</div></div>`};
 
 /* ---- staff ---- */
@@ -831,7 +833,7 @@ const CHG={
   acct(el){S.uid=el.value;save();render()},
   ptype(el){S.terms.product=el.value;if(el.value==='etf')S.terms.perf=0;save();vTerms()}
 };
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){if(el.tagName==='A'&&el.dataset.act!=='newvault')e.preventDefault();f(el,e)}});
+document.addEventListener('click',e=>{if(e.target.closest('a[target="_blank"]'))return;const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){if(el.tagName==='A'&&el.dataset.act!=='newvault')e.preventDefault();f(el,e)}});
 document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.input&&INP[e.target.dataset.input];if(f)f(e.target)});
 document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.change&&CHG[e.target.dataset.change];if(f)f(e.target)});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#sq').focus()}});
