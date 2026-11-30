@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CyphaLab ThesisVault — prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -165,7 +165,34 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
 .tabs2{display:flex;background:var(--in);border-radius:10px;padding:3px;margin:12px 0}.tabs2 button,.tabs2 a{flex:1;height:34px;border:0;border-radius:8px;background:transparent;color:var(--mu);display:grid;place-items:center}.tabs2 button.on,.tabs2 a.on{background:var(--pri);color:#fff}
 
 @media(max-width:1100px){.split{grid-template-columns:1fr}.split>.rt{border-left:0;border-top:1px solid var(--st)}}
-@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto}.main{margin:0 8px 8px}.wb,.two,.terms2{grid-template-columns:1fr!important}.kpis{grid-template-columns:1fr 1fr!important}#view{padding:18px}.split{margin:-18px}.foot{margin:18px -18px -18px;padding:12px 18px}}
+.mtop,.mtabs,.navbg,.mcta{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}.wb,.two,.terms2{grid-template-columns:1fr!important}.kpis{grid-template-columns:1fr 1fr!important}#view{padding:18px}.split{margin:-18px;min-height:0}.foot{margin:18px -18px -18px;padding:12px 18px}
+  .mtop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;background:#000000e8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--st);padding:10px 12px 10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
+  .mtop .brand{font-size:15.5px;padding:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtop .mbal{margin-left:auto;font-size:13px;color:var(--mu);white-space:nowrap}.mtop .iconbtn{width:38px;height:38px;flex:none}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);height:auto;z-index:50;background:var(--bg);border-right:1px solid var(--st);transform:translateX(-100%);transition:transform .22s ease;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  body.nav-open{overflow:hidden}body.nav-open .side{transform:none;box-shadow:12px 0 40px #000c}body.nav-open .navbg{display:block;position:fixed;inset:0;z-index:45;background:#000000a6}
+  .side .nav a{padding:12px 10px}
+  .mtabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0a0a0af2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--st);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .mtabs a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--dim);padding:5px 0}.mtabs a.on{color:#fff}.mtabs svg{width:22px;height:22px}
+  .main{margin:0;border:0;border-radius:0;min-height:0;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  .foot{bottom:calc(61px + env(safe-area-inset-bottom));border-radius:0}
+  .mcta{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom));z-index:29;padding:10px 16px;background:#0a0a0af2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--st);transition:opacity .18s,transform .18s}.mcta .btn{height:44px}.mcta.off{opacity:0;transform:translateY(10px);pointer-events:none}
+  #toasts{bottom:calc(78px + env(safe-area-inset-bottom));width:calc(100vw - 32px)}
+  .card:has(>table.t),.panel:has(>table.t){overflow-x:auto}
+  .sheetbg{padding-top:0;place-items:end center}.sheet{width:100vw;max-height:86vh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(max-width:640px){#view{padding:16px}.split{margin:-16px}.split>.lf{padding:18px 16px 28px}.split>.rt{padding:18px 16px}.foot{margin:16px -16px -16px;padding:10px 16px}
+  .h1e{font-size:24px;margin:2px 0 18px}.hero .big{font-size:32px}.big{font-size:26px}.stats3{margin:16px 0 22px}
+  .homehd .homeact{width:100%}.homelg>.row{gap:10px!important;font-size:11.5px!important;white-space:nowrap}.homelg .seg{width:126px!important;flex:none}.homelg .seg button{padding:6px 4px}.homehd .homeact .btn{flex:1;min-width:0!important}
+  input[type=text],input[type=number],input[type=email],select,textarea{font-size:16px!important}.amtbox input{font-size:34px!important}.amtbox.big input{font-size:40px!important}
+  .btn.sm{height:36px}.spin{width:30px;height:30px;font-size:17px}.pct{height:40px}.wb.manual .pct,.wbv .pct{width:136px}.xbtn{width:34px;height:34px}.fchip{height:36px}.seg button{padding:9px 10px}.prow select{height:40px}
+  .filters .search{width:100%}.createrow{padding:14px 16px}
+  table.t th,table.t td{padding:10px 8px}table.t th:first-child,table.t td:first-child{padding-left:12px}table.t th:last-child,table.t td:last-child{padding-right:12px}
+  table.t td{white-space:normal}table.t td.r,table.t td.mono{white-space:nowrap}.hm{display:none}
+  table.m-ex :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(6)),table.m-hold :is(th,td):is(:nth-child(2),:nth-child(3)),
+  table.m-mine :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)),table.m-tx :is(th,td):is(:nth-child(3),:nth-child(5),:nth-child(7)),
+  table.m-tpl :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)){display:none}
+}
 
 /* gate */
 .gate{position:fixed;inset:0;z-index:40;background:radial-gradient(900px 500px at 50% -10%,#2973ff2a,transparent 60%),var(--bg);display:grid;place-items:center;padding:24px}
@@ -175,6 +202,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
 </head>
 <body>
 <div class="app">
+<header class="mtop"><a class="brand" href="#/home"><span class="mark">T</span>CyphaLab ThesisVault</a><span class="mbal mono" id="mbal"></span><button class="iconbtn" data-act="menu" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 5h12M3 9h12M3 13h12"/></svg></button></header>
+<div class="navbg" data-act="menu"></div>
 <aside class="side">
   <a class="brand" href="#/home"><span class="mark">T</span>CyphaLab ThesisVault</a>
   <label class="search"><span>⌕</span><input id="sq" type="text" placeholder="Search vaults" data-input="sq"><span class="kbd">/</span></label>
@@ -189,6 +218,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
 </aside>
 <main class="main"><div id="view"></div></main>
 </div>
+<nav class="mtabs" id="mtabs"></nav>
 <div class="gate" id="gate" hidden><div class="gbox"><span class="mark" style="width:44px;height:44px;border-radius:12px;font-size:22px">T</span><h1>CyphaLab ThesisVault</h1>
   <p class="mu">Launch a thematic vault in five minutes, or invest in one. Deposit USDC on Arbitrum to get started.</p>
   <button class="btn pri" data-act="login" id="gateBtn">Log in</button>
@@ -521,15 +551,17 @@ function shell(){
   const r=route(),uid=S.uid,me=S.users[uid],inv=S.vaults.filter(v=>v.manager!==uid).reduce((a,v)=>a+(v.holders[uid]||0)*navOf(v),0),mine=S.vaults.filter(v=>v.manager===uid).length;
   const L=(k,href,label,extra)=>`<a href="${href}" class="${r.name===k||(k==='earn'&&['vault','explore','me'].includes(r.name))||(k==='create'&&['manage','manager'].includes(r.name))?'on':''}">${label}<span>${extra||''}</span></a>`;
   $('#nav').innerHTML=L('home','#/home','Home','')+L('earn','#/earn','Earn',inv>=0.01?'$'+fmt(inv,0):'')+L('create','#/manage','Vaults under management',mine||'')+L('activity','#/activity','Activity',myTx(uid).length||'');
+  const I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',earn:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',create:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><path d="M17.25 14v6.5M14 17.25h6.5"/>',activity:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'};
+  $('#mtabs').innerHTML=[['home','#/home','Home'],['earn','#/earn','Earn'],['create','#/manage','Vaults'],['activity','#/activity','Activity']].map(([k,href,label])=>L(k,href,`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>${label}`).replace('<span></span>','')).join('');
   $('#nav2').innerHTML=L('staff','#/staff','Staff ops','')+`<a href="backend.html" target="_blank">Developer notes<span>↗</span></a>`;
   const mgmt=S.vaults.filter(v=>v.manager===uid).reduce((a,v)=>a+aum(v),0);
-  $('#bal').textContent='$'+fmt(userValue(uid))+' ';$('#subEarn').textContent='$'+fmt(inv,0);$('#subMgmt').textContent='$'+fmt(mgmt,0);
+  $('#bal').textContent='$'+fmt(userValue(uid))+' ';$('#mbal').textContent=signedIn()?'$'+fmt(userValue(uid)):'';$('#subEarn').textContent='$'+fmt(inv,0);$('#subMgmt').textContent='$'+fmt(mgmt,0);
   $('#authmode').textContent=AUTH.on?'Privy login':'demo login';
   $('#acctcard').innerHTML=signedIn()?`<div class="row" style="gap:10px"><span class="av" style="background:#2973ff2e;color:var(--bri)">${initials(me.name)}</span><div class="grow"><div class="nm">${esc(me.name)}</div><div class="ad mono">${me.addr?short(me.addr):AUTH.on?'Privy wallet':'Demo account'}</div></div></div>
     <div class="row" style="gap:6px;margin-top:10px"><select data-change="acct" title="Act as another demo account" style="flex:1;height:32px;padding:4px 8px;font-size:12px">${Object.entries(S.users).map(([k,u])=>`<option value="${k}" ${k===uid?'selected':''}>${esc(u.name)}</option>`).join('')}</select><button class="btn sm" data-act="logout">Log out</button></div>`
    :`<div class="row sp"><span class="mu">Not logged in</span><button class="btn pri sm" data-act="login">Log in</button></div>`;
 }
-function render(){if(S.ui.sheet)closeSheet();shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,0);
+function render(){document.body.classList.remove('nav-open');if(S.ui.sheet)closeSheet();shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,0);
   if(S.ui.scrollNew){S.ui.scrollNew=0;const e=$('#newvault');if(e)window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-16))}}
 function rerenderKeepScroll(){const y=window.scrollY;shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,y)}
 
@@ -594,7 +626,7 @@ function tablePanel(){const d=S.draft,hs=d.holdings,cands=Object.keys(TK).filter
   const man=d.src==='manual';
   return `<div class="row sp" style="margin-bottom:10px"><div><h2>Holdings</h2><div class="mu mono" style="font-size:12px">${hs.length} names · ${man?'your portfolio · mostly '+THEMES[d.theme].name:THEMES[d.theme].name+' · '+MIXNAME[d.mixKey]}</div></div></div>
    ${d.notice?`<div class="disc" style="margin-bottom:10px">${esc(d.notice)}</div>`:''}
-   <div class="card scroll"><table class="t"><thead><tr><th>TICKER</th><th>NAME</th><th>SEGMENT</th><th>TIER</th><th class="r">THEME REV</th><th class="r">ADV $M</th><th class="r">WEIGHT %</th>${man?'':'<th></th>'}</tr></thead><tbody>
+   <div class="card scroll"><table class="t m-tpl"><thead><tr><th>TICKER</th><th>NAME</th><th>SEGMENT</th><th>TIER</th><th class="r">THEME REV</th><th class="r">ADV $M</th><th class="r">WEIGHT %</th>${man?'':'<th></th>'}</tr></thead><tbody>
    ${hs.map(h=>`<tr style="${h.unknown?'background:#ff4a4a10':''}"><td class="mono"><b>${h.t}</b>${h.mk==='KR'?' <span class="chip" style="font-size:10px;padding:1px 6px">KR</span>':''}</td><td class="${h.unknown?'er':'mu'}">${esc(h.name)}</td><td class="mu">${esc(h.seg)}</td><td>${h.tier==='—'?'—':`<span class="chip ${h.tier==='Pure-play'?'pri':''}">${h.tier}</span>`}</td><td class="r mono">${h.unknown?'—':h.rev+'%'}</td><td class="r mono">${h.unknown?'—':fmt(h.adv,0)}</td>
    ${man?`<td class="r mono">${fmt(h.w,1)}</td>`:`<td class="r"><label class="pct"><button type="button" class="spin" data-act="wstep" data-d="-0.1" tabindex="-1">−</button><input type="number" step="0.1" min="0" max="100" value="${h.w}" data-change="weight" data-t="${h.t}"><span>%</span><button type="button" class="spin" data-act="wstep" data-d="0.1" tabindex="-1">+</button></label></td><td class="r"><button class="btn ghost sm" data-act="rm" data-t="${h.t}" title="Remove">✕</button></td>`}</tr>`).join('')}
    </tbody></table></div>
@@ -723,9 +755,9 @@ function exRows(){const q=(S.ui.q||'').trim().toLowerCase(),f=S.ui.f||'all',sort
   const key={aum:v=>-aum(v),ret:v=>-navOf(v),fee:v=>v.mgmtBps,new:v=>-v.createdEpoch}[sort];
   return vs.sort((x,y)=>key(x)-key(y));}
 function exTable(){const vs=exRows(),uid=S.uid;
-  return vs.length?`<table class="t"><thead><tr><th>Product</th><th class="r">Return</th><th class="r">AUM</th><th class="r">Withdrawals</th><th class="r">Fee</th><th class="r">Min. deposit</th></tr></thead><tbody>
+  return vs.length?`<table class="t m-ex"><thead><tr><th>Product</th><th class="r">Return</th><th class="r">AUM</th><th class="r">Withdrawals</th><th class="r">Fee</th><th class="r">Min. deposit</th></tr></thead><tbody>
    ${vs.map(v=>{const ch=(navOf(v)-1)*100,own=(v.holders[uid]||0)*navOf(v);return `<tr class="click" data-act="open" data-id="${v.id}"><td><div class="vname">${avatar(v.theme)}<div><b>${esc(v.name)}</b><small>Vault · ${esc(v.symbol)}${own>0.005?` · <span class="own">You own $${fmt(own,own<1?2:0)}</span>`:''}</small></div></div></td>
-    <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span> <span class="mu">since launch</span></td><td class="r mono">$${fmt(aum(v),0)}</td><td class="r">Instant</td><td class="r mono">${feeLabel(v)}</td><td class="r mono">$10</td></tr>`}).join('')}</tbody></table>`
+    <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span> <span class="mu hm">since launch</span></td><td class="r mono">$${fmt(aum(v),0)}</td><td class="r">Instant</td><td class="r mono">${feeLabel(v)}</td><td class="r mono">$10</td></tr>`}).join('')}</tbody></table>`
    :`<div class="dim" style="padding:40px;text-align:center">No vaults match. <a href="#" data-act="clearf" class="bri">Clear filters</a></div>`}
 VIEW.earn=()=>{const uid=S.uid,u=S.users[uid],f=S.ui.f||'all',pos=S.vaults.filter(v=>v.manager!==uid&&(v.holders[uid]||0)*navOf(v)>=0.005),inv=pos.reduce((a,v)=>a+v.holders[uid]*navOf(v),0);
   const chips=[['all','All products'],['sec','AI Security'],['qnt','Quantum'],['rob','Robotics & Chips'],['drg','Drug Discovery'],['mine','Mine']];
@@ -734,7 +766,7 @@ VIEW.earn=()=>{const uid=S.uid,u=S.users[uid],f=S.ui.f||'all',pos=S.vaults.filte
    <div class="sec2"><h2>Your holdings</h2><span class="mu mono" style="font-size:17px">$${fmt(inv)}</span></div>
    ${pos.length?`<div class="card" style="margin-bottom:34px"><table class="t"><thead><tr><th>Position</th><th class="r">Return</th><th class="r">Balance</th></tr></thead><tbody>
     ${pos.map(v=>{const nav=navOf(v),val=v.holders[uid]*nav,ch=(nav-1)*100;return `<tr class="click" data-act="open" data-id="${v.id}"><td><div class="vname">${avatar(v.theme)}<div><b>${esc(v.name)}</b><small>Vault · ${esc(v.symbol)}${v.manager===uid?' · Manager':''}</small></div></div></td>
-     <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span> <span class="mu">since launch</span></td><td class="r"><div class="mono">$${fmt(val)}</div><div class="mu mono" style="font-size:11.5px">${fmt(v.holders[uid],4)} units</div></td></tr>`}).join('')}</tbody></table></div>`
+     <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span> <span class="mu hm">since launch</span></td><td class="r"><div class="mono">$${fmt(val)}</div><div class="mu mono" style="font-size:11.5px">${fmt(v.holders[uid],4)} units</div></td></tr>`}).join('')}</tbody></table></div>`
     :`<div class="holdbox" style="margin-bottom:34px">${u.usd>=1?`<b>Your ${fmt(u.usd,0)} pUSD isn't invested yet.</b><div class="mu" style="font-size:12.5px">Pick a thematic vault below, or <a class="bri" href="#/create/portfolio">launch your own</a> in five minutes.</div>`:`<b>Your balance is empty.</b><div class="mu" style="font-size:12.5px"><a class="bri" href="#/deposit">Deposit USDC on Arbitrum</a> to start investing. It arrives as pUSD 1:1.</div>`}</div>`}
    <div class="sec2"><h2>ThesisVault</h2></div>
    <div class="filters"><label class="search"><span>⌕</span><input type="text" placeholder="Search name, manager or ticker" value="${esc(S.ui.q||'')}" data-input="exq" id="exq"></label>
@@ -797,13 +829,17 @@ VIEW.vault=r=>{const v=vaultById(r.a);if(!v){$('#view').innerHTML='<div class="p
     <div><h3 style="margin-bottom:8px">How it works</h3><p class="mu" style="line-height:1.6;font-size:12.5px;margin:0">${esc(v.desc)||'—'}</p>
      <p class="mu" style="line-height:1.6;font-size:12.5px">This vault is managed by <b style="color:#fff">${esc(v.mgrName)}</b> and holds listed equities through a segregated cell of the platform SPV. Invest and redeem in pUSD: once you confirm in your wallet, the order fills at the latest NAV. Your units track the basket after a ${fmt(v.mgmtBps/100,2)}% annual management fee${v.perfBps?' and a performance fee':''}.</p>
      <div class="dim code" style="font-size:10.5px">compositionHash ${short(v.compHash)} · disclosure ${disc}</div></div></div>
-   <h3 style="margin-bottom:10px">Holdings</h3><div class="card"><table class="t"><thead><tr><th>Company</th><th>Segment</th><th>Tier</th><th class="r">Weight</th></tr></thead><tbody>${v.holdings.map(h=>`<tr><td><b style="font-weight:500">${h.t}</b> <span class="mu">${esc(h.name)}</span></td><td class="mu">${esc(h.seg)}</td><td class="mu">${h.tier}</td><td class="r mono">${fmt(h.w,1)}%</td></tr>`).join('')}</tbody></table></div>
-  </div><div class="rt">${vaultSide(v)}</div></div>`;};
+   <h3 style="margin-bottom:10px">Holdings</h3><div class="card"><table class="t m-hold"><thead><tr><th>Company</th><th>Segment</th><th>Tier</th><th class="r">Weight</th></tr></thead><tbody>${v.holdings.map(h=>`<tr><td><b style="font-weight:500">${h.t}</b> <span class="mu">${esc(h.name)}</span></td><td class="mu">${esc(h.seg)}</td><td class="mu">${h.tier}</td><td class="r mono">${fmt(h.w,1)}%</td></tr>`).join('')}</tbody></table></div>
+  </div><div class="rt">${vaultSide(v)}</div></div>
+  ${v.state==='Live'?`<div class="mcta"><button class="btn pri blk" data-act="toTrade" data-v="invest">Invest</button>${(v.holders[S.uid]||0)>0?'<button class="btn blk" data-act="toTrade" data-v="redeem">Redeem</button>':''}</div>`:''}`;
+  if(ctaObs)ctaObs.disconnect();const c=$('.mcta'),rt=$('.rt');
+  if(c&&rt&&window.IntersectionObserver){ctaObs=new IntersectionObserver(([e])=>c.classList.toggle('off',e.isIntersecting),{rootMargin:'0px 0px -140px 0px'});ctaObs.observe(rt)}};
+let ctaObs=null;
 
 /* ---- manager ---- */
 function myVaults(open){const uid=S.uid,mine=S.vaults.filter(v=>v.manager===uid);
   return `<h1 class="h1e" style="margin-bottom:18px">Vaults under management</h1><div class="sec2"><h2>Your vaults</h2><span class="mu" style="font-size:13px">${mine.length}</span></div>
-   ${mine.length?`<div class="card" style="margin-bottom:22px"><table class="t"><thead><tr><th>Vault</th><th class="r">Return</th><th class="r">AUM</th><th class="r">Investors</th><th class="r">Fee run-rate / yr</th><th class="r">Fees claimable</th><th></th></tr></thead><tbody>
+   ${mine.length?`<div class="card" style="margin-bottom:22px"><table class="t m-mine"><thead><tr><th>Vault</th><th class="r">Return</th><th class="r">AUM</th><th class="r">Investors</th><th class="r">Fee run-rate / yr</th><th class="r">Fees claimable</th><th></th></tr></thead><tbody>
    ${mine.map(v=>{const nav=navOf(v),ch=(nav-1)*100,cl=v.fees.mgr*nav;return `<tr><td><a class="vname" href="#/vault/${v.id}">${avatar(v.theme)}<div><b>${esc(v.name)}</b><small>${esc(v.symbol)} · ${v.state}</small></div></a></td>
     <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span></td><td class="r mono">$${fmt(aum(v),0)}</td><td class="r mono">${lps(v)}</td><td class="r mono">${fmt(aum(v)*v.mgmtBps/1e4*0.75,2)} pUSD</td><td class="r mono">${fmt(cl,2)} pUSD</td>
     <td class="r"><button class="btn sm" data-act="claimFees" data-id="${v.id}" ${cl<0.01?'disabled':''}>Claim</button></td></tr>`}).join('')}</tbody></table></div>`
@@ -833,10 +869,10 @@ VIEW.home=()=>{const uid=S.uid,u=S.users[uid],tot=userValue(uid),net=u.netIn||0,
   const alloc=[['Cash','pUSD ready to invest or withdraw',u.usd,'#ffffff55','#/withdraw'],['Earn',earn.length+' vault'+(earn.length===1?'':'s'),sum(earn),'var(--bri)','#/earn'],
     ['Vaults under management',own.length?'Your seed in '+own.length+' vault'+(own.length===1?'':'s'):'None yet',sum(own),'var(--acc)','#/manage'],...(pend>0.005?[['Pending','Investments being processed',pend,'var(--wa)','#/activity']]:[])];
   const fresh=tot<0.005&&!myTx(uid).length;
-  $('#view').innerHTML=`<div style="max-width:1000px;margin:0 auto"><div class="row sp" style="margin:4px 0 26px;gap:12px;flex-wrap:wrap"><h1 class="h1e" style="margin:0">Home</h1><div class="row" style="gap:8px"><div style="text-align:right;margin-right:12px;line-height:1.3"><div class="mono" style="font-size:15px">${fmt(u.usd)} pUSD</div><div class="mu" style="font-size:12px">available to invest</div></div><a class="btn pri" href="#/deposit" style="min-width:110px">Deposit</a><a class="btn" href="#/withdraw" style="min-width:110px">Withdraw</a></div></div>
+  $('#view').innerHTML=`<div style="max-width:1000px;margin:0 auto"><div class="row sp homehd" style="margin:4px 0 26px;gap:12px;flex-wrap:wrap"><h1 class="h1e" style="margin:0">Home</h1><div class="row homeact" style="gap:8px"><div style="text-align:right;margin-right:12px;line-height:1.3"><div class="mono" style="font-size:15px">${fmt(u.usd)} pUSD</div><div class="mu" style="font-size:12px">available to invest</div></div><a class="btn pri" href="#/deposit" style="min-width:110px">Deposit</a><a class="btn" href="#/withdraw" style="min-width:110px">Withdraw</a></div></div>
    <section class="panel hero"><div class="row sp" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div><div class="mu">Total balance</div><div class="big mono">$${fmt(tot)}</div>
      ${fresh?`<div class="mu">Deposit USDC on Arbitrum to get started.</div>`:`<div class="mono"><span class="${pnl>=0?'ok':'er'}">${pnl>=0?'+':'−'}$${fmt(Math.abs(pnl))} (${pct(net>0?pnl/net*100:0,2)})</span> <span class="mu">all-time profit · $${fmt(net)} net deposited</span></div>`}</div></div>
-    ${fresh?'':`<div class="row sp" style="margin:20px 0 10px"><div class="row mu" style="gap:16px;font-size:12px"><span class="bri">— Total value</span><span>— Net deposited</span></div>
+    ${fresh?'':`<div class="row sp homelg" style="margin:20px 0 10px"><div class="row mu" style="gap:16px;font-size:12px"><span class="bri">— Total value</span><span>— Net deposited</span></div>
      <div class="seg" style="width:170px">${Object.keys(HP).map(k=>`<button data-act="hp" data-v="${k}" class="${hp===k?'on':''}">${k}</button>`).join('')}</div></div><div id="homeChart">${homeChart(uid)}</div>`}</section>
    ${fresh?`<div class="steps3">${[['1','Deposit USDC','Send USDC on Arbitrum to your account address. It arrives as pUSD 1:1.','#/deposit','Deposit','pri'],
      ['2','Invest in a vault','Pick a thematic vault run by a manager. Orders fill instantly at the latest NAV.','#/earn','Browse Earn',''],
@@ -859,7 +895,7 @@ function myTx(uid){
       det:l.ev==='Cashier.Deposited'?a.usdc+' USDC from '+(a.from||'Arbitrum'):l.ev==='Cashier.Withdrawn'?a.usdc+' USDC to '+(a.to||'Arbitrum'):l.ev==='VaultFactory.VaultCreated'?'Cell '+a.cellId:l.ev==='Vault.Seeded'?a.shares+' units at NAV 1.0000':'',status:'Settled',tx:l.tx}});
   return [...tr,...ev].sort((x,y)=>y.ts-x.ts)}
 const when=ts=>ts?new Date(ts).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
-function txTable(rows,empty){return rows.length?`<table class="t"><thead><tr><th>Date</th><th>Type</th><th>Vault</th><th class="r">Amount</th><th>Result</th><th>Status</th><th class="r">Tx</th></tr></thead><tbody>
+function txTable(rows,empty){return rows.length?`<table class="t m-tx"><thead><tr><th>Date</th><th>Type</th><th>Vault</th><th class="r">Amount</th><th>Result</th><th>Status</th><th class="r">Tx</th></tr></thead><tbody>
   ${rows.map(x=>`<tr ${x.v?`class="click" data-act="open" data-id="${x.v.id}"`:''}><td class="mu mono" style="white-space:nowrap">${when(x.ts)}</td><td>${x.type}</td><td>${x.v?`<span class="row" style="gap:8px">${avatar(x.v.theme,24)}${esc(x.v.symbol)}</span>`:'<span class="dim">—</span>'}</td>
    <td class="r mono ${x.amt[0]==='+'?'ok':''}">${x.amt}</td><td class="mu mono" style="font-size:12px">${x.det||'—'}</td><td><span class="chip ${x.status==='Settled'?'pri':x.status==='Cancelled'?'':'wa'}">${x.status==='Settled'?'Completed':x.status}</span></td><td class="r mono" style="font-size:12px">${txLink(x.tx,'mu')}</td></tr>`).join('')}</tbody></table>`
   :`<div class="dim" style="padding:30px;text-align:center">${empty}</div>`}
@@ -994,7 +1030,7 @@ VIEW.staff=()=>{const pd=S.reqs.filter(r=>r.status==='Requested'&&r.type==='depo
 const ACT={
   atab(el){S.ui.atab=el.dataset.v;save();VIEW.activity()},
   login(){doLogin()},
-  logout(){doLogout()},
+  logout(){doLogout()},menu(){document.body.classList.toggle('nav-open')},
   guest(){AUTH.on=false;$('#guestBtn').hidden=true;doLogin()},
   ftheme(el){S.ui.f=el.dataset.v;save();VIEW.earn()},
   clearf(){S.ui.f='all';S.ui.q='';$('#sq').value='';save();VIEW.earn()},
@@ -1041,6 +1077,7 @@ const ACT={
   copy(el){const u=location.href.split('#')[0]+'#/vault/'+el.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>toast(u))},
   open(el){S.ui.tab='invest';S.ui.flow=null;location.hash='#/vault/'+el.dataset.id},
   tab(el){S.ui.tab=el.dataset.v;save();rerenderKeepScroll()},
+  toTrade(el){const v=vaultById(route().a);if(!v)return;if(S.ui.tab!==el.dataset.v){S.ui.tab=el.dataset.v;save();refreshSide(v)}const rt=$('.rt');if(rt)window.scrollTo({top:rt.getBoundingClientRect().top+scrollY-66,behavior:'smooth'})},
   q(el){const v=el.dataset.v;$('#amt').value=v==='max'?Math.floor(S.users[S.uid].usd*100)/100:v;INP.est($('#amt'))},
   qr(el){const v=vaultById(route().a),free=v.holders[S.uid]||0;
     $('#amt').value=Math.floor(free*el.dataset.v/100*1e4)/1e4;INP.estR($('#amt'))},
@@ -1084,10 +1121,10 @@ const CHG={
   acct(el){S.uid=el.value;save();render()},
   ptype(el){S.terms.product=el.value;if(el.value==='etf')S.terms.perf=0;save();vTerms()}
 };
-document.addEventListener('click',e=>{if(e.target.closest('a[target="_blank"]'))return;const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){if(el.tagName==='A'&&el.dataset.act!=='newvault')e.preventDefault();f(el,e)}});
+document.addEventListener('click',e=>{if(e.target.closest('.side a'))document.body.classList.remove('nav-open');if(e.target.closest('a[target="_blank"]'))return;const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){if(el.tagName==='A'&&el.dataset.act!=='newvault')e.preventDefault();f(el,e)}});
 document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.input&&INP[e.target.dataset.input];if(f)f(e.target)});
 document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.change&&CHG[e.target.dataset.change];if(f)f(e.target)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ui.sheet)return closeSheet();if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#sq').focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('nav-open'))return document.body.classList.remove('nav-open');if(e.key==='Escape'&&S.ui.sheet)return closeSheet();if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#sq').focus()}});
 window.addEventListener('hashchange',render);
 setInterval(()=>{ // auto-settle + countdown
   if(S.auto>0&&!S.settling&&Date.now()-S.lastSettle>=S.auto*1000)settleAll();
