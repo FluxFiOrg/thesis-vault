@@ -558,7 +558,7 @@ function refreshWB(){if(!$('#tbl'))return;if(S.draft.src==='manual')syncManual()
 function onWeight(){syncManual();$('#rowTot').innerHTML=totalHtml();const b=$('#readyBtn');if(b)b.disabled=!wOK();if(S.draft.stage>2){$('#ana').innerHTML=rightPanel();$('#foot').innerHTML=footPanel()}save()}
 
 /* ---- 2. terms ---- */
-function symFor(){const base=THEMES[S.draft.theme].sym;let s=base,i=2;while(S.vaults.some(v=>v.symbol.toLowerCase()===s.toLowerCase()))s=base+(i++);return s}
+function symFor(){const base=THEMES[S.draft.theme].sym,n=S.vaults.filter(v=>v.symbol.toLowerCase().startsWith(base.toLowerCase())).length;return base+(n+1)}
 function initTerms(){if(S.terms&&S.terms.theme===S.draft.theme&&!S.deploy)return;S.terms={theme:S.draft.theme,name:S.draft.src==='template'?THEMES[S.draft.theme].name+' Leaders':'My '+THEMES[S.draft.theme].name+' Vault',symbol:symFor(),desc:S.draft.thesis||(S.draft.src==='template'?THEMES[S.draft.theme].desc:''),product:'etf',mgmt:0.75,perf:0,seed:100,aumT:40,ret:10,fixed:100000,disc:'lp'}}
 function termsErr(){const T=S.terms,u=S.users[S.uid];
   if(!T.name.trim())return 'Enter a vault name';if(!/^[A-Za-z]{3,6}$/.test(T.symbol))return 'Ticker must be 3–6 letters';
@@ -727,21 +727,23 @@ function myTx(uid){
     return {ts:r.ts||0,type:dep?'Invest':'Redeem',v,amt:dep?'−'+fmt(r.amount)+' pUSD':done?'+'+fmt(r.result)+' pUSD':'—',
       det:dep?(done?`+${fmt(r.result,4)} units at NAV ${fmt(r.fillNav,4)}`:''):`−${fmt(r.amount,4)} units${done?' at NAV '+fmt(r.fillNav,4):''}`,status:r.status,tx:r.tx||hex(r.id+r.vid,64)}});
   const ev=S.log.filter(l=>l.uid===uid&&TXLBL[l.ev]).map(l=>{const v=S.vaults.find(x=>x.symbol===l.args.vault),a=l.args;
-    return {ts:l.ts||0,type:TXLBL[l.ev],v,amt:l.ev==='Faucet.Claimed'?'+'+a.amount:l.ev==='Vault.Seeded'?'−'+a.assets+' pUSD':l.ev==='Vault.FeesClaimed'?'+'+a.assets+' pUSD':'—',
+    return {ts:l.ts||0,type:TXLBL[l.ev],v,mgr:l.ev!=='Faucet.Claimed',amt:l.ev==='Faucet.Claimed'?'+'+a.amount:l.ev==='Vault.Seeded'?'−'+a.assets+' pUSD':l.ev==='Vault.FeesClaimed'?'+'+a.assets+' pUSD':'—',
       det:l.ev==='VaultFactory.VaultCreated'?'Cell '+a.cellId:l.ev==='Vault.Seeded'?a.shares+' units at NAV 1.0000':'',status:'Settled',tx:l.tx}});
   return [...tr,...ev].sort((x,y)=>y.ts-x.ts)}
 const when=ts=>ts?new Date(ts).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
-VIEW.activity=()=>{const uid=S.uid,tab=S.ui.atab||'mine',rows=myTx(uid);
+function txTable(rows,empty){return rows.length?`<table class="t"><thead><tr><th>Date</th><th>Type</th><th>Vault</th><th class="r">Amount</th><th>Result</th><th>Status</th><th class="r">Tx</th></tr></thead><tbody>
+  ${rows.map(x=>`<tr ${x.v?`class="click" data-act="open" data-id="${x.v.id}"`:''}><td class="mu mono" style="white-space:nowrap">${when(x.ts)}</td><td>${x.type}</td><td>${x.v?`<span class="row" style="gap:8px">${avatar(x.v.theme,24)}${esc(x.v.symbol)}</span>`:'<span class="dim">—</span>'}</td>
+   <td class="r mono ${x.amt[0]==='+'?'ok':''}">${x.amt}</td><td class="mu mono" style="font-size:12px">${x.det||'—'}</td><td><span class="chip ${x.status==='Settled'?'pri':x.status==='Cancelled'?'':'wa'}">${x.status==='Settled'?'Completed':x.status}</span></td><td class="r mono" style="font-size:12px">${txLink(x.tx,'mu')}</td></tr>`).join('')}</tbody></table>`
+  :`<div class="dim" style="padding:30px;text-align:center">${empty}</div>`}
+VIEW.activity=()=>{const uid=S.uid,tab=S.ui.atab||'mine',rows=myTx(uid),earn=rows.filter(x=>!x.mgr&&(!x.v||x.v.manager!==uid)),mine=rows.filter(x=>x.mgr||x.v&&x.v.manager===uid);
   $('#view').innerHTML=`<div style="max-width:1000px;margin:0 auto"><h1 class="h1e">Activity</h1>
    <div class="filters" style="margin-top:0">${[['mine','Your transactions'],['all','All chain events']].map(([k,l])=>`<button class="fchip ${tab===k?'on':''}" data-act="atab" data-v="${k}">${l}</button>`).join('')}
     <span class="dim" style="margin-left:auto;font-size:12px">${tab==='mine'?rows.length+' transactions · '+esc(uname(uid)):S.log.length+' events · Arbitrum Sepolia (simulated)'}</span></div>
-   <div class="card scroll" style="max-height:none">${tab==='mine'?(rows.length?`<table class="t"><thead><tr><th>Date</th><th>Type</th><th>Vault</th><th class="r">Amount</th><th>Result</th><th>Status</th><th class="r">Tx</th></tr></thead><tbody>
-    ${rows.map(x=>`<tr ${x.v?`class="click" data-act="open" data-id="${x.v.id}"`:''}><td class="mu mono" style="white-space:nowrap">${when(x.ts)}</td><td>${x.type}</td><td>${x.v?`<span class="row" style="gap:8px">${avatar(x.v.theme,24)}${esc(x.v.symbol)}</span>`:'<span class="dim">—</span>'}</td>
-     <td class="r mono ${x.amt[0]==='+'?'ok':''}">${x.amt}</td><td class="mu mono" style="font-size:12px">${x.det||'—'}</td><td><span class="chip ${x.status==='Settled'?'pri':x.status==='Cancelled'?'':'wa'}">${x.status==='Settled'?'Completed':x.status}</span></td><td class="r mono" style="font-size:12px">${txLink(x.tx,'mu')}</td></tr>`).join('')}</tbody></table>`
-     :`<div class="dim" style="padding:40px;text-align:center">No transactions yet. <a class="bri" href="#/earn">Invest in a vault</a></div>`)
-    :`<table class="t"><thead><tr><th>#</th><th>Event</th><th>Details</th><th class="r">Tx</th></tr></thead><tbody>
-    ${S.log.map(l=>`<tr><td class="mono dim">${l.n}</td><td class="code" style="font-size:12px;white-space:nowrap">${l.ev}</td><td class="mu code" style="font-size:11.5px">${Object.entries(l.args).map(([k,v])=>k+'='+esc(v)).join('  ')}</td><td class="r mono" style="font-size:12px">${txLink(l.tx,'mu')}</td></tr>`).join('')||'<tr><td colspan="4" class="dim">No events yet</td></tr>'}</tbody></table>`}</div>
-   <div class="dim" style="font-size:11.5px;margin-top:10px">${tab==='mine'?'Every invest and redeem fills at the latest NAV right after you confirm in your wallet.':'Raw contract events in the order they were emitted; names and fields match CONTRACT_SPEC.md.'}</div></div>`};
+   ${tab==='mine'?`<div class="sec2"><h2>Earn</h2><span class="mu" style="font-size:13px">${earn.length}</span></div><div class="card" style="margin-bottom:26px">${txTable(earn,'No transactions yet. <a class="bri" href="#/earn">Invest in a vault</a>')}</div>
+    <div class="sec2"><h2>Create &amp; manage</h2><span class="mu" style="font-size:13px">${mine.length}</span></div><div class="card">${txTable(mine,'Nothing yet. <a class="bri" href="#/manage">Launch a vault</a>')}</div>`
+    :`<div class="card scroll" style="max-height:none"><table class="t"><thead><tr><th>#</th><th>Event</th><th>Details</th><th class="r">Tx</th></tr></thead><tbody>
+    ${S.log.map(l=>`<tr><td class="mono dim">${l.n}</td><td class="code" style="font-size:12px;white-space:nowrap">${l.ev}</td><td class="mu code" style="font-size:11.5px">${Object.entries(l.args).map(([k,v])=>k+'='+esc(v)).join('  ')}</td><td class="r mono" style="font-size:12px">${txLink(l.tx,'mu')}</td></tr>`).join('')||'<tr><td colspan="4" class="dim">No events yet</td></tr>'}</tbody></table></div>`}
+   <div class="dim" style="font-size:11.5px;margin-top:10px">${tab==='mine'?'Earn lists vaults you invested in. Create &amp; manage lists vaults you launched.':'Raw contract events in the order they were emitted; names and fields match CONTRACT_SPEC.md.'}</div></div>`};
 
 /* ---- staff ---- */
 VIEW.staff=()=>{const pd=S.reqs.filter(r=>r.status==='Requested'&&r.type==='deposit'),pr=S.reqs.filter(r=>r.status==='Requested'&&r.type==='redeem'),live=S.vaults.filter(v=>v.state==='Live');
