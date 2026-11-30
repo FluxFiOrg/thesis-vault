@@ -21,7 +21,7 @@ li{margin:3px 0}strong{color:#fff;font-weight:600}.top{display:flex;justify-cont
 <h2>先看什麼</h2>
 <ol>
 <li>打開 Netlify 上的原型，點 <strong>Log in</strong>，走一遍：Create vault → Deploy → 左下角切到 Sara → 在 <strong>Earn</strong> 選 vault → Invest（簽名後立即成交）→ Redeem。Staff ops 的 <strong>Settle epoch</strong> 只用來推進 NAV。</li>
-<li>左側 <strong>Activity</strong> 會列出每一步對應的合約事件，名稱和參數跟 <code>CONTRACT_SPEC.md</code> 一致。</li>
+<li>左側 <strong>Activity</strong> 頁：「Your transactions」是用戶看到的交易紀錄；「All chain events」列出每一步對應的合約事件，名稱和參數跟 <code>CONTRACT_SPEC.md</code> 一致。</li>
 <li>程式碼在 <code>prototype/index.html</code>。所有鏈上動作都經過 <code>const chain = { ... }</code>（搜尋 <code>chain adapter</code>）。把每個函數的函式體換成 <code>viem</code> 的 <code>writeContract</code> / <code>readContract</code>，UI 不用改。</li>
 </ol>
 <p>狀態目前存在瀏覽器 <code>localStorage</code>（key <code>thesisvault_proto_v4</code>），每個人看到的是自己的資料。接上合約後，餘額、份額、請求狀態改從鏈上讀。</p>

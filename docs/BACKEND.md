@@ -5,7 +5,7 @@ Booth demo。鏈是 **Arbitrum Sepolia（chainId 421614）**。測試幣 **pUSD�
 ## 先看什麼
 
 1. 打開 Netlify 上的原型，點 **Log in**，走一遍：Create vault → Deploy → 左下角切到 Sara → 在 **Earn** 選 vault → Invest（簽名後立即成交）→ Redeem。Staff ops 的 **Settle epoch** 只用來推進 NAV。
-2. 左側 **Activity** 會列出每一步對應的合約事件，名稱和參數跟 `CONTRACT_SPEC.md` 一致。
+2. 左側 **Activity** 頁：「Your transactions」是用戶看到的交易紀錄；「All chain events」列出每一步對應的合約事件，名稱和參數跟 `CONTRACT_SPEC.md` 一致。
 3. 程式碼在 `prototype/index.html`。所有鏈上動作都經過 `const chain = { ... }`（搜尋 `chain adapter`）。把每個函數的函式體換成 `viem` 的 `writeContract` / `readContract`，UI 不用改。
 
 狀態目前存在瀏覽器 `localStorage`（key `thesisvault_proto_v4`），每個人看到的是自己的資料。接上合約後，餘額、份額、請求狀態改從鏈上讀。
