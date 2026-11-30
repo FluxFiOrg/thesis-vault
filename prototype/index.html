@@ -487,11 +487,12 @@ S=load()||initState();S.ui.flow=null;S.ui.cash=null;S.ui.sheet=null;
 /* ================= helpers: UI ================= */
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),2800)}
 let svgN=0;
-function lineSvg(series,colors,h=190,fill=true,axis=false){
-  const w=600,all=series.flat(),mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1,Y=v=>h-4-((v-mn)/rg)*(h-12),id='g'+(++svgN);let g='',p='';
+function lineSvg(series,colors,h=190,fill=true,axis=false,step=false){
+  const st=[],w=600,all=series.flat(),mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1,Y=v=>h-4-((v-mn)/rg)*(h-12),id='g'+(++svgN);let g='',p='';
   [.25,.5,.75].forEach(f=>g+=`<line x1="0" x2="${w}" y1="${h*f}" y2="${h*f}" stroke="#ffffff0c"/>`);
-  series.forEach((s,k)=>{const d=s.map((v,i)=>`${i?'L':'M'}${(s.length<2?0:i/(s.length-1)*w).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
-    if(k===0&&fill)p+=`<path d="${d} L${w} ${h} L0 ${h} Z" fill="url(#${id})"/>`;p+=`<path d="${d}" fill="none" stroke="${colors[k]}" stroke-width="${k?1.4:2}" vector-effect="non-scaling-stroke"/>`});
+  series.forEach((s,k)=>{const d=step?s.map((v,i)=>`${i?'V':'M0'} ${Y(v).toFixed(1)} H${((i+1)/s.length*w).toFixed(1)}`).join(' '):s.map((v,i)=>`${i?'L':'M'}${(s.length<2?0:i/(s.length-1)*w).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+    if(k===0&&fill)p+=`<path d="${d} L${w} ${h} L0 ${h} Z" fill="url(#${id})"/>`;st[k]=`<path d="${d}" fill="none" stroke="${colors[k]}" stroke-width="${k?1.4:2}" vector-effect="non-scaling-stroke"/>`});
+  p+=st.slice(1).join('')+(st[0]||'');
   const svg=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px;display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colors[0]}" stop-opacity=".32"/><stop offset="1" stop-color="${colors[0]}" stop-opacity="0"/></linearGradient></defs>${g}${p}</svg>`;
   if(!axis)return svg;
   return `<div style="display:grid;grid-template-columns:1fr 54px;gap:8px">${svg}<div class="mono dim" style="display:flex;flex-direction:column;justify-content:space-between;font-size:11px;height:${h}px"><span>${fmt(mx,4)}</span><span>${fmt((mx+mn)/2,4)}</span><span>${fmt(mn,4)}</span></div></div>`;
@@ -786,14 +787,13 @@ const epochDate=e=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate(
 function homeSeries(uid){const h=S.users[uid].hist||[],span=HP[S.ui.hp||'All'];if(!h.length)return null;
   const e0=Math.max(h[0].e,S.epoch-span),vs=[],ns=[];let j=0,last=h[0];
   for(let e=e0;e<=S.epoch;e++){while(j<h.length&&h[j].e<=e)last=h[j++];vs.push(last.v);ns.push(last.n)}
-  if(vs.length<2){vs.unshift(vs[0]);ns.unshift(ns[0])}
   return {vs,ns,e0}}
 function homeChart(uid){const s=homeSeries(uid);if(!s)return `<div class="dim" style="height:200px;display:grid;place-items:center">Your asset history appears after your first deposit.</div>`;
-  const ch=s.vs[s.vs.length-1]-s.vs[0]-(s.ns[s.ns.length-1]-s.ns[0]),n=s.vs.length,k=Math.min(n,5),last=s.e0+n-1;
+  const ch=s.vs[s.vs.length-1]-s.vs[0]-(s.ns[s.ns.length-1]-s.ns[0]),n=s.vs.length,k=Math.min(n,6),last=s.e0+n-1;
   const day=(e,y)=>epochDate(e).toLocaleDateString('en-GB',{day:'numeric',month:'short',...(y?{year:'numeric'}:{})});
-  const ticks=[...new Set(Array.from({length:k},(_,i)=>Math.round(i*(n-1)/(k-1))))].map(i=>`<span style="left:${i/(n-1)*100}%;transform:translateX(${i===0?'0':i===n-1?'-100%':'-50%'})">${day(s.e0+i,i===n-1)}</span>`).join('');
+  const ticks=[...new Set(Array.from({length:k},(_,i)=>Math.round(i*(n-1)/Math.max(k-1,1))))].map(i=>{const x=(i+.5)/n*100;return `<span style="left:${x}%;transform:translateX(${x<8?'-15%':x>92?'-85%':'-50%'})">${day(s.e0+i,i===n-1)}</span>`}).join('');
   return `<div class="mono" style="font-size:12px;margin-bottom:8px"><span class="${ch>=0?'ok':'er'}">${ch>=0?'+':'−'}$${fmt(Math.abs(ch))}</span> <span class="mu">market change · ${day(s.e0)} – ${day(last,1)}</span></div>
-   ${lineSvg([s.vs,s.ns],['#4DA8FF','#ffffff55'],200)}<div class="ticks mono dim">${ticks}</div>`}
+   ${lineSvg([s.vs,s.ns],['#4DA8FF','#ffffff55'],200,true,false,true)}<div class="ticks mono dim">${ticks}</div>`}
 VIEW.home=()=>{const uid=S.uid,u=S.users[uid],tot=userValue(uid),net=u.netIn||0,pnl=tot-net,hp=S.ui.hp||'All';
   const held=S.vaults.map(v=>({v,val:(v.holders[uid]||0)*navOf(v)})).filter(x=>x.val>=0.005).sort((a,b)=>b.val-a.val);
   const earn=held.filter(x=>x.v.manager!==uid),own=held.filter(x=>x.v.manager===uid),sum=a=>a.reduce((s,x)=>s+x.val,0);
