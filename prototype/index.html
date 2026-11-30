@@ -81,7 +81,7 @@ h1,h2,h3{font-weight:500;margin:0;letter-spacing:-.3px}h1{font-size:24px}h2{font
 .eyebrow{font-size:11px;letter-spacing:.6px;color:var(--mu);text-transform:uppercase}
 .row{display:flex;gap:12px;align-items:center}.col{display:flex;flex-direction:column;gap:12px}.sp{justify-content:space-between}.grow{flex:1;min-width:0}.wrapf{flex-wrap:wrap}
 .chip{font-size:11.5px;border-radius:999px;padding:3px 9px;background:var(--in2);color:var(--mu);white-space:nowrap}.chip.ok{background:#00c80522;color:var(--ok)}.chip.er{background:#ff636322;color:var(--er)}.chip.wa{background:#f5b54422;color:var(--wa)}.chip.pri{background:#2973ff2e;color:var(--bri)}
-.stepper{display:flex;gap:8px;align-items:center;margin-bottom:18px;font-size:13px}.stepper a{display:flex;gap:8px;align-items:center;color:var(--dim)}.stepper .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--st2);display:grid;place-items:center;font-size:11px}
+.stepper{display:flex;gap:8px;align-items:center;margin-bottom:18px;font-size:13px}.stepper.flat{margin:0}.stepper a{display:flex;gap:8px;align-items:center;color:var(--dim)}.stepper .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--st2);display:grid;place-items:center;font-size:11px}
 .stepper .on{color:#fff}.stepper .on .n{background:var(--pri);color:#fff;border-color:var(--pri)}.stepper .done .n{border-color:var(--pri);color:var(--bri)}.stepper i{width:28px;height:1px;background:var(--st2)}
 .wb{display:grid;grid-template-columns:290px minmax(0,1fr) 340px;gap:14px;align-items:start}
 @media(max-width:1350px){.wb{grid-template-columns:270px minmax(0,1fr)}.wb .ana{grid-column:1/-1}}
@@ -168,7 +168,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
 <body>
 <div class="app">
 <aside class="side">
-  <a class="brand" href="#/home"><span class="mark">T</span>ThesisVault</a>
+  <a class="brand" href="#/home"><span class="mark">T</span>CyphaLab ThesisVault</a>
   <label class="search"><span>⌕</span><input id="sq" type="text" placeholder="Search vaults" data-input="sq"><span class="kbd">/</span></label>
   <div class="balcard"><div class="l">Total balance</div><div class="v mono" id="bal"></div>
     <div class="subs"><a href="#/earn"><span>Earn</span><b class="mono" id="subEarn"></b></a><a href="#/manage"><span>Vaults under management</span><b class="mono" id="subMgmt"></b></a></div></div>
@@ -181,7 +181,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
 </aside>
 <main class="main"><div id="view"></div></main>
 </div>
-<div class="gate" id="gate" hidden><div class="gbox"><span class="mark" style="width:44px;height:44px;border-radius:12px;font-size:22px">T</span><h1>ThesisVault</h1>
+<div class="gate" id="gate" hidden><div class="gbox"><span class="mark" style="width:44px;height:44px;border-radius:12px;font-size:22px">T</span><h1>CyphaLab ThesisVault</h1>
   <p class="mu">Launch a thematic vault in five minutes, or invest in one. Deposit USDC on Arbitrum to get started.</p>
   <button class="btn pri" data-act="login" id="gateBtn">Log in</button>
   <button class="btn sm" data-act="guest" id="guestBtn" hidden>Continue in demo mode</button>
@@ -521,13 +521,14 @@ function shell(){
     <div class="row" style="gap:6px;margin-top:10px"><select data-change="acct" title="Act as another demo account" style="flex:1;height:32px;padding:4px 8px;font-size:12px">${Object.entries(S.users).map(([k,u])=>`<option value="${k}" ${k===uid?'selected':''}>${esc(u.name)}</option>`).join('')}</select><button class="btn sm" data-act="logout">Log out</button></div>`
    :`<div class="row sp"><span class="mu">Not logged in</span><button class="btn pri sm" data-act="login">Log in</button></div>`;
 }
-function render(){if(S.ui.sheet)closeSheet();shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,0)}
+function render(){if(S.ui.sheet)closeSheet();shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,0);
+  if(S.ui.scrollNew){S.ui.scrollNew=0;const e=$('#newvault');if(e)window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-16))}}
 function rerenderKeepScroll(){const y=window.scrollY;shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,y)}
 
 /* ================= views ================= */
 const VIEW={};
-function stepper(a){const st=['portfolio','terms','launch'],names=['Portfolio','Terms','Launch'],i=st.indexOf(a);
-  return `<div class="stepper">${st.map((s,k)=>`${k?'<i></i>':''}<a href="#/create/${s}" class="${k===i?'on':k<i?'done':''}"><span class="n">${k+1}</span>${names[k]}</a>`).join('')}</div>`}
+function stepper(a,cls=''){const st=['portfolio','terms','launch'],names=['Portfolio','Terms','Launch'],i=st.indexOf(a);
+  return `<div class="stepper ${cls}">${st.map((s,k)=>`${k?'<i></i>':''}<a href="#/create/${s}" class="${k===i?'on':k<i?'done':''}"><span class="n">${k+1}</span>${names[k]}</a>`).join('')}</div>`}
 VIEW.create=r=>{const a=r.a||'portfolio';({portfolio:vPortfolio,terms:vTerms,launch:vLaunch}[a]||vPortfolio)()};
 
 /* ---- 1. portfolio workbench ---- */
@@ -574,16 +575,16 @@ function manualWB(){const o=openStep();
    ${o===3?`<section class="panel anaW" id="ana">${anaPanel()}</section>`:lockBar(3,'Rule check and backtest',o===2?'Weights must total 100%, then press Ready.':'Appears after you set weights.')}</div>`}
 const midPanel=()=>S.draft.src!=='manual'?tablePanel():S.draft.stage<2?lockPanel(2,'Set weights','Pick your stocks, then press OK.'):manualTable();
 const rightPanel=()=>S.draft.src!=='manual'||S.draft.stage>2?anaPanel():lockPanel(3,'Rule check and backtest',S.draft.stage<2?'Appears after you set weights.':'Weights must total 100%, then press Ready.');
+function srcToggle(){const d=S.draft;return `<div class="seg" style="width:340px">${[['manual','Bring your portfolio'],['template','AI template']].map(([k,l])=>`<button data-act="src" data-v="${k}" class="${d.src===k?'on':''}">${l}</button>`).join('')}</div>`}
 function srcPanel(){const d=S.draft;
-  return `<div class="seg"><button data-act="src" data-v="manual" class="${d.src==='manual'?'on':''}">Bring your portfolio</button><button data-act="src" data-v="template" class="${d.src==='template'?'on':''}">AI template</button></div>
-  ${d.src==='manual'?manualPanel():`
+  return d.src==='manual'?manualPanel():`
    <div class="col" style="gap:8px">${Object.values(THEMES).map(t=>`<button class="opt ${d.theme===t.id?'on':''}" data-act="theme" data-v="${t.id}"><span style="font-size:18px">${t.icon}</span><span><b>${t.name}</b><div class="mu" style="font-size:12px;margin-top:2px">${t.desc}</div></span></button>`).join('')}</div>
    <div class="field"><label>Your thesis (optional, used as vault description)</label><textarea style="min-height:70px;font-family:var(--font);font-size:13px" data-input="thesis" placeholder="Why now? What is the catalyst?">${esc(d.thesis)}</textarea></div>
    <div class="row"><div class="field grow"><label>Holdings</label><select data-change="param" data-k="n">${[10,15,20].map(n=>`<option ${d.n===n?'selected':''}>${n}</option>`).join('')}</select></div>
    <div class="field grow"><label>Weighting</label><select data-change="param" data-k="weighting">${[['cap','Modified cap'],['equal','Equal'],['conv','Conviction']].map(([k,l])=>`<option value="${k}" ${d.weighting===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
    <div class="field"><label>Value-chain mix (pure-play / enabler / adopter)</label><select data-change="param" data-k="mixKey">${Object.keys(MIXES).map(k=>`<option value="${k}" ${d.mixKey===k?'selected':''}>${MIXNAME[k]}</option>`).join('')}</select></div>
-   <button class="btn pri blk" data-act="build">Rebuild with rulebook</button>
-   <div class="note">Selection, scoring and weights are deterministic rules on the US sample dataset. AI only explains; every number comes from a data field.</div>`}`}
+   <button class="btn pri blk" data-act="build">Build portfolio →</button>
+   <div class="note">Selection, scoring and weights are deterministic rules on the US sample dataset. AI only explains; every number comes from a data field.</div>`;}
 function tablePanel(){const d=S.draft,hs=d.holdings,cands=Object.keys(TK).filter(t=>!hs.some(h=>h.t===t)).sort();
   const man=d.src==='manual';
   return `<div class="row sp" style="margin-bottom:10px"><div><h2>Holdings</h2><div class="mu mono" style="font-size:12px">${hs.length} names · ${man?'your portfolio · mostly '+THEMES[d.theme].name:THEMES[d.theme].name+' · '+MIXNAME[d.mixKey]}</div></div>
@@ -610,13 +611,21 @@ function anaPanel(){const d=S.draft,A=analyze(d.holdings),y=S.ui.period,sl=A.pr.
    <div class="kv"><span class="mu">Effective number of names</span><span class="mono">${fmt(A.effN,1)}</span></div>
    <div class="kv"><span class="mu">Capacity (no position &gt; 20% of ADV)</span><span class="mono">$${fmt(A.cap,0)}M</span></div>
    <div class="disc" style="margin-top:12px">Synthetic data. Today's constituents projected backwards: survivorship and look-ahead bias apply. Not indicative of future results.</div></div>`}
-function footPanel(){const d=S.draft,o=openStep();if(d.src==='manual'&&o<3)return `<span class="mu">Step ${o} of 3: ${o===1?'pick your stocks':'set weights'}</span><div class="row"><a class="btn ghost" href="#/manage">Cancel</a><button class="btn pri" disabled>Continue to terms →</button></div>`;
+const tplTotal=()=>Math.round(S.draft.holdings.reduce((a,h)=>a+(+h.w||0),0)*10)/10;
+const stepOK=()=>S.draft.src==='manual'?wOK():Math.abs(tplTotal()-100)<0.06;
+function sumTpl(){const d=S.draft;return `<div class="sumbar"><span class="sn">✓</span><b style="font-weight:500">Template</b><span class="mu">${THEMES[d.theme].icon} ${THEMES[d.theme].name} · ${d.n} names · ${MIXNAME[d.mixKey]}</span><button class="btn sm" data-act="editStep" data-v="1">Edit</button></div>`}
+function sumTplHold(){const hs=S.draft.holdings,top=[...hs].sort((a,b)=>b.w-a.w).slice(0,3).map(h=>`${h.t} ${fmt(h.w,1)}%`).join(', ');
+  return `<div class="sumbar"><span class="sn">✓</span><b style="font-weight:500">Holdings</b><span class="mu">${fmt(tplTotal(),1)}% · ${hs.length} names</span><span class="dim sumtk">Top: ${esc(top)}</span><button class="btn sm" data-act="editStep" data-v="2">Edit</button></div>`}
+function templateWB(){const o=openStep();
+  return `<div class="wbv">${o===1?`<section class="panel col" id="src">${srcPanel()}</section>`:sumTpl()}
+   ${o===2?`<section class="panel" id="tbl">${tablePanel()}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" id="readyBtn" data-act="wbReady" ${stepOK()?'':'disabled'}>Ready, check rules →</button></div></section>`:o===3?sumTplHold():lockBar(2,'Holdings','Build the template, then review the names and weights.')}
+   ${o===3?`<section class="panel anaW" id="ana">${anaPanel()}</section>`:lockBar(3,'Rule check and backtest',o===2?'Press Ready when the weights look right.':'Appears after you review the holdings.')}</div>`}
+function footPanel(){const d=S.draft,o=openStep();if(o<3)return `<span class="mu">Step ${o} of 3: ${d.src==='manual'?(o===1?'pick your stocks':'set weights'):(o===1?'choose a template':'review the holdings')}</span><div class="row"><a class="btn ghost" href="#/manage">Cancel</a><button class="btn pri" disabled>Continue to terms →</button></div>`;
   const R=rules(d.holdings),fails=R.filter(x=>!x.ok&&!x.soft).length;
   return `<span class="${fails?'er':'ok'}">${fails?`${fails} rule${fails>1?'s':''} failing. Fix to continue.`:'All hard rules passing'}</span><div class="row"><a class="btn ghost" href="#/manage">Cancel</a><button class="btn pri" data-act="toTerms" ${fails?'disabled':''}>Continue to terms →</button></div>`}
 function vPortfolio(){if(S.deploy&&S.deploy.done)S.terms=null;S.deploy=null;
-  $('#view').innerHTML=`${myVaults(true)}${stepper('portfolio')}${S.draft.src==='manual'?manualWB():`<div class="wb"><section class="panel col" id="src">${srcPanel()}</section><section class="panel" id="tbl">${midPanel()}</section><section class="panel ana" id="ana">${rightPanel()}</section></div>`}<div class="foot" id="foot">${footPanel()}</div>`}
-function refreshWB(){if(S.draft.src==='manual'){syncManual();save();const y=window.scrollY;vPortfolio();window.scrollTo(0,y);return}
-  if(!$('#tbl'))return;$('#tbl').innerHTML=midPanel();$('#ana').innerHTML=rightPanel();$('#foot').innerHTML=footPanel();save()}
+  $('#view').innerHTML=`${myVaults(true)}<div class="row sp" style="align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">${stepper('portfolio','flat')}${srcToggle()}</div>${S.draft.src==='manual'?manualWB():templateWB()}<div class="foot" id="foot">${footPanel()}</div>`}
+function refreshWB(){if(S.draft.src==='manual')syncManual();save();const y=window.scrollY;vPortfolio();window.scrollTo(0,y)}
 function onWeight(){syncManual();$('#rowTot').innerHTML=totalHtml();const b=$('#readyBtn');if(b)b.disabled=!wOK();$('#foot').innerHTML=footPanel();save()}
 
 /* ---- 2. terms ---- */
@@ -776,8 +785,8 @@ function myVaults(open){const uid=S.uid,mine=S.vaults.filter(v=>v.manager===uid)
     <td class="r mono"><span class="${ch>=0?'ok':'er'}">${pct(ch,2)}</span></td><td class="r mono">$${fmt(aum(v),0)}</td><td class="r mono">${lps(v)}</td><td class="r mono">${fmt(aum(v)*v.mgmtBps/1e4*0.75,2)} pUSD</td><td class="r mono">${fmt(cl,2)} pUSD</td>
     <td class="r"><button class="btn sm" data-act="claimFees" data-id="${v.id}" ${cl<0.01?'disabled':''}>Claim</button></td></tr>`}).join('')}</tbody></table></div>`
     :`<div class="dim" style="font-size:13px;margin-bottom:22px">You haven't launched a vault with this account yet.</div>`}
-   ${open?`<div class="sec2" style="margin-top:6px"><h2>New vault</h2><a class="mu" href="#/manage" style="margin-left:auto;font-size:13px">Cancel</a></div>`
-    :`<a class="createrow" href="#/create/portfolio"><span class="plus">+</span><span><b style="font-weight:500">Create a new vault</b><div class="mu" style="font-size:12.5px;margin-top:2px">Portfolio → Terms → Launch · about five minutes on testnet</div></span><span class="mu" style="margin-left:auto">→</span></a>`}`}
+   ${open?`<div class="sec2" id="newvault" style="margin-top:6px"><h2>New vault</h2><a class="mu" href="#/manage" style="margin-left:auto;font-size:13px">Cancel</a></div>`
+    :`<a class="createrow" href="#/create/portfolio" data-act="newvault"><span class="plus">+</span><span><b style="font-weight:500">Create a new vault</b><div class="mu" style="font-size:12.5px;margin-top:2px">Portfolio → Terms → Launch · about five minutes on testnet</div></span><span class="mu" style="margin-left:auto">→</span></a>`}`}
 VIEW.manage=()=>{$('#view').innerHTML=myVaults(false)};
 VIEW.manager=()=>{location.replace('#/manage')};
 
@@ -979,9 +988,9 @@ const ACT={
   pickNet(el){const dep=S.ui.sheet.page==='deposit',st=dep?rcvS():sndS();if(st.net!==el.dataset.v){st.net=el.dataset.v;if(!dep)st.to=null}closeSheet();save();drawCash()},
   pickRcp(el){const v=el.dataset.v,W=sndS();W.to=v[0]==='@'?{addr:v.slice(1)}:{uid:v,addr:acctAddr(v)};closeSheet();save();drawCash()},
   vper(el){S.ui.vper=el.dataset.v;rerenderKeepScroll()},
-  src(el){S.draft.src=el.dataset.v;if(el.dataset.v==='manual'){S.draft.rows=S.draft.rows||SAMPLE_ROWS.map(r=>({...r}));syncManual()}else runBuild();save();vPortfolio()},
+  src(el){S.draft.src=el.dataset.v;S.draft.open=1;if(el.dataset.v==='manual'){S.draft.rows=S.draft.rows||SAMPLE_ROWS.map(r=>({...r}));syncManual()}else runBuild();save();vPortfolio()},
   wbPick(){S.draft.stage=Math.max(S.draft.stage||1,2);S.draft.open=2;syncManual();save();vPortfolio();const f=$('[data-input=rowW]');f&&f.focus()},
-  wbReady(){if(!wOK())return toast('Weights must total 100%');S.draft.stage=3;S.draft.open=3;save();vPortfolio()},
+  wbReady(){if(!stepOK())return toast('Weights must total 100%');S.draft.stage=3;S.draft.open=3;save();vPortfolio()},
   editStep(el){S.draft.open=+el.dataset.v;save();const y=window.scrollY;vPortfolio();window.scrollTo(0,y)},
   rowAdd(){const r=S.draft.rows;r.push(blankRow(r.length?r[r.length-1].mk:'US'));save();$('#src').innerHTML=srcPanel();const sel=$(`[data-change=rowT][data-i="${r.length-1}"]`);sel&&sel.focus()},
   rowRm(el){const r=S.draft.rows,i=+el.dataset.i;if(r.length>1)r.splice(i,1);else r[0]=blankRow(r[0].mk);$('#src').innerHTML=srcPanel();refreshWB()},
@@ -991,7 +1000,7 @@ const ACT={
     rs[0].w=Math.round((100-e*(rs.length-1))*10)/10;refreshWB()},
   rowsClear(){S.draft.rows=Array.from({length:10},()=>blankRow('US'));S.draft.stage=1;S.draft.open=1;$('#src').innerHTML=srcPanel();refreshWB()},
   theme(el){S.draft.theme=el.dataset.v;runBuild();save();vPortfolio()},
-  build(){runBuild();save();vPortfolio();toast('Portfolio rebuilt')},
+  build(){runBuild();S.draft.open=2;save();vPortfolio();toast('Portfolio built — review the holdings')},
   importPaste(){const p=parsePaste(S.draft.paste),ok=p.filter(h=>!h.unknown),bad=p.filter(h=>h.unknown).map(h=>h.t);if(!ok.length)return toast('No known tickers found');
     const sw=ok.reduce((a,h)=>a+h.w,0);S.draft.rows=ok.map(h=>({mk:TK[h.t].p.mk,t:h.t,w:Math.round(h.w/sw*1000)/10}));const fix=Math.round((100-S.draft.rows.reduce((a,r)=>a+r.w,0))*10)/10;if(fix)S.draft.rows[0].w=Math.round((S.draft.rows[0].w+fix)*10)/10;while(S.draft.rows.length<10)S.draft.rows.push(blankRow('US'));S.draft.src='manual';S.draft.stage=2;S.draft.open=2;syncManual();save();vPortfolio();toast(bad.length?`Imported ${ok.length}. Not in dataset: ${bad.join(', ')}`:`Imported ${ok.length} stocks`)},
   normalize(){const h=S.draft.holdings,s=h.reduce((a,x)=>a+x.w,0)||1;h.forEach(x=>x.w=Math.round(x.w/s*1000)/10);const d=Math.round((100-h.reduce((a,x)=>a+x.w,0))*10)/10;if(h.length&&d)h[0].w=Math.round((h[0].w+d)*10)/10;refreshWB()},
@@ -1000,7 +1009,7 @@ const ACT={
   period(el){S.ui.period=+el.dataset.v;refreshWB()},
   toTerms(){location.hash='#/create/terms'},
   toLaunch(){if(termsErr())return;S.deploy=null;location.hash='#/create/launch';if(route().a==='launch')render()},
-  newvault(){S.terms=null;S.deploy=null},
+  newvault(){S.terms=null;S.deploy=null;S.ui.scrollNew=1},
   friend(el){S.uid='sara';save();location.hash='#/vault/'+el.dataset.id;render()},
   copy(el){const u=location.href.split('#')[0]+'#/vault/'+el.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>toast(u))},
   open(el){S.ui.tab='invest';S.ui.flow=null;location.hash='#/vault/'+el.dataset.id},
