@@ -89,8 +89,8 @@ h1,h2,h3{font-weight:500;margin:0;letter-spacing:-.3px}h1{font-size:24px}h2{font
 .wb.manual{grid-template-columns:330px minmax(0,1fr) 340px}
 @media(max-width:1350px){.wb.manual{grid-template-columns:330px minmax(0,1fr)}}
 .prow{display:grid;grid-template-columns:62px minmax(0,1fr) 76px 26px;gap:6px;align-items:center}.prow select{width:100%;height:34px;padding:4px 6px;font-size:12.5px}
-.prow.pk{grid-template-columns:72px minmax(0,1fr) 26px}.wb.manual .pct{width:128px;margin-left:auto}
-.wbv{display:flex;flex-direction:column;gap:10px}.wbv .sumbar{margin:0}.wbv .pct{width:128px;margin-left:auto}.wbv #src .seg{max-width:380px}
+.prow.pk{grid-template-columns:72px minmax(0,1fr) 26px}.wb.manual .pct{width:104px;margin-left:auto}
+.wbv{display:flex;flex-direction:column;gap:10px}.wbv .sumbar{margin:0}.wbv .pct{width:104px;margin-left:auto}.wbv #src .seg{max-width:380px}
 .pkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column;gap:8px 28px}
 @media(max-width:1000px){.pkgrid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}.pkgrid .hd2{display:none}}
 .sumbar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--st);border-radius:14px;padding:12px 16px;margin-bottom:10px;font-size:13px}
@@ -103,7 +103,7 @@ h1,h2,h3{font-weight:500;margin:0;letter-spacing:-.3px}h1{font-size:24px}h2{font
 .sth{display:flex;align-items:center;gap:8px;margin-bottom:2px}.sth .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;flex:none}.sth .n.done{background:transparent;border:1px solid var(--pri);color:var(--bri)}
 .prow.hd{font-size:11.5px;color:var(--dim);margin-bottom:-4px}.pct{display:flex;align-items:center;gap:2px;background:var(--in);border:1px solid var(--st);border-radius:9px;padding:0 3px 0 2px;height:34px}.pct:focus-within{border-color:var(--pri)}
 .spin{width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--mu);font-size:15px;line-height:1;padding:0;flex:none}.spin:hover{background:var(--in2);color:#fff}
-.pct input{border:0!important;background:none!important;padding:0!important;text-align:right;width:100%;outline:none;font-variant-numeric:tabular-nums}.pct span{color:var(--mu);font-size:12px}
+.pct input{border:0!important;background:none!important;padding:0!important;text-align:right;width:100%;min-width:0;flex:1;outline:none;font-variant-numeric:tabular-nums}table.t .pct input[type=number]{width:100%}.pct span{color:var(--mu);font-size:12px}
 .xbtn{width:26px;height:26px;border-radius:7px;border:0;background:transparent;color:var(--dim)}.xbtn:hover{background:var(--in2);color:#fff}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--st);padding-top:10px}.total b{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
 .seg{display:flex;background:var(--in);border-radius:10px;padding:3px;gap:2px}.seg button{flex:1;border:0;background:transparent;color:var(--mu);padding:7px 10px;border-radius:8px}.seg button.on{background:var(--pri);color:#fff}
@@ -165,7 +165,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
 .tabs2{display:flex;background:var(--in);border-radius:10px;padding:3px;margin:12px 0}.tabs2 button,.tabs2 a{flex:1;height:34px;border:0;border-radius:8px;background:transparent;color:var(--mu);display:grid;place-items:center}.tabs2 button.on,.tabs2 a.on{background:var(--pri);color:#fff}
 
 @media(max-width:1100px){.split{grid-template-columns:1fr}.split>.rt{border-left:0;border-top:1px solid var(--st)}}
-.mtop,.mtabs,.navbg,.mcta{display:none}
+.mtop,.mtabs,.navbg,.mcta,.mback{display:none}
 @media(max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}.wb,.two,.terms2{grid-template-columns:1fr!important}.kpis{grid-template-columns:1fr 1fr!important}#view{padding:18px}.split{margin:-18px;min-height:0}.foot{margin:18px -18px -18px;padding:12px 18px}
   .mtop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;background:#000000e8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--st);padding:10px 12px 10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
   .mtop .brand{font-size:15.5px;padding:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtop .mbal{margin-left:auto;font-size:13px;color:var(--mu);white-space:nowrap}.mtop .iconbtn{width:38px;height:38px;flex:none}
@@ -176,6 +176,9 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
   .mtabs a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--dim);padding:5px 0}.mtabs a.on{color:#fff}.mtabs svg{width:22px;height:22px}
   .main{margin:0;border:0;border-radius:0;min-height:0;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
   .foot{bottom:calc(61px + env(safe-area-inset-bottom));border-radius:0}
+  .mback{display:grid;place-items:center;position:fixed;left:16px;bottom:calc(77px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:#000;box-shadow:0 6px 20px #000a;z-index:31;transition:bottom .18s}
+  body.cta-on .mback{bottom:calc(141px + env(safe-area-inset-bottom))}body.has-foot .mback{bottom:calc(75px + var(--footh,72px) + env(safe-area-inset-bottom))}body.nav-open .mback{display:none}
+  .foot{flex-wrap:wrap}.foot #terr2{flex-basis:100%;order:-1;font-size:12.5px}.foot>.row{flex-wrap:wrap;justify-content:flex-end}
   .mcta{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom));z-index:29;padding:10px 16px;background:#0a0a0af2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--st);transition:opacity .18s,transform .18s}.mcta .btn{height:44px}.mcta.off{opacity:0;transform:translateY(10px);pointer-events:none}
   #toasts{bottom:calc(78px + env(safe-area-inset-bottom));width:calc(100vw - 32px)}
   .card:has(>table.t),.panel:has(>table.t){overflow-x:auto}
@@ -185,7 +188,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
   .h1e{font-size:24px;margin:2px 0 18px}.hero .big{font-size:32px}.big{font-size:26px}.stats3{margin:16px 0 22px}
   .homehd .homeact{width:100%}.homelg>.row{gap:10px!important;font-size:11.5px!important;white-space:nowrap}.homelg .seg{width:126px!important;flex:none}.homelg .seg button{padding:6px 4px}.homehd .homeact .btn{flex:1;min-width:0!important}
   input[type=text],input[type=number],input[type=email],select,textarea{font-size:16px!important}.amtbox input{font-size:34px!important}.amtbox.big input{font-size:40px!important}
-  .btn.sm{height:36px}.spin{width:30px;height:30px;font-size:17px}.pct{height:40px}.wb.manual .pct,.wbv .pct{width:136px}.xbtn{width:34px;height:34px}.fchip{height:36px}.seg button{padding:9px 10px}.prow select{height:40px}
+  .btn.sm{height:36px}.spin{width:30px;height:30px;font-size:17px}.pct{height:40px}.wb.manual .pct,.wbv .pct{width:122px}.xbtn{width:34px;height:34px}.fchip{height:36px}.seg button{padding:9px 10px}.prow select{height:40px}
   .filters .search{width:100%}.createrow{padding:14px 16px}
   table.t th,table.t td{padding:10px 8px}table.t th:first-child,table.t td:first-child{padding-left:12px}table.t th:last-child,table.t td:last-child{padding-right:12px}
   table.t td{white-space:normal}table.t td.r,table.t td.mono{white-space:nowrap}.hm{display:none}
@@ -219,6 +222,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px}details[open] summ
 <main class="main"><div id="view"></div></main>
 </div>
 <nav class="mtabs" id="mtabs"></nav>
+<button class="mback" id="mback" data-act="goBack" aria-label="Back" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
 <div class="gate" id="gate" hidden><div class="gbox"><span class="mark" style="width:44px;height:44px;border-radius:12px;font-size:22px">T</span><h1>CyphaLab ThesisVault</h1>
   <p class="mu">Launch a thematic vault in five minutes, or invest in one. Deposit USDC on Arbitrum to get started.</p>
   <button class="btn pri" data-act="login" id="gateBtn">Log in</button>
@@ -561,7 +565,10 @@ function shell(){
     <div class="row" style="gap:6px;margin-top:10px"><select data-change="acct" title="Act as another demo account" style="flex:1;height:32px;padding:4px 8px;font-size:12px">${Object.entries(S.users).map(([k,u])=>`<option value="${k}" ${k===uid?'selected':''}>${esc(u.name)}</option>`).join('')}</select><button class="btn sm" data-act="logout">Log out</button></div>`
    :`<div class="row sp"><span class="mu">Not logged in</span><button class="btn pri sm" data-act="login">Log in</button></div>`;
 }
-function render(){document.body.classList.remove('nav-open');if(S.ui.sheet)closeSheet();shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,0);
+const NAVS=[],TOPS=['home','earn','manage','manager','activity'],PARENT={vault:'#/earn',explore:'#/earn',me:'#/earn',create:'#/manage',deposit:'#/home',withdraw:'#/home',staff:'#/home'};
+function syncBack(){const f=$('#view .foot'),b=document.body;b.classList.toggle('has-foot',!!f);b.classList.toggle('cta-on',!!$('.mcta:not(.off)'));if(f)b.style.setProperty('--footh',f.offsetHeight+'px')}
+function render(){setTimeout(syncBack);const h=location.hash||'#/home';if(NAVS[NAVS.length-2]===h)NAVS.pop();else if(NAVS[NAVS.length-1]!==h)NAVS.push(h);
+  $('#mback').hidden=TOPS.includes(route().name);document.body.classList.remove('nav-open');if(S.ui.sheet)closeSheet();shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,0);
   if(S.ui.scrollNew){S.ui.scrollNew=0;const e=$('#newvault');if(e)window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-16))}}
 function rerenderKeepScroll(){const y=window.scrollY;shell();const r=route();(VIEW[r.name]||VIEW.create)(r);window.scrollTo(0,y)}
 
@@ -680,12 +687,14 @@ function footPanel(){const d=S.draft,o=openStep();if(o<3||rulePlay)return `<span
   return `<span class="${fails?'er':'ok'}">${fails?`${fails} rule${fails>1?'s':''} failing. Fix to continue.`:'All hard rules passing'}</span><div class="row"><a class="btn ghost" href="#/manage">Cancel</a><button class="btn pri" data-act="toTerms" ${fails?'disabled':''}>Continue to terms →</button></div>`}
 function vPortfolio(){if(S.deploy&&S.deploy.done)S.terms=null;S.deploy=null;
   $('#view').innerHTML=`${myVaults(true)}<div class="row sp" style="align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">${stepper('portfolio','flat')}${srcToggle()}</div>${S.draft.src==='manual'?manualWB():templateWB()}<div class="foot" id="foot">${footPanel()}</div>`;playRules();playBacktest()}
-function refreshWB(){if(S.draft.src==='manual')syncManual();save();const y=window.scrollY;vPortfolio();window.scrollTo(0,y)}
+function refreshWB(){if(S.draft.src==='manual')syncManual();save();const y=window.scrollY;vPortfolio();window.scrollTo(0,y);syncBack()}
 function onWeight(){syncManual();$('#rowTot').innerHTML=totalHtml();const b=$('#readyBtn');if(b)b.disabled=!wOK();$('#foot').innerHTML=footPanel();save()}
 
 /* ---- 2. terms ---- */
 function symFor(){const base=THEMES[S.draft.theme].sym,n=S.vaults.filter(v=>v.symbol.toLowerCase().startsWith(base.toLowerCase())).length;return base+(n+1)}
 function initTerms(){if(S.terms&&S.terms.theme===S.draft.theme&&!S.deploy)return;S.terms={theme:S.draft.theme,name:S.draft.src==='template'?THEMES[S.draft.theme].name+' Leaders':'My '+THEMES[S.draft.theme].name+' Vault',symbol:symFor(),desc:S.draft.thesis||(S.draft.src==='template'?THEMES[S.draft.theme].desc:''),product:'etf',mgmt:0.75,perf:0,seed:100,aumT:40,ret:10,fixed:100000,disc:'lp'}}
+const errHtml=e=>/exceeds your balance/.test(e)?`<a href="#/deposit" class="er" style="text-decoration:underline;text-underline-offset:3px">${esc(e)} · Deposit →</a>`:esc(e);
+const lowBal=()=>`<div class="note" style="margin-top:10px">Not enough pUSD. <a class="bri" href="#/deposit">Deposit USDC →</a></div>`;
 function termsErr(){const T=S.terms,u=S.users[S.uid];
   if(!T.name.trim())return 'Enter a vault name';if(!/^[A-Za-z]{3,6}$/.test(T.symbol))return 'Ticker must be 3–6 letters';
   if(S.vaults.some(v=>v.symbol.toLowerCase()===T.symbol.toLowerCase()))return 'Ticker is already taken';
@@ -716,9 +725,9 @@ function vTerms(){if(!S.draft.holdings.length){location.hash='#/create/portfolio
     ${[['Cell in umbrella SPV opened','TESTNET-CELL-xxxx'],['Broker sub-account','Mock broker'],['Subscription terms and factsheet','Draft generated at launch'],['Platform listing','Instant on testnet']].map(([k,v])=>`<div class="rule"><span class="dim">○</span><span>${k}</span><em>${v}</em></div>`).join('')}</section></div>
    <div class="col"><section class="earn" id="calc">${calcPanel()}</section>
    <div class="panel row sp"><span class="mu" id="terr">${err?'':'Ready to deploy'}</span></div></div></div>
-   <div class="foot"><a class="btn ghost" href="#/create/portfolio">← Back</a><div class="row"><span class="er" id="terr2">${err}</span><button class="btn acc" id="deployBtn" data-act="toLaunch" ${err?'disabled':''}>Deploy to testnet &amp; seed</button></div></div>`;
+   <div class="foot"><a class="btn ghost" href="#/create/portfolio">← Back</a><div class="row"><span class="er" id="terr2">${errHtml(err)}</span><button class="btn acc" id="deployBtn" data-act="toLaunch" ${err?'disabled':''}>Deploy to testnet &amp; seed</button></div></div>`;
   if(err)$('#terr').textContent=''}
-function updTerms(){const err=termsErr();const b=$('#deployBtn');if(b)b.disabled=!!err;const e=$('#terr2');if(e)e.textContent=err;const c=$('#calc');if(c)c.innerHTML=calcPanel();const t=$('#terr');if(t)t.textContent=err?'':'Ready to deploy';save()}
+function updTerms(){const err=termsErr();const b=$('#deployBtn');if(b)b.disabled=!!err;const e=$('#terr2');if(e)e.innerHTML=errHtml(err);const c=$('#calc');if(c)c.innerHTML=calcPanel();const t=$('#terr');if(t)t.textContent=err?'':'Ready to deploy';syncBack();save()}
 
 /* ---- 3. launch ---- */
 const DSTEPS=['Rule check recorded (report hash)','VaultFactory.createVault','PlatformUSD.approve','Vault.seed','Listed & live'];
@@ -795,7 +804,7 @@ function vaultSide(v){const uid=S.uid,u=S.users[uid],nav=navOf(v),pos=v.holders[
     <div class="usd mono" id="est">${inv?'≈ 0.00 units':'≈ $0.00'}</div>
     <div class="avl">${inv?'<span class="mark" style="width:28px;height:28px;border-radius:50%">$</span>':avatar(v.theme,28)}<div class="grow"><small>Available</small><b class="mono">${inv?fmt(u.usd)+' pUSD':fmt(pos,4)+' units'}</b></div><button class="btn sm" data-act="${inv?'q':'qr'}" data-v="${inv?'max':'100'}">Use max</button></div></div>
    ${inv&&u.usd<10?`<div class="note" style="margin-top:10px">Not enough pUSD to invest. <a class="bri" href="#/deposit">Deposit USDC</a> first.</div>`:''}
-   <button class="btn pri blk" style="margin-top:12px;height:44px" id="tradeBtn" data-act="${inv?'invest':'redeem'}" data-id="${v.id}" disabled>${busy?'Processing…':'Enter an amount'}</button>
+   <button class="btn pri blk" style="margin-top:12px;height:44px" id="tradeBtn" data-act="${inv?'invest':'redeem'}" data-id="${v.id}" disabled>${busy?'Processing…':'Enter an amount'}</button><div id="tradeNote"></div>
    <div class="kv" style="margin-top:10px"><span class="mu">NAV per unit</span><span class="mono">${fmt(nav,4)}</span></div>
    <div class="kv"><span class="mu">${inv?'Entry fee':'Exit fee'}</span><span class="mono">None</span></div>
    <div class="kv"><span class="mu">Fills</span><span>Instantly at latest NAV</span></div>`}`}
@@ -833,7 +842,7 @@ VIEW.vault=r=>{const v=vaultById(r.a);if(!v){$('#view').innerHTML='<div class="p
   </div><div class="rt">${vaultSide(v)}</div></div>
   ${v.state==='Live'?`<div class="mcta"><button class="btn pri blk" data-act="toTrade" data-v="invest">Invest</button>${(v.holders[S.uid]||0)>0?'<button class="btn blk" data-act="toTrade" data-v="redeem">Redeem</button>':''}</div>`:''}`;
   if(ctaObs)ctaObs.disconnect();const c=$('.mcta'),rt=$('.rt');
-  if(c&&rt&&window.IntersectionObserver){ctaObs=new IntersectionObserver(([e])=>c.classList.toggle('off',e.isIntersecting),{rootMargin:'0px 0px -140px 0px'});ctaObs.observe(rt)}};
+  if(c&&rt&&window.IntersectionObserver){ctaObs=new IntersectionObserver(([e])=>{c.classList.toggle('off',e.isIntersecting);document.body.classList.toggle('cta-on',!e.isIntersecting)},{rootMargin:'0px 0px -140px 0px'});ctaObs.observe(rt)}};
 let ctaObs=null;
 
 /* ---- manager ---- */
@@ -971,7 +980,7 @@ function vWithdraw(){if(sndS().to&&sndS().to.uid===S.uid)sndS().to=null;const W=
    <div class="amtbox big"><div class="row" style="justify-content:center;gap:6px;align-items:baseline"><input type="number" id="amt" placeholder="0" min="0" step="0.01" value="${esc(W.amt)}" data-input="sndAmt" style="max-width:200px"><span class="mu" style="font-size:22px">${tok}</span></div>
     <div class="usd mono" id="est">$${fmt(parseFloat(W.amt)||0)}</div>
     <div class="avl">${TOKS.pUSD.icon(30)}<div class="grow"><small>Balance</small><b class="mono">${fmt(u.usd)} pUSD</b></div><button class="btn sm" data-act="cashMax" ${u.usd>0?'':'disabled'}>Use max</button></div></div>
-   <button class="btn pri blk" style="margin-top:12px;height:46px" id="tradeBtn" data-act="cashGo" ${ok?'':'disabled'}>${lbl}</button>
+   <button class="btn pri blk" style="margin-top:12px;height:46px" id="tradeBtn" data-act="cashGo" ${ok?'':'disabled'}>${lbl}</button><div id="sendNote">${lbl==='Not enough pUSD'?lowBal():''}</div>
    ${u.usd<1?`<div class="note" style="margin-top:10px">Your balance is empty. <a class="bri" href="#/deposit">Deposit USDC</a> first.</div>`:''}
    ${[['You send',tok==='pUSD'?'pUSD from your balance':'pUSD, converted to USDC 1:1'],['Network',int?'ThesisVault (internal)':'Arbitrum Sepolia'],['Arrives',int?'Instantly':'About a minute'],['Fee','None']].map(([k,x])=>`<div class="kv"><span class="mu">${k}</span><span>${x}</span></div>`).join('')}`}</div>`}
 VIEW.deposit=vDeposit;
@@ -1030,7 +1039,7 @@ VIEW.staff=()=>{const pd=S.reqs.filter(r=>r.status==='Requested'&&r.type==='depo
 const ACT={
   atab(el){S.ui.atab=el.dataset.v;save();VIEW.activity()},
   login(){doLogin()},
-  logout(){doLogout()},menu(){document.body.classList.toggle('nav-open')},
+  logout(){doLogout()},menu(){document.body.classList.toggle('nav-open')},goBack(){if(NAVS.length>1)history.back();else location.hash=PARENT[route().name]||'#/home'},
   guest(){AUTH.on=false;$('#guestBtn').hidden=true;doLogin()},
   ftheme(el){S.ui.f=el.dataset.v;save();VIEW.earn()},
   clearf(){S.ui.f='all';S.ui.q='';$('#sq').value='';save();VIEW.earn()},
@@ -1101,10 +1110,10 @@ const INP={
   mgmt(el){S.terms.mgmt=+el.value;$('#lm').textContent=fmt(+el.value,2);updTerms()},perf(el){S.terms.perf=+el.value;$('#lp').textContent=el.value;updTerms()},
   aumT(el){S.terms.aumT=+el.value;$('#calc').innerHTML=calcPanel();const r=$('#calc input[data-input=aumT]');r&&r.focus()},
   ret(el){S.terms.ret=+el.value;$('#calc').innerHTML=calcPanel();const r=$('#calc input[data-input=ret]');r&&r.focus()},
-  sndAmt(el){sndS().amt=el.value;$('#est').textContent='$'+fmt(parseFloat(el.value)||0);const [ok,l]=sendCheck(),b=$('#tradeBtn');if(b){b.textContent=l;b.disabled=!ok}save()},
+  sndAmt(el){sndS().amt=el.value;$('#est').textContent='$'+fmt(parseFloat(el.value)||0);const [ok,l]=sendCheck(),b=$('#tradeBtn');if(b){b.textContent=l;b.disabled=!ok}const n=$('#sendNote');if(n)n.innerHTML=l==='Not enough pUSD'?lowBal():'';save()},
   sheetQ(el){if(!S.ui.sheet)return;S.ui.sheet.q=el.value;$('#sheetL').innerHTML=sheetList()},
   est(el){const v=vaultById(route().a);if(!v)return;const a=parseFloat(el.value)||0,b=$('#tradeBtn'),u=S.users[S.uid].usd;$('#est').textContent='≈ '+fmt(a/navOf(v),2)+' units';
-    const msg=!a?'Enter an amount':a<10?'Minimum is 10 pUSD':a>u+1e-9?'Not enough pUSD':'Invest '+fmt(a)+' pUSD';b.textContent=msg;b.disabled=!(a>=10&&a<=u+1e-9)},
+    const msg=!a?'Enter an amount':a<10?'Minimum is 10 pUSD':a>u+1e-9?'Not enough pUSD':'Invest '+fmt(a)+' pUSD';b.textContent=msg;b.disabled=!(a>=10&&a<=u+1e-9);const n=$('#tradeNote');if(n)n.innerHTML=a>u+1e-9&&u>=10?lowBal():''},
   estR(el){const v=vaultById(route().a);if(!v)return;const a=parseFloat(el.value)||0,b=$('#tradeBtn'),free=v.holders[S.uid]||0;$('#est').textContent='≈ $'+fmt(a*navOf(v),2);
     const msg=!a?'Enter an amount':a>free+1e-9?'More than your units':'Redeem '+fmt(a,4)+' units';b.textContent=msg;b.disabled=!(a>0&&a<=free+1e-9)},
   sq(el){S.ui.q=el.value;if(!['earn','explore','me'].includes(route().name)){location.hash='#/earn'}else{const x=$('#exq');if(x)x.value=el.value;$('#extbl').innerHTML=exTable()}},
